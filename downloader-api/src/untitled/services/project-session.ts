@@ -1,17 +1,21 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { BrowserContext, Page } from 'playwright';
+import { BrowserContext, errors, Page, Response } from 'playwright';
 import { AppError } from '../../common/errors/app.error';
 import { UNTITLED_ERRORS } from '../constants/untitled.errors';
 import { UntitledOptions } from '../constants/untitled.options';
 import {
   PROJECT_PATH,
   SELECTORS,
+  SIGNING_PATH,
   TRACK_ID_ATTRIBUTE,
 } from '../constants/untitled.site';
 import { Project, ProjectTrack } from '../dto/project.dto';
+import { isMp3 } from '../utils/mp3';
 import { PageTrack, parsePageTracks } from '../utils/page-data';
+import { SignedUrls } from './signed-urls';
 
 const POLL_MS = 200;
+const AUDIO_LIMIT_MS = 5 * 60_000;
 
 interface ProjectPage {
   name: string;
@@ -22,6 +26,10 @@ interface ProjectPage {
 
 /** One project open in the browser, from its page to the closing. */
 export class ProjectSession {
+  private readonly signedUrls = new SignedUrls();
+  /** The audio file of each track, by track id. */
+  private files = new Map<string, string>();
+
   constructor(
     private readonly context: BrowserContext,
     private readonly projectId: string,
@@ -31,8 +39,11 @@ export class ProjectSession {
   async readProject(): Promise<Project> {
     try {
       const page = this.context.pages()[0] ?? (await this.context.newPage());
+      // Before the page opens, so that no signed URL is missed.
+      page.on('response', (response) => void this.keepSignedUrl(response));
       const { name, tracks, rows } = await this.openPage(page);
       const listed = await this.listTracks(page, tracks ?? [], rows);
+      this.files = this.assignFiles(tracks ?? []);
       if (!listed.length) throw new AppError(UNTITLED_ERRORS.NO_TRACKS);
       return { name, tracks: listed };
     } catch (error) {
@@ -42,8 +53,97 @@ export class ProjectSession {
     }
   }
 
+  /** The complete MP3 of a track of the project, which was already read. */
+  async getAudio(trackId: string): Promise<Buffer> {
+    try {
+      const file = this.files.get(trackId);
+      const url = file && (await this.signFile(trackId, file));
+      if (!url) throw new AppError(UNTITLED_ERRORS.AUDIO_NOT_IDENTIFIED);
+      return await this.downloadAudio(url);
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      // The original is dropped, not logged: its message can hold a signed URL.
+      throw new AppError(UNTITLED_ERRORS.DOWNLOAD_INCOMPLETE);
+    }
+  }
+
   async close(): Promise<void> {
     await this.context.close();
+  }
+
+  private async keepSignedUrl(response: Response): Promise<void> {
+    try {
+      const { origin, pathname } = new URL(response.url());
+      const file = SIGNING_PATH.exec(decodeURIComponent(pathname))?.[1];
+      if (!file || origin !== this.options.origin || !response.ok()) return;
+
+      const { url } = (await response.json()) as { url?: unknown };
+      if (typeof url === 'string') this.signedUrls.add(file, url);
+    } catch {
+      // An answer that cannot be read leaves its track without a URL, and the
+      // wait for that track ends in its own error.
+    }
+  }
+
+  /** A file shared by two tracks stays only with the first one. */
+  private assignFiles(tracks: PageTrack[]): Map<string, string> {
+    const files = new Map<string, string>();
+    const taken = new Set<string>();
+    for (const { id, file } of tracks) {
+      if (!file || taken.has(file) || files.has(id)) continue;
+      taken.add(file);
+      files.set(id, file);
+    }
+    return files;
+  }
+
+  /** Null when the site does not sign the file within the limit. */
+  private async signFile(
+    trackId: string,
+    file: string,
+  ): Promise<string | null> {
+    const { signLimitMs } = this.options;
+    const deadline = Date.now() + signLimitMs;
+    if (!this.signedUrls.has(file)) {
+      try {
+        await this.selectTrack(trackId, signLimitMs);
+      } catch (error) {
+        if (error instanceof errors.TimeoutError) return null;
+        throw error;
+      }
+    }
+    return this.signedUrls.waitFor(file, Math.max(0, deadline - Date.now()));
+  }
+
+  private async selectTrack(trackId: string, timeout: number): Promise<void> {
+    const [page] = this.context.pages();
+    await page
+      .locator(`li[${TRACK_ID_ATTRIBUTE}=${JSON.stringify(trackId)}]`)
+      .locator(SELECTORS.trackButton)
+      .first()
+      .click({ timeout });
+  }
+
+  private async downloadAudio(url: string): Promise<Buffer> {
+    const { origin } = this.options;
+    const response = await this.context.request.get(url, {
+      headers: { Origin: origin, Referer: `${origin}/` },
+      timeout: AUDIO_LIMIT_MS,
+    });
+    try {
+      const body = await response.body();
+      const size = response.headers()['content-length'];
+      const isComplete =
+        response.status() === 200 &&
+        body.length > 0 &&
+        (size === undefined || Number(size) === body.length);
+      if (!isComplete) throw new AppError(UNTITLED_ERRORS.DOWNLOAD_INCOMPLETE);
+      if (!isMp3(body)) throw new AppError(UNTITLED_ERRORS.NOT_MP3);
+      return body;
+    } finally {
+      // Otherwise the browser keeps every audio in memory until it closes.
+      await response.dispose();
+    }
   }
 
   private async openPage(page: Page): Promise<ProjectPage> {

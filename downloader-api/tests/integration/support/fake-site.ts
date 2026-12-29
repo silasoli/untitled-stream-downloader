@@ -22,7 +22,7 @@ export interface FakeTrack {
   id: string;
   title: string;
   file: string;
-  audio: 'complete' | 'cut' | 'not-mp3';
+  audio: 'complete' | 'cut' | 'empty' | 'refused' | 'not-mp3';
   /** Left out of the page data, but still signed on a click, as a trap. */
   isFileHidden: boolean;
 }
@@ -118,6 +118,7 @@ export class FakeSite {
   }
 
   audioOf({ file, audio }: FakeTrack): Buffer {
+    if (audio === 'empty') return Buffer.alloc(0);
     const header =
       audio === 'not-mp3'
         ? Buffer.from('\0\0\0\x20ftypM4A ', 'latin1')
@@ -205,6 +206,9 @@ export class FakeSite {
     const { origin, referer } = request.headers;
     this.audioRequests.push({ file, origin, referer });
 
+    if (track.audio === 'refused') {
+      return this.sendJson(response, 403, { error: 'refused' });
+    }
     const body = this.audioOf(track);
     response.writeHead(200, {
       'content-type': 'audio/mpeg',

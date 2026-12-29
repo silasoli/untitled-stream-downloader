@@ -48,6 +48,7 @@ describe('Opening a project', () => {
         profileFolder: join(folder, 'profile'),
         openLimitMs: 10_000,
         rowsSettleMs: 500,
+        signLimitMs: 2_000,
         ...options,
       } satisfies UntitledOptions)
       .compile();

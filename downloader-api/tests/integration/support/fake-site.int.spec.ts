@@ -233,6 +233,22 @@ describe('FakeSite', () => {
       expect(site.audioRequests).toHaveLength(1);
     });
 
+    it.each([
+      ['empty', 200],
+      ['refused', 403],
+    ] as const)(
+      'should answer an audio that is %s with %i',
+      async (audio, status) => {
+        await open({ tracks: [fakeTrack(1, { audio })] });
+
+        const response = await page.request.get(await signedUrlOf(0));
+
+        expect(response.status()).toBe(status);
+        if (audio === 'empty') expect(await response.body()).toHaveLength(0);
+        expect(site.audioRequests).toHaveLength(1);
+      },
+    );
+
     it('should serve a body that is not MP3', async () => {
       await open({ tracks: [fakeTrack(1, { audio: 'not-mp3' })] });
 
