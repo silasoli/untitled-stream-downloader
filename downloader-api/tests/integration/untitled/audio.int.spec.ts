@@ -113,6 +113,19 @@ describe('AudioService', () => {
     });
   });
 
+  it('should tell an expired link before its turn, without a request', () => {
+    const isExpired = (expiresAt: number) =>
+      audio.isExpired({
+        file: FILE,
+        url: server.linkTo(FILE, new Date(expiresAt)),
+      });
+
+    expect(isExpired(Date.now() - 1_000)).toBe(true);
+    expect(isExpired(Date.now() + 60_000)).toBe(false);
+    expect(audio.isExpired({ file: FILE, url: null })).toBe(false);
+    expect(server.requests).toEqual([]);
+  });
+
   describe('a bad answer', () => {
     const INCOMPLETE = 'O download desta faixa não foi concluído.';
 

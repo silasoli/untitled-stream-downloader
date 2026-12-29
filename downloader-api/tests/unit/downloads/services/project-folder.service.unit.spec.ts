@@ -60,7 +60,7 @@ describe('ProjectFolderService', () => {
   beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), 'project-folder-'));
     downloads = join(root, 'downloads');
-    service = new ProjectFolderService({ folder: downloads });
+    service = new ProjectFolderService({ folder: downloads, pauseMs: 0 });
   });
 
   afterEach(() => rmSync(root, { recursive: true, force: true }));

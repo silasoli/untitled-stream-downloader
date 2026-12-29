@@ -19,6 +19,10 @@ export class AudioService {
     return this.ownLinkOf(source) !== null;
   }
 
+  isExpired({ url }: AudioSource): boolean {
+    return url !== null && isLinkExpired(url);
+  }
+
   async download(source: AudioSource): Promise<Buffer> {
     const link = this.ownLinkOf(source);
     if (!link) throw new AppError(UNTITLED_ERRORS.AUDIO_NOT_IDENTIFIED);

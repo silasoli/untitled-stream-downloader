@@ -1,6 +1,6 @@
 const MAX_LENGTH = 120;
 const EXTENSION = '.mp3';
-const UNNAMED_PROJECT = 'Projeto sem nome';
+export const UNNAMED_PROJECT = 'Projeto sem nome';
 
 // Cs matches only lone surrogates, which the disk cannot store as they are.
 const FORBIDDEN = /[<>:"/\\|?*\p{Cc}\p{Cs}]/gu;
