@@ -14,9 +14,18 @@ const BLOCKED = {
 const REASON = 'O download desta faixa não foi concluído.';
 const UNKNOWN = 'Não foi possível identificar o áudio desta faixa.';
 
-const queued = (title: string): FirstTrack => ({ title, state: 'queued' });
-const skipped = (title: string): FirstTrack => ({ title, state: 'skipped' });
-const failed = (title: string): FirstTrack => ({
+const queued = (title: string, position = 1): FirstTrack => ({
+  position,
+  title,
+  state: 'queued',
+});
+const skipped = (title: string, position = 1): FirstTrack => ({
+  position,
+  title,
+  state: 'skipped',
+});
+const failed = (title: string, position = 1): FirstTrack => ({
+  position,
   title,
   state: 'failed',
   reason: UNKNOWN,
@@ -34,7 +43,7 @@ describe('RunStateService', () => {
       name: 'Demo',
       folder: FOLDER,
       linked: tracks.length,
-      tracks,
+      tracks: tracks.map((track, index) => ({ ...track, position: index + 1 })),
     });
 
   beforeEach(() => {
@@ -80,7 +89,7 @@ describe('RunStateService', () => {
         name: 'Demo',
         folder: FOLDER,
         linked: 2,
-        tracks: [skipped('A'), failed('B'), queued('C')],
+        tracks: [skipped('A', 1), failed('B', 2), queued('C', 3)],
       });
 
       expect(run().tracks).toEqual([
@@ -104,6 +113,24 @@ describe('RunStateService', () => {
   });
 
   describe('tracks', () => {
+    it('should be found by their position, which may have gaps', () => {
+      state.start({
+        name: 'Demo',
+        folder: FOLDER,
+        linked: 2,
+        tracks: [queued('B', 2), queued('E', 5)],
+      });
+
+      state.trackStarted(5);
+      state.trackDownloaded(5);
+
+      expect(run().tracks).toMatchObject([
+        { position: 2, state: 'queued' },
+        { position: 5, state: 'downloaded' },
+      ]);
+      expect(() => state.trackStarted(1)).toThrow();
+    });
+
     it('should follow each track to its final state and count it', () => {
       start(queued('A'), queued('B'));
 

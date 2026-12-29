@@ -7,7 +7,10 @@ import { DownloadRunnerService } from '../../../../src/downloads/services/downlo
 import { ProjectFolder } from '../../../../src/downloads/services/project-folder.service';
 import { RunStateService } from '../../../../src/downloads/services/run-state.service';
 import { UNTITLED_ERRORS } from '../../../../src/untitled/constants/untitled.errors';
-import { ListedTrack } from '../../../../src/untitled/dto/project-list.dto';
+import {
+  ListedTrack,
+  ProjectList,
+} from '../../../../src/untitled/dto/project-list.dto';
 import {
   AudioService,
   AudioSource,
@@ -28,6 +31,17 @@ const track = (
   file: `${id}.mp3`,
   url: `own:${id}?${SECRET}`,
   ...overrides,
+});
+
+const listOf = (
+  tracks: ListedTrack[],
+  name = 'Demo',
+  chosen = tracks.map(({ id }) => id),
+): ProjectList => ({
+  id: 'abc123',
+  name,
+  tracks,
+  selectedIds: new Set(chosen),
 });
 
 describe('DownloadRunnerService', () => {
@@ -64,14 +78,18 @@ describe('DownloadRunnerService', () => {
   const firstShown = () => shown[1] as Run;
   const states = () => run().tracks.map((item) => item.state);
   const reasons = () => run().tracks.map((item) => item.reason);
-  const start = (tracks: ListedTrack[], name = 'Demo') =>
-    runner.run({ id: 'abc123', name, tracks }, {
+  const start = (tracks: ListedTrack[], name?: string, chosen?: string[]) =>
+    runner.run(listOf(tracks, name, chosen), {
       path: FOLDER,
       savedIds,
       save,
     } as unknown as ProjectFolder);
-  const runAll = async (tracks: ListedTrack[], name?: string) => {
-    const done = start(tracks, name);
+  const runAll = async (
+    tracks: ListedTrack[],
+    name?: string,
+    chosen?: string[],
+  ) => {
+    const done = start(tracks, name, chosen);
     await jest.runAllTimersAsync();
     await done;
   };
@@ -172,7 +190,7 @@ describe('DownloadRunnerService', () => {
 
   describe('the missing tracks', () => {
     const missing = (...tracks: ListedTrack[]) =>
-      runner.missingTracks({ id: 'abc123', name: 'Demo', tracks }, savedIds);
+      runner.missingTracks(listOf(tracks), savedIds);
 
     it('should be the ones with no link or an expired one, in order', () => {
       expect(
@@ -212,6 +230,50 @@ describe('DownloadRunnerService', () => {
       expect(
         missing(track('a'), track('b', { title: ' ', url: null })),
       ).toEqual(['Faixa 2']);
+    });
+  });
+
+  describe('the chosen tracks', () => {
+    it('should be the only ones shown, counted and downloaded', async () => {
+      const tracks = [
+        track('a'),
+        track('b'),
+        track('c', { url: null }),
+        track('d'),
+      ];
+      await runAll(tracks, 'Demo', ['b', 'd']);
+
+      expect(run().tracks).toEqual([
+        { position: 2, title: 'Track b', state: 'downloaded', reason: null },
+        { position: 4, title: 'Track d', state: 'downloaded', reason: null },
+      ]);
+      expect(run().counts).toMatchObject({ total: 2, downloaded: 2 });
+      expect(run().log[0].text).toBe('Projeto Demo: 2 faixas, 2 com link.');
+      expect(events).toEqual([
+        'request b.mp3',
+        'save b',
+        'request d.mp3',
+        'save d',
+      ]);
+    });
+
+    it('should be the only ones that need a link', () => {
+      const tracks = [
+        track('a', { url: null }),
+        track('b', { url: null, title: '' }),
+        track('c'),
+      ];
+
+      expect(
+        runner.missingTracks(listOf(tracks, 'Demo', ['b', 'c']), savedIds),
+      ).toEqual(['Faixa 2']);
+    });
+
+    it('should not take the audio of an earlier track that was left out', async () => {
+      await runAll([track('a'), track('b', { file: 'A.mp3' })], 'Demo', ['b']);
+
+      expect(states()).toEqual(['failed']);
+      expect(events).toEqual([]);
     });
   });
 

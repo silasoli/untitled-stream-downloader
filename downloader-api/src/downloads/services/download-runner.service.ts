@@ -15,6 +15,11 @@ const ENDS_THE_RUN: readonly string[] = [
   DOWNLOADS_ERRORS.FOLDER_NOT_WRITABLE.id,
 ];
 
+interface SettledTrack {
+  readonly source: ListedTrack;
+  readonly first: FirstTrack;
+}
+
 @Injectable()
 export class DownloadRunnerService {
   constructor(
@@ -24,19 +29,15 @@ export class DownloadRunnerService {
   ) {}
 
   /**
-   * Titles of the tracks that still need a link. One that cannot be identified
+   * Titles of the chosen tracks that still need a link. One that cannot be identified
    * is not among them: playing it again would not help.
    */
-  missingTracks(
-    { tracks }: ProjectList,
-    savedIds: ReadonlySet<string>,
-  ): string[] {
-    const firstTracks = this.settle(tracks, savedIds);
-    return tracks.flatMap((track, index) => {
+  missingTracks(list: ProjectList, savedIds: ReadonlySet<string>): string[] {
+    return this.settle(list, savedIds).flatMap(({ source, first }) => {
       const isReady =
-        firstTracks[index].state !== 'queued' ||
-        (track.url !== null && !this.audio.isExpired(track));
-      return isReady ? [] : [track.title.trim() || `Faixa ${index + 1}`];
+        first.state !== 'queued' ||
+        (source.url !== null && !this.audio.isExpired(source));
+      return isReady ? [] : [first.title.trim() || `Faixa ${first.position}`];
     });
   }
 
@@ -45,18 +46,18 @@ export class DownloadRunnerService {
    * never kept in the service, so its links are gone when the run ends.
    */
   async run(list: ProjectList, folder: ProjectFolder): Promise<void> {
-    const firstTracks = this.settle(list.tracks, folder.savedIds);
+    const chosen = this.settle(list, folder.savedIds);
     this.state.start({
       name: list.name.trim() || UNNAMED_PROJECT,
       folder: folder.path,
-      linked: list.tracks.filter(({ url }) => url !== null).length,
-      tracks: firstTracks,
+      linked: chosen.filter(({ source }) => source.url !== null).length,
+      tracks: chosen.map(({ first }) => first),
     });
 
     let isPauseDue = false;
-    for (const [index, track] of list.tracks.entries()) {
-      if (firstTracks[index].state !== 'queued') continue;
-      const position = index + 1;
+    for (const { source: track, first } of chosen) {
+      if (first.state !== 'queued') continue;
+      const { position } = first;
 
       if (isPauseDue && !this.audio.isExpired(track)) {
         await this.pause();
@@ -79,13 +80,15 @@ export class DownloadRunnerService {
     this.state.finish();
   }
 
+  /** Only the chosen tracks, though all of them tell which audio is whose. */
   private settle(
-    tracks: readonly ListedTrack[],
+    { tracks, selectedIds }: ProjectList,
     savedIds: ReadonlySet<string>,
-  ): FirstTrack[] {
+  ): SettledTrack[] {
     const files = new Set<string>();
-    return tracks.map((track): FirstTrack => {
+    const settled = tracks.map((track, index): SettledTrack => {
       const { title, url } = track;
+      const base = { position: index + 1, title };
       const file = track.file?.toLowerCase();
       const isIdentified =
         file !== undefined &&
@@ -93,13 +96,16 @@ export class DownloadRunnerService {
         (url === null || this.audio.hasOwnLink(track));
       if (file !== undefined) files.add(file);
 
-      if (savedIds.has(track.id)) return { title, state: 'skipped' };
+      if (savedIds.has(track.id)) {
+        return { source: track, first: { ...base, state: 'skipped' } };
+      }
       if (!isIdentified) {
         const reason = UNTITLED_ERRORS.AUDIO_NOT_IDENTIFIED.message;
-        return { title, state: 'failed', reason };
+        return { source: track, first: { ...base, state: 'failed', reason } };
       }
-      return { title, state: 'queued' };
+      return { source: track, first: { ...base, state: 'queued' } };
     });
+    return settled.filter(({ source }) => selectedIds.has(source.id));
   }
 
   private async archive(

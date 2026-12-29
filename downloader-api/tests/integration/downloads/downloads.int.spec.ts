@@ -150,6 +150,27 @@ describe('/api/downloads', () => {
       expect((await app.openEvents()).runs.filter(Boolean)).toEqual([]);
     });
 
+    it('should download only the chosen tracks, named as in the whole project', async () => {
+      const list = app.listOf([
+        { file: 'a.mp3', title: 'Intro' },
+        { file: 'b.mp3', title: 'Intro' },
+        { file: 'c.mp3', title: 'Fim', url: null },
+      ]);
+      const events = await app.openEvents();
+      const selected = [list.tracks[1].id];
+      const response = await app.post().send({ ...list, selected });
+      const run = await events.waitForEnd();
+
+      expect(response.status).toBe(202);
+      expect(run.counts).toMatchObject({ total: 1, downloaded: 1 });
+      expect(run.tracks).toMatchObject([{ position: 2, title: 'Intro' }]);
+      expect(readdirSync(run.folder).sort()).toEqual([
+        '.untitled-project.json',
+        'Intro (2).mp3',
+      ]);
+      expect(app.audio.requests.map(({ file }) => file)).toEqual(['b.mp3']);
+    });
+
     it('should start once the missing link arrives', async () => {
       const first = [{ file: 'a.mp3' }, { file: 'b.mp3', url: null }];
       const complete = [{ file: 'a.mp3' }, { file: 'b.mp3' }];

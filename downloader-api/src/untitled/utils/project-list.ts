@@ -3,7 +3,10 @@ import { ListedTrack, ProjectList } from '../dto/project-list.dto';
 const PROJECT_ID = /^[A-Za-z0-9_-]+$/;
 const AUDIO_FILE = /^[^/\\]+\.mp3$/i;
 
-/** By the rules of contracts/project-list.md: one broken rule refuses it all. */
+/**
+ * By the rules of contracts/project-list.md, and of contracts/downloads.md for
+ * the chosen tracks: one broken rule refuses it all.
+ */
 export function parseProjectList(value: unknown): ProjectList | null {
   if (!isRecord(value)) return null;
   const { project, id, tracks } = value;
@@ -19,7 +22,21 @@ export function parseProjectList(value: unknown): ProjectList | null {
     ids.add(track.id);
     parsed.push(track);
   }
-  return { id, name: project ?? '', tracks: parsed };
+  const selectedIds = parseSelected(value.selected, ids);
+  if (!selectedIds) return null;
+  return { id, name: project ?? '', tracks: parsed, selectedIds };
+}
+
+function parseSelected(
+  value: unknown,
+  ids: ReadonlySet<string>,
+): ReadonlySet<string> | null {
+  if (value === undefined) return ids;
+  if (!Array.isArray(value) || !value.length) return null;
+  const selected = new Set(value as string[]);
+  const isValid =
+    selected.size === value.length && [...selected].every((id) => ids.has(id));
+  return isValid ? selected : null;
 }
 
 function parseTrack(value: unknown, expected: number): ListedTrack | null {

@@ -3,7 +3,9 @@ export interface ProjectList {
   readonly id: string;
   /** Empty when the site gave none. */
   readonly name: string;
+  /** The whole project, since the names of the files depend on every track. */
   readonly tracks: readonly ListedTrack[];
+  readonly selectedIds: ReadonlySet<string>;
 }
 
 export interface ListedTrack {

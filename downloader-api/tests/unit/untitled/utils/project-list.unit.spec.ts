@@ -32,6 +32,7 @@ describe('parseProjectList', () => {
           { id: 'trck_1', title: 'Track 1', file: 'a1.mp3', url: LINK },
           { id: 'trck_2', title: 'Track 2', file: 'a2.mp3', url: null },
         ],
+        selectedIds: new Set(['trck_1', 'trck_2']),
       });
     });
 
@@ -41,13 +42,25 @@ describe('parseProjectList', () => {
         extra: 'x',
       });
 
-      expect(Object.keys(parsed!)).toEqual(['id', 'name', 'tracks']);
+      expect(Object.keys(parsed!)).toEqual([
+        'id',
+        'name',
+        'tracks',
+        'selectedIds',
+      ]);
       expect(Object.keys(parsed!.tracks[0])).toEqual([
         'id',
         'title',
         'file',
         'url',
       ]);
+    });
+
+    it('should keep the chosen tracks apart, without cutting the list', () => {
+      const parsed = parseProjectList(list({ selected: ['trck_2'] }));
+
+      expect(parsed?.selectedIds).toEqual(new Set(['trck_2']));
+      expect(parsed?.tracks).toHaveLength(2);
     });
 
     it.each([
@@ -121,6 +134,12 @@ describe('parseProjectList', () => {
       ['an id with a line break at the end', { id: 'abc\n' }],
       ['an id with an accent', { id: 'ação' }],
       ['tracks that are not an array', { tracks: { 0: track(1), length: 1 } }],
+      ['no chosen track', { selected: [] }],
+      ['chosen tracks that are null', { selected: null }],
+      ['chosen tracks that are not an array', { selected: 'trck_1' }],
+      ['a chosen track that is not in the list', { selected: ['trck_3'] }],
+      ['a chosen track that is not text', { selected: [1] }],
+      ['a track chosen twice', { selected: ['trck_1', 'trck_1'] }],
       ['a track that is null', { tracks: [null] }],
       ['a track that is a text', { tracks: ['Intro'] }],
     ])('should refuse %s', (_, overrides) => {

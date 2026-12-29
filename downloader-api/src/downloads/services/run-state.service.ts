@@ -4,7 +4,11 @@ import { LOG_TEXTS, summaryText } from '../constants/downloads.messages';
 import { Run, RunCounts, RunError, Track, TrackStatus } from '../dto/run.dto';
 
 /** A track as the run finds it: waiting for its turn, or already settled. */
-export type FirstTrack = { readonly title: string } & (
+export type FirstTrack = {
+  /** Its place in the project, not in the run. */
+  readonly position: number;
+  readonly title: string;
+} & (
   | { readonly state: 'queued' | 'skipped' }
   | { readonly state: 'failed'; readonly reason: string }
 );
@@ -35,8 +39,8 @@ export class RunStateService {
     if (this.current?.state === 'downloading') {
       throw new Error('A run cannot start while another is downloading');
     }
-    const tracks = firstTracks.map((track, index): Track => ({
-      position: index + 1,
+    const tracks = firstTracks.map((track): Track => ({
+      position: track.position,
       title: track.title,
       state: track.state,
       reason: track.state === 'failed' ? track.reason : null,
@@ -111,7 +115,7 @@ export class RunStateService {
     reason: string | null = null,
   ): void {
     const run = this.runDownloading();
-    const track = run.tracks[position - 1];
+    const track = run.tracks.find((other) => other.position === position);
     if (track?.state !== from) {
       throw new Error(
         `Track ${position} cannot go from ${track?.state} to ${to}`,
