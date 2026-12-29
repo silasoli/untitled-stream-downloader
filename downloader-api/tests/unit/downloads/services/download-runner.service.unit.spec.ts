@@ -140,6 +140,40 @@ describe('DownloadRunnerService', () => {
     });
   });
 
+  describe('the missing tracks', () => {
+    const missing = (...tracks: ListedTrack[]) =>
+      runner.missingTracks({ id: 'abc123', name: 'Demo', tracks });
+
+    it('should be the ones with no link or an expired one, in order', () => {
+      expect(
+        missing(
+          track('a', { url: 'own:expired' }),
+          track('b'),
+          track('c', { url: null }),
+        ),
+      ).toEqual(['Track a', 'Track c']);
+      expect(events).toEqual([]);
+      expect(state.current).toBeNull();
+    });
+
+    it('should leave out the ones that playing again would not identify', () => {
+      expect(
+        missing(
+          track('a'),
+          track('b', { file: null, url: null }),
+          track('c', { file: 'A.mp3', url: null }),
+          track('d', { url: 'https://evil.example' }),
+        ),
+      ).toEqual([]);
+    });
+
+    it('should tell a track with no title by its position', () => {
+      expect(
+        missing(track('a'), track('b', { title: ' ', url: null })),
+      ).toEqual(['Faixa 2']);
+    });
+  });
+
   describe('downloading', () => {
     it('should save each track before asking for the next', async () => {
       await runAll([track('a'), track('b')]);

@@ -4,7 +4,10 @@ import { AppError } from '../../common/errors/app.error';
 import { UNTITLED_ERRORS } from '../../untitled/constants/untitled.errors';
 import { ProjectList } from '../../untitled/dto/project-list.dto';
 import { parseProjectList } from '../../untitled/utils/project-list';
-import { DOWNLOADS_ERRORS } from '../constants/downloads.errors';
+import {
+  DOWNLOADS_ERRORS,
+  incompleteListError,
+} from '../constants/downloads.errors';
 import { Run } from '../dto/run.dto';
 import { DownloadRunnerService } from './download-runner.service';
 import { ProjectFolderService } from './project-folder.service';
@@ -30,6 +33,8 @@ export class DownloadsService {
       throw new AppError(DOWNLOADS_ERRORS.RUN_IN_PROGRESS);
     }
     const list = readList(body);
+    const missing = this.runner.missingTracks(list);
+    if (missing.length) throw new AppError(incompleteListError(missing));
 
     // Taken before the first await: two quick requests would both pass.
     this.isPreparing = true;

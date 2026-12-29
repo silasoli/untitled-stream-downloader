@@ -130,6 +130,43 @@ describe('/api/downloads', () => {
       expect(existsSync(app.downloads)).toBe(false);
     });
 
+    it('should answer 422 with DWN-005 when tracks are missing, and do nothing', async () => {
+      const expired = app.audio.linkTo('c.mp3', new Date(Date.now() - 1_000));
+      const response = await app.post().send(
+        app.listOf([
+          { file: 'a.mp3', title: 'Intro' },
+          { file: 'b.mp3', title: 'Paypal (Remix)', url: null },
+          { file: 'c.mp3', title: 'Auge', url: expired },
+        ]),
+      );
+      const { id, message } = response.body as { id: string; message: string };
+
+      expect(response.status).toBe(422);
+      expect(id).toBe('DWN-005');
+      expect(message).toMatch(/^Faltam 2 faixas: Paypal \(Remix\), Auge\. /);
+      expect(response.text).not.toContain(FAKE_TOKEN_MARK);
+      expect(existsSync(app.downloads)).toBe(false);
+      expect(app.audio.requests).toEqual([]);
+      expect((await app.openEvents()).runs.filter(Boolean)).toEqual([]);
+    });
+
+    it('should start once the missing link arrives', async () => {
+      const first = [{ file: 'a.mp3' }, { file: 'b.mp3', url: null }];
+      const complete = [{ file: 'a.mp3' }, { file: 'b.mp3' }];
+
+      expect((await app.post().send(app.listOf(first))).status).toBe(422);
+      expect((await app.post().send(app.listOf(complete))).status).toBe(202);
+    });
+
+    it('should not wait for a track that cannot be identified', async () => {
+      const list = app.listOf([
+        { file: 'a.mp3' },
+        { file: 'A.mp3', title: 'Same audio', url: null },
+      ]);
+
+      expect((await app.post().send(list)).status).toBe(202);
+    });
+
     it('should answer 500 with DWN-003, and take another try', async () => {
       writeFileSync(app.downloads, 'a file in its place');
       const list = app.listOf([{ file: 'a.mp3' }]);

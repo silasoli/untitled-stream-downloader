@@ -24,6 +24,20 @@ export class DownloadRunnerService {
   ) {}
 
   /**
+   * Titles of the tracks that still need a link. One that cannot be identified
+   * is not among them: playing it again would not help.
+   */
+  missingTracks({ tracks }: ProjectList): string[] {
+    const firstTracks = this.settle(tracks);
+    return tracks.flatMap((track, index) => {
+      const isReady =
+        firstTracks[index].state !== 'queued' ||
+        (track.url !== null && !this.audio.isExpired(track));
+      return isReady ? [] : [track.title.trim() || `Faixa ${index + 1}`];
+    });
+  }
+
+  /**
    * The run is already in the state when this returns its promise. The list is
    * never kept in the service, so its links are gone when the run ends.
    */
