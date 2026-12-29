@@ -33,7 +33,7 @@
 **Purpose**: leave the automated browser behind and have a server to test against
 
 - [X] T030 Remove the automated browser: `playwright` from `downloader-api/package.json`, `downloader-api/src/untitled/` except `utils/mp3.ts` and `constants/untitled.errors.ts`, its tests except `mp3.unit.spec.ts`, and `downloader-api/tests/integration/support/`; the Chromium steps of `.github/workflows/main.yml` (the job keeps running the integration tests, under another name) and of `README.md`; the commands, pitfalls and decisions about the browser and Cloudflare in `CLAUDE.md`, replaced by the rules of constitution II and III. `.browser-profile/` stays in `.gitignore`. No new tests: the remaining ones, the type check, the linter and the build pass
-- [ ] T031 Create the fake audio server in `downloader-api/tests/integration/support/fake-audio-server.ts` (research.md section 8): signed addresses like the site's, with a recognizable fake token that carries an expiry, one distinct MP3-like body per track, a record of the requests, and the switches for each failure, a redirect and a verification; prove each one in `downloader-api/tests/integration/support/fake-audio-server.int.spec.ts`
+- [X] T031 Create the fake audio server in `downloader-api/tests/integration/support/fake-audio-server.ts` (research.md section 8): signed addresses like the site's, with a recognizable fake token that carries an expiry, one distinct MP3-like body per track, a record of the requests, and the switches for each failure, a redirect and a verification; prove each one in `downloader-api/tests/integration/support/fake-audio-server.int.spec.ts`
 
 ---
 
