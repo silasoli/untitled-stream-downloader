@@ -363,6 +363,7 @@ if any, stays.
 | Verification asked by the audio server | "O site pediu uma verificação, e o download parou. Tente de novo mais tarde." |
 | Folder cannot be written | "Não foi possível salvar na pasta de downloads. Confira o espaço em disco e as permissões." |
 | Page lost contact | "Sem conexão com o aplicativo. Tentando de novo..." |
+| The start request got no valid answer | "Não foi possível falar com o aplicativo. Confira se ele está aberto e tente de novo." |
 
 | Printed by the script | Text |
 | --- | --- |
