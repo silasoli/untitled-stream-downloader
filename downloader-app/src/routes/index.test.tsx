@@ -8,6 +8,8 @@ const FOLDER = 'C:\\downloads\\TETO'
 const NOT_MP3 = 'O áudio desta faixa não está em MP3.'
 const VERIFICATION = 'O site pediu uma verificação, e o download parou. Tente de novo mais tarde.'
 
+const OFFLINE = 'Sem conexão com o aplicativo. Tentando de novo...'
+
 let stream: EventTarget
 
 const track = (position: number, state: Track['state'], reason: string | null = null): Track => ({
@@ -65,9 +67,13 @@ describe('the page', () => {
 
   beforeEach(() => {
     stream = Object.assign(new EventTarget(), { close: () => undefined })
-    vi.stubGlobal('EventSource', function () {
-      return stream
-    })
+    const FakeEventSource = Object.assign(
+      function () {
+        return stream
+      },
+      { CLOSED: 2 },
+    )
+    vi.stubGlobal('EventSource', FakeEventSource)
     vi.stubGlobal('scrollTo', () => undefined)
   })
 
@@ -133,6 +139,22 @@ describe('the page', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/^Isso não parece uma lista/)
     expect(screen.getByText(SUMMARY)).toBeTruthy()
     expect(screen.getByText('Ver log')).toBeTruthy()
+  })
+
+  it('should tell a lost contact above the last known state, until it is back', async () => {
+    await openPage()
+    send(DOWNLOADING)
+    expect(screen.queryByText(OFFLINE)).toBeNull()
+
+    act(() => void stream.dispatchEvent(new Event('error')))
+    const notice = screen.getByText(OFFLINE)
+    expect(isBefore(field(), notice)).toBe(true)
+    expect(isBefore(notice, screen.getByRole('progressbar'))).toBe(true)
+    expect(screen.getByText('2 de 4')).toBeTruthy()
+
+    send(FINISHED)
+    expect(screen.queryByText(OFFLINE)).toBeNull()
+    expect(screen.getByText(SUMMARY)).toBeTruthy()
   })
 
   it('should replace the last run with the next one', async () => {

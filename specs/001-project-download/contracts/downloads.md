@@ -36,6 +36,7 @@ data: {"state":"downloading","project":{"name":"Meu Projeto"},"folder":"C:\\dev\
 ```
 
 The page relies on `EventSource` to reconnect, and shows "Sem conexão com o aplicativo. Tentando de
-novo..." between its `error` and the next `run`.
+novo..." between its `error` and the next `run`. The browser gives up when it gets an error answer, so
+the page then opens the stream again every 3 s.
 
 No response or event ever holds a link, a token, the site's track ids or a file name of the site.
