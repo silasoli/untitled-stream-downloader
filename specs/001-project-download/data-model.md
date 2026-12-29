@@ -11,7 +11,7 @@ The list a run came from is described in [contracts/project-list.md](contracts/p
 | `project` | `{ name }` | From the list |
 | `folder` | string | Full path |
 | `tracks` | Track[] | In the project's order |
-| `counts` | `{ total, finished, downloaded, skipped, failed, noLink }` | `finished = downloaded + skipped + failed + noLink`; equals `total` when `finished` |
+| `counts` | `{ total, finished, downloaded, skipped, failed }` | `finished = downloaded + skipped + failed`; equals `total` when `finished` |
 | `error` | `{ id, message }` or null | Why it ended early |
 | `log` | LogEntry[] | Append only |
 
@@ -24,7 +24,7 @@ A run exists only once its folder is ready. When it ends early, every track in `
 | --- | --- | --- |
 | `position` | number | From 1 |
 | `title` | string | As on the site |
-| `state` | `queued` \| `downloading` \| `downloaded` \| `skipped` \| `failed` \| `no-link` | |
+| `state` | `queued` \| `downloading` \| `downloaded` \| `skipped` \| `failed` | |
 | `reason` | string or null | In Portuguese, only when `failed` |
 
 When the run starts, each track takes the first state that fits:
@@ -32,11 +32,13 @@ When the run starts, each track takes the first state that fits:
 1. `skipped`: its file exists.
 2. `failed` with `UNT-004`: the list gives it no file, an earlier track has the same file, or its link is
    not a link to its own audio.
-3. `no-link`: it has no link.
-4. `queued`.
+3. `queued`.
 
-Then `queued` → `downloading` → `downloaded` or `failed`. An expired link is noticed when the track's turn
-comes, before any request.
+A track that would be `queued` with no link, or with an expired one, makes the list incomplete: it is
+refused with `DWN-005`, and no run nor folder is created.
+
+Then `queued` → `downloading` → `downloaded` or `failed`. A link that expires during the run is
+noticed when the track's turn comes, before any request.
 
 Kept inside the API and never sent to the page: the project's id, the site's track id, the audio's file
 name on the site, the local file name, and the link. The links are dropped when the run ends.
@@ -72,6 +74,7 @@ never free. An id file that is missing or unreadable means that the folder is no
 | `DWN-002` | HTTP 409 | "Já existe um download em andamento. Espere ele terminar." |
 | `DWN-003` | HTTP 500, run | "Não foi possível salvar na pasta de downloads. Confira o espaço em disco e as permissões." |
 | `DWN-004` | HTTP 422 | "Nenhuma faixa desta lista tem link. Toque as faixas no site e copie a lista de novo." |
+| `DWN-005` | HTTP 422 | The "Incomplete list" text of the spec, with the titles of the missing tracks in the project's order |
 | `UNT-002` | HTTP 422 | "Este projeto não tem faixas para baixar." |
 | `UNT-004` | track | "Não foi possível identificar o áudio desta faixa." |
 | `UNT-006` | track | "O download desta faixa não foi concluído." |

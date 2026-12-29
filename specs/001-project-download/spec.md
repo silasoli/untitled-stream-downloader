@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Approved, revised on 2026-12-29 to replace the automated browser with a pasted list
+**Status**: Approved, revised on 2026-12-29 to replace the automated browser with a pasted list, and again to download only with a complete list
 
 **Input**: GitHub issue #1, "Baixar projeto": get every track of an untitled.stream project saved in `./downloads/<project name>`, for personal archiving. The issue asked for the project's URL and an automated browser. This revision takes a list of links that the user copies from their own browser.
 
@@ -24,6 +24,8 @@ in its window. Hiding the automation is not an option, so the app no longer open
 - Q: How does the app learn the tracks and their links? → A: The user opens the project in their own browser, plays the tracks and runs a script that the app's page offers. The script copies a list, and the user pastes it on the page.
 - Q: Does the script play or select the tracks? → A: No. It only reads what the player already loaded.
 - Q: What about a list made by someone else, for a project the user cannot open? → A: The app cannot tell who made a list. The steps on the page say to use only lists that the user copied, and that is the user's responsibility.
+- Q: What happens when tracks of the list have no link? → A: The app waits for the complete list. It names the tracks that are missing, joins the lists the user pastes, and downloads only when nothing is missing.
+- Q: After an interrupted run, do the tracks already saved need a link again? → A: No. A saved track counts as ready.
 - Checked by hand on a real project with 38 tracks: the list linked 36 played tracks to their audio, and all 36 were downloaded outside the browser, complete, in MP3 and all different. The other 2 had no link.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -31,8 +33,9 @@ in its window. Hiding the automation is not an option, so the app no longer open
 ### User Story 1 - Archive a project from its list (Priority: P1)
 
 The user has the list of a project. They start the app with one command, open the local page, paste
-the list and press "Baixar projeto". The app downloads one track after another, and at the end every
-track that has a link is a complete, correctly named file in the project's folder.
+the list and press "Baixar projeto". When tracks are missing, the app names them and waits for another
+list. Once the list is complete, it downloads one track after another, and at the end every track is a
+complete, correctly named file in the project's folder.
 
 **Why this priority**: it is the reason the app exists. Everything else makes this easier to prepare,
 to follow or to recover.
@@ -45,8 +48,9 @@ each saved file with the audio the fake holds for the track of that name.
 1. **Given** a list of 12 tracks, all with a link, and no folder for the project, **When** the user
    submits it, **Then** `./downloads/<project name>/` is created with 12 files, each named after its
    track and holding that track's complete audio.
-2. **Given** a list where 2 of 12 tracks have no link, **When** the user submits it, **Then** the
-   other 10 are downloaded, those 2 are marked "sem link", and the summary names them.
+2. **Given** a list where 2 of 12 tracks have no link and are not saved, **When** the user submits it,
+   **Then** nothing is downloaded or created, a message names those 2 and says how to get them, and the
+   page keeps the 10 links.
 3. **Given** a track whose link leads to another track's file, **When** the list is submitted,
    **Then** nothing is saved for it, it is marked "falhou" as not identified and the other tracks are
    downloaded.
@@ -58,6 +62,11 @@ each saved file with the audio the fake holds for the track of that name.
    not identified.
 6. **Given** a pasted list, **When** the user looks at the page, **Then** it shows the project's name
    and how many tracks have a link, and never the links.
+7. **Given** a page that keeps a list with 10 of 12 links, **When** the user pastes a list of the same
+   project with the other 2, whether or not it repeats the first 10, **Then** the field shows 12 of 12,
+   and submitting downloads the 12 tracks.
+8. **Given** a page that keeps a list, **When** the user pastes a list of another project, **Then** the
+   new list takes its place and no link of the first one is used.
 
 ---
 
@@ -70,8 +79,8 @@ and where the files are.
 **Why this priority**: a project takes minutes. Without progress, the user cannot tell a slow
 download from a stuck one, nor learn which tracks are missing.
 
-**Independent Test**: start a download against the fake audio server with one track already on disk,
-one without a link and one that fails, and check the page at each step and the final summary.
+**Independent Test**: start a download against the fake audio server with one track already on disk
+and one that fails, and check the page at each step and the final summary.
 
 **Acceptance Scenarios**:
 
@@ -80,8 +89,8 @@ one without a link and one that fails, and check the page at each step and the f
    project's order.
 2. **Given** a running download, **When** a track starts and finishes, **Then** its state goes from
    "na fila" to "baixando" to its final state, and the count and the bar advance.
-3. **Given** a finished run with 8 downloaded, 2 skipped, 1 failed and 1 without a link, **When** the
-   summary appears, **Then** it shows those four numbers and the full path of the folder, and the
+3. **Given** a finished run with 9 downloaded, 2 skipped and 1 failed, **When** the
+   summary appears, **Then** it shows those three numbers and the full path of the folder, and the
    failed track is marked in the list with its reason.
 4. **Given** a running download, **When** the user reloads the page or opens it in another tab,
    **Then** the current state of the download appears again and keeps updating.
@@ -94,11 +103,11 @@ one without a link and one that fails, and check the page at each step and the f
 
 ### User Story 3 - Complete a project (Priority: P2)
 
-A download was interrupted, some tracks failed, or some had no link. The user plays what is missing,
-pastes a new list of the same project, and only what is missing is downloaded.
+A download was interrupted or some tracks failed. The user plays only what is missing, pastes a new list
+of the same project, and only what is missing is downloaded.
 
-**Why this priority**: links expire about 3 hours after the track is played and the user may not play
-everything at once, so pasting again must be enough to finish.
+**Why this priority**: links expire about 3 hours after the track is played and a run can be cut short,
+so playing what is missing and pasting again must be enough to finish.
 
 **Independent Test**: stop a run halfway, submit a list again and check that finished files were not
 requested again and that no partial file was taken for a finished one.
@@ -111,10 +120,11 @@ requested again and that no partial file was taken for a finished one.
 2. **Given** the app was closed in the middle of a track, **When** a list of the project is submitted
    again, **Then** that track is downloaded from the start and ends up complete.
 3. **Given** a project already complete on disk, **When** a list of it with at least one link is
-   submitted, **Then** the
-   summary shows 0 downloaded, 12 skipped, 0 failed and 0 without a link.
-4. **Given** a list with expired links, **When** the user submits it, **Then** those tracks are marked
-   "falhou" with a reason that says how to get a new link, and no request is made for them.
+   submitted, **Then** the summary shows 0 downloaded, 12 skipped and 0 failed.
+4. **Given** a folder with 5 of the 12 tracks, **When** the user submits a list with a link for only 6 of
+   the other 7, **Then** nothing is downloaded and the message names only the one that is missing.
+5. **Given** a list with expired links of tracks that are not saved, **When** the user submits it,
+   **Then** those tracks are named as missing and no request is made.
 
 ---
 
@@ -169,16 +179,21 @@ and triggered no click.
   that case `Projeto sem nome`.
 - A list with no tracks, or in which no track has a link: refused with its own message, even when every
   file already exists. Nothing is created on disk.
-- A track that fits more than one state when the run starts takes the first of these: "já existia", when
-  its file is on disk; "falhou" as not identified, when the page gave it no audio file or an earlier
-  track has the same one; "sem link".
+- A track whose audio cannot be identified, because the page gave it no audio file, an earlier track has
+  the same one or its link leads elsewhere, does not make the list incomplete, since playing it again
+  would not help. It is marked "falhou" when the run starts, unless its file is on disk, when it is "já
+  existia".
+- A refused text pasted over a list: the message appears and the list pasted before stays.
+- The user reloads the app's page before submitting: the links it kept are gone, and the list has to be
+  pasted again.
 - The audio server answers a track with an error: the track is marked "falhou" and the next starts.
 - The audio server asks for a verification: the run ends, the track in progress and the ones in the
   queue are marked "falhou", and the reason appears in the summary. The app does not try again.
 - The audio download is cut off or comes back empty or incomplete: the track is marked "falhou" and
   no file with its final name is left.
 - The audio of a track is not MP3: the track is marked "falhou" and nothing is saved for it.
-- A link expires during a long run, before its turn: the same as an expired link.
+- A link expires during a long run, before its turn: the track is marked "falhou" with a reason that says
+  how to get a new link, and no request is made for it.
 - The list holds the same track twice: refused, as a text that is not a list.
 - The player loaded the same track more than once: the list holds its newest link.
 - The browser does not let the script copy the list: the console says so, without showing the list.
@@ -200,8 +215,15 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
   `http://localhost:3000`.
 - **FR-002**: The page MUST have a field that takes the pasted list and a "Baixar projeto" button. Once
   a valid list is pasted, the field MUST show the project's name and how many tracks have a link, and
-  MUST NOT show the pasted text. A refused text MUST NOT be shown either: the field goes back to empty.
-  Pasting again replaces the list.
+  MUST NOT show the pasted text. A refused text MUST NOT be shown either: the field goes back to what it
+  showed before.
+- **FR-027**: The app MUST download only with a complete list. A list is complete when every track has a
+  link that did not expire or has its file saved, leaving out the tracks whose audio cannot be
+  identified. An incomplete list MUST be refused before any request to the site and before anything is
+  written, with a message that names the missing tracks and says how to get them.
+- **FR-028**: The page MUST join a pasted list with the one it keeps when both are of the same project:
+  the new list says the tracks, and a track without a link in it keeps the link it had, when its audio
+  file is the same. A list of another project MUST replace the one before.
 - **FR-003**: The app MUST accept only a list in the script's format: the project's name and id, and for
   each track its position, id, title, audio file name and link, the last two possibly missing. No two
   tracks have the same id or position. It does not matter which tool wrote the list, as long as the
@@ -263,14 +285,12 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
 **What the page shows**
 
 - **FR-017**: During a run the page MUST show the project's name, the count of finished tracks
-  ("4 de 12"), a progress bar and the list of tracks. Downloaded, skipped, failed and "sem link" tracks
-  all count as finished. The skipped ones, the ones without a
-  link and the ones not identified are settled when the run starts.
-- **FR-018**: Each track MUST show one state: "na fila", "baixando", "baixada", "já existia", "sem
-  link" or "falhou". A failed track MUST also show its reason in Portuguese.
-- **FR-019**: At the end the page MUST show a summary with the downloaded, skipped, failed and "sem
-  link" counts and the full path of the folder. When a track is without a link, it MUST also name those
-  tracks and say how to complete the project.
+  ("4 de 12"), a progress bar and the list of tracks. Downloaded, skipped and failed tracks all count as
+  finished. The skipped ones and the ones not identified are settled when the run starts.
+- **FR-018**: Each track MUST show one state: "na fila", "baixando", "baixada", "já existia" or
+  "falhou". A failed track MUST also show its reason in Portuguese.
+- **FR-019**: At the end the page MUST show a summary with the downloaded, skipped and failed counts
+  and the full path of the folder.
 - **FR-020**: The page MUST have a "Ver log" section, collapsed by default, with the time and text of
   each event of the current or last run, updated live.
 - **FR-021**: The page MUST show a change of state within 1 second, without a reload, and MUST show
@@ -288,21 +308,22 @@ only for failures. From top to bottom:
 
 1. **Title and form**: "Untitled Downloader", then the field, with "Cole aqui a lista do projeto" as
    its placeholder, and the green button beside it (below it on a narrow screen). With a list, the
-   field reads "TETO: 36 de 38 faixas com link". The button is disabled until there is a valid list.
+   field reads "TETO: 36 de 38 faixas com link". The button is disabled until there is a valid list. It
+   does not wait for all the links, since only the app knows which tracks are already saved.
 2. **Error**: small red text right below the field, gone when the user pastes again. It shows why a
-   list was refused or a run could not start.
+   list was refused or a run could not start, with the names of the missing tracks.
 3. **"Como conseguir a lista"**: a section below the form, open when nothing ran yet and collapsed
    otherwise, with numbered steps, the "Copiar script" button, which reads "Copiado" for a moment after
    a click, and the warning about links.
 4. **Lost contact**: a highlighted yellow box above the progress, shown only while the page has no
    contact with the app. The last known state stays visible below it.
 5. **Progress**: the project's name as a heading, the count at the right, the bar across the column.
-6. **Summary**: takes the place right below the bar when the run ends, with the four counts and the
+6. **Summary**: takes the place right below the bar when the run ends, with the three counts and the
    folder's path in monospaced text that can be selected. When the run ended early, the reason comes
-   first, in red. When tracks are without a link, their titles and what to do come last.
+   first, in red.
 7. **Tracks**: one row per track, with its position, its title (cut with an ellipsis when long) and
    its state at the right, as an icon and a word, never as color alone. "Na fila" is muted,
-   "baixando" is animated, "baixada" is green, "já existia" is neutral, "sem link" is yellow and
+   "baixando" is animated, "baixada" is green, "já existia" is neutral and
    "falhou" is red, with the reason below the title.
 8. **"Ver log"**: closed at the bottom. Open, it is a monospaced box of limited height that scrolls
    and follows the newest entry. It is present in every state except "Nothing run yet".
@@ -322,7 +343,7 @@ if any, stays.
 | --- |
 | 1. "Abra o projeto no seu navegador e recarregue a página." |
 | 2. "Abra o console (F12), cole o script e aperte Enter. Se o navegador bloquear a colagem, siga o aviso que ele mostrar no console." |
-| 3. "Toque as faixas que você quer baixar, sem recarregar a página." |
+| 3. "Toque todas as faixas do projeto, sem recarregar a página." |
 | 4. "No console, digite listar() e aperte Enter. A lista vai para a área de transferência." |
 | 5. "Cole a lista no campo acima. Os links valem por cerca de 3 horas." |
 | Warning: "Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem: não a envie para ninguém." |
@@ -332,11 +353,11 @@ if any, stays.
 | Text that is not a list | "Isso não parece uma lista do projeto. Copie de novo com listar() e cole aqui." |
 | List with no tracks | "Este projeto não tem faixas para baixar." |
 | No track has a link | "Nenhuma faixa desta lista tem link. Toque as faixas no site e copie a lista de novo." |
+| Incomplete list | "Faltam 2 faixas: Paypal (Remix), Auge. Toque essas faixas no site, digite listar() de novo e cole a nova lista. Se você fechou ou recarregou a página do projeto, ou se os links venceram, recarregue e rode o script antes." With 1, "Falta 1 faixa: Auge. Toque essa faixa...", the rest the same |
 | Another run in progress | "Já existe um download em andamento. Espere ele terminar." |
-| Summary, always with the four counts | "8 baixadas, 2 já existiam, 1 falhou, 1 sem link". Only 1 takes the singular: "1 baixada, 1 já existia, 0 falharam, 0 sem link" |
-| Summary, with tracks without a link | "Faltam: Paypal (Remix), Auge. Para completar, recarregue o projeto no site, rode o script, toque as faixas sem link e cole a nova lista." |
+| Summary, always with the three counts | "9 baixadas, 2 já existiam, 1 falhou". Only 1 takes the singular: "1 baixada, 1 já existia, 0 falharam" |
 | Audio not identified, also when the link leads to another file or address | "Não foi possível identificar o áudio desta faixa." |
-| Link expired | "O link desta faixa venceu. Recarregue o projeto no site, rode o script, toque a faixa e cole a nova lista." |
+| Link expired during the run | "O link desta faixa venceu. Recarregue o projeto no site, rode o script, toque a faixa e cole a nova lista." |
 | Audio is not MP3 | "O áudio desta faixa não está em MP3." |
 | Audio cut off, refused or redirected | "O download desta faixa não foi concluído." |
 | Verification asked by the audio server | "O site pediu uma verificação, e o download parou. Tente de novo mais tarde." |
@@ -356,14 +377,14 @@ if any, stays.
 | Track started | "Baixando: <faixa>" |
 | Track saved | "Baixada: <faixa>" |
 | Track skipped | "Já existia: <faixa>" |
-| Track without a link | "Sem link: <faixa>" |
 | Track failed | "Falhou: <faixa>. <motivo>" |
 | Run ended | The summary's counts, after the reason when it ended early |
 
 ### Key Entities
 
 - **List**: what the script copies: the project's name and id, and its tracks in order, each with its
-  id, title, audio file name and link. It holds secrets and lives only until the run ends.
+  id, title, audio file name and link. The page may join several into one. It holds secrets and lives
+  only until the run ends.
 - **Download run**: one attempt to archive a project: its state (downloading or finished), project,
   tracks, log and summary. It lives only while the app is open.
 - **Project**: an id, a name and an ordered list of tracks. It maps to one folder, recognized by the id.
@@ -374,16 +395,17 @@ if any, stays.
 
 ### Measurable Outcomes
 
-- **SC-001**: With the list in the clipboard and the page open, the user starts archiving a project with
+- **SC-001**: With a complete list in the clipboard and the page open, the user starts archiving a project with
   one paste and one click.
 - **SC-002**: In every run, 100% of the saved files hold the audio of the track they are named
   after, including in projects where the player fetched the next track in advance.
-- **SC-003**: After an interruption at any point, submitting one list with valid links for the missing
-  tracks completes the project without downloading again any finished track.
+- **SC-003**: After an interruption at any point, submitting valid links for the missing tracks alone
+  completes the project without downloading again any finished track.
 - **SC-004**: At any moment of a run, the page shows what is happening with a delay of at most
   1 second.
-- **SC-005**: Every track of the list is accounted for in the summary: downloaded, skipped, failed and
-  without a link add up to the total.
+- **SC-005**: Every track of the list is accounted for in the summary: downloaded, skipped and failed
+  add up to the total.
+- **SC-007**: No run starts while a track that could be identified is neither saved nor has a valid link.
 - **SC-006**: No link or token is found on the page, in the log, in the error messages, in what the
   script prints or in any file of any run.
 

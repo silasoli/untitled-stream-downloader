@@ -16,6 +16,7 @@ Starts a run. The body is a [project list](project-list.md), up to 2 MB.
 | `409` | A run is in progress | `DWN-002` |
 | `422` | The list has no tracks | `UNT-002` |
 | `422` | No track has a link | `DWN-004` |
+| `422` | The list is incomplete: a track that could be identified is neither saved nor has a valid link | `DWN-005`, with the titles of those tracks in the message |
 | `500` | The project's folder cannot be prepared | `DWN-003` |
 
 Anything but `202` leaves the current or last run as it was, and creates no run.
@@ -31,7 +32,7 @@ Anything but `202` leaves the current or last run as it was, and creates no run.
 
 ```text
 event: run
-data: {"state":"downloading","project":{"name":"Meu Projeto"},"folder":"C:\\dev\\untitled-stream-downloader\\downloads\\Meu Projeto","tracks":[{"position":1,"title":"Intro","state":"downloading","reason":null},{"position":2,"title":"Fim","state":"no-link","reason":null}],"counts":{"total":2,"finished":1,"downloaded":0,"skipped":0,"failed":0,"noLink":1},"error":null,"log":[{"time":"2026-12-29T15:00:00.000Z","text":"Projeto Meu Projeto: 2 faixas, 1 com link."}]}
+data: {"state":"downloading","project":{"name":"Meu Projeto"},"folder":"C:\\dev\\untitled-stream-downloader\\downloads\\Meu Projeto","tracks":[{"position":1,"title":"Intro","state":"downloading","reason":null},{"position":2,"title":"Fim","state":"skipped","reason":null}],"counts":{"total":2,"finished":1,"downloaded":0,"skipped":1,"failed":0},"error":null,"log":[{"time":"2026-12-29T15:00:00.000Z","text":"Projeto Meu Projeto: 2 faixas, 1 com link."}]}
 ```
 
 The page relies on `EventSource` to reconnect, and shows "Sem conexão com o aplicativo. Tentando de

@@ -28,9 +28,9 @@ the result here. Never paste a list, a link or a screenshot that shows one.
 | 2 | Go from a project to another without a reload and look at the page data | A field, or the first address, tells that the data is of another project | |
 | 3 | "Copiar script", run it, play some tracks, `listar()` | The texts of the spec in the console, no link printed | |
 | 4 | Paste the list and download | Every file plays and is the track it is named after. Listen to the start of at least 5, two of them neighbors | |
-| 5 | Paste a list with the missing tracks | The others "já existia", and the project is completed | |
-| 6 | Stop the app (`Ctrl+C`) in the middle of a track, then paste again | No partial file with a final name, and the project is completed | |
-| 7 | Paste a list more than 3 hours old | "O link desta faixa venceu..." on each missing track | |
+| 5 | Paste a list with some tracks not played, submit it, then play them, `listar()` and paste again | The first time, nothing is downloaded and the message names them. The second time, all are downloaded | |
+| 6 | Stop the app (`Ctrl+C`) in the middle of a track, reload the project, play only what is missing and paste | The others "já existia". No partial file with a final name, and the project is completed | |
+| 7 | Paste a list more than 3 hours old | The message names the tracks that are not saved, and nothing is downloaded | |
 | 8 | Paste any other text | The message below the field, and the field empty | |
 | 9 | Reload the page during a run, and open a second tab | Both show the current state | |
 | 10 | The page at 360 px and at full width | As the spec's "Page and Messages" describes | |

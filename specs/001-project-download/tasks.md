@@ -51,7 +51,7 @@
 
 ## Phase 3: User Story 1 - Archive a project from its list (Priority: P1) 🎯 MVP
 
-**Goal**: paste a list, press the button and get every track that has a link saved with its own audio
+**Goal**: paste a complete list, press the button and get every track saved with its own audio
 
 **Independent Test**: paste a list written by hand and compare each file with the fake server's audio for the track of that name
 
@@ -59,9 +59,11 @@
 - [X] T036 [P] [US1] Pick the project's folder by its id, name every track and keep the names in the folder's id file, save a track through `.part` and rename, never outside the downloads folder, with `DWN-003` when it cannot write, in `downloader-api/src/downloads/services/project-folder.service.ts`, `downloader-api/src/downloads/constants/downloads.errors.ts` and `downloader-api/src/downloads/constants/downloads.options.ts` (data-model.md "Files", "Naming the tracks" and "Picking the folder", FR-013, FR-014, FR-016, FR-024)
 - [X] T037 [US1] Run the job in `downloader-api/src/downloads/services/download-runner.service.ts`: the first state of each track except `skipped` (data-model.md "Track"), one track after another with 2 s between two that make a request, a failed track does not stop the others, `UNT-009` and `DWN-003` end the run with the rest failed, unexpected exceptions become `UNT-006`, the links are dropped at the end (FR-006, FR-007, FR-010, FR-011)
 - [X] T038 [US1] Expose the contract in `downloader-api/src/downloads/controllers/downloads.controller.ts`, `downloader-api/src/downloads/services/downloads.service.ts` and `downloader-api/src/downloads/downloads.module.ts`, imported by `downloader-api/src/app.module.ts`, with the 2 MB limit and the body errors as `DWN-001` in `downloader-api/src/configure-app.ts`: every status of `POST /api/downloads`, the event stream with `run` and `ping`, and only one of two simultaneous requests accepted (contracts/downloads.md, FR-004)
+- [ ] T055 [US1] Take `no-link` and `noLink` out of the run, its messages and the runner, in `downloader-api/src/downloads/` (`Track.state` and `Run.counts` in data-model.md, FR-017, FR-018, SC-005)
+- [ ] T056 [US1] Refuse an incomplete list in `downloader-api/src/downloads/services/downloads.service.ts` and `downloader-api/src/downloads/constants/downloads.errors.ts`, before the folder is created: `DWN-005` with the titles of the tracks with no link or an expired one, in singular and plural, leaving out the ones not identified (data-model.md "Track", contracts/downloads.md, FR-027, SC-007)
 - [ ] T039 [US1] Prove the story through HTTP in `downloader-api/tests/integration/downloads/archive-project.int.spec.ts`: acceptance scenarios 1 to 5 of US1, tracks that share a title, two tracks with the same audio, a cut, empty, refused and non-MP3 audio, a verification, and no fake token in the stream, the errors, the output or any file (FR-008, FR-022, SC-002, SC-006)
-- [ ] T040 [P] [US1] Create the contract's types in `downloader-app/src/lib/run.ts`, the request in `downloader-app/src/lib/api.ts` and the reading of a pasted text in `downloader-app/src/lib/project-list.ts`: the list with its count of links, or the message to show (spec "Page and Messages", FR-003)
-- [ ] T041 [US1] Build the title, the form and the error in `downloader-app/src/routes/-components/download-form.tsx` and `downloader-app/src/routes/index.tsx`, with `downloader-app/src/routes/useStartDownload.ts` and `downloader-app/src/routes/useDownloadRun.ts`: the pasted text never enters the field, its count or its message appears at once, the list is dropped once accepted and kept when refused, "Baixando..." and disabled during a run (items 1 and 2, US1 scenarios 4 and 6, FR-002, FR-011, FR-022, SC-001)
+- [ ] T040 [P] [US1] Create the contract's types in `downloader-app/src/lib/run.ts`, the request in `downloader-app/src/lib/api.ts` and the reading of a pasted text in `downloader-app/src/lib/project-list.ts`: the list, joined with the one before when both are of the same project, with its count of links, or the message to show (spec "Page and Messages", FR-003, FR-028)
+- [ ] T041 [US1] Build the title, the form and the error in `downloader-app/src/routes/-components/download-form.tsx` and `downloader-app/src/routes/index.tsx`, with `downloader-app/src/routes/useStartDownload.ts` and `downloader-app/src/routes/useDownloadRun.ts`: the pasted text never enters the field, its count or its message appears at once, the list is dropped once accepted and kept when refused, a refused text leaves the list before, "Baixando..." and disabled during a run (items 1 and 2, US1 scenarios 2, 4, 6, 7 and 8, FR-002, FR-011, FR-022, SC-001)
 
 **Checkpoint**: `npm start` archives a project from a list, with the files in the folder
 
@@ -71,11 +73,11 @@
 
 **Goal**: name, count, bar, tracks, summary and log, live
 
-**Independent Test**: feed the page a run with one skipped, one failed and one track without a link, step by step, and check what it shows until the summary
+**Independent Test**: feed the page a run with one skipped and one failed, step by step, and check what it shows until the summary
 
 - [ ] T042 [P] [US2] Build the project's name, the "4 de 12" count and the bar in `downloader-app/src/routes/-components/run-progress.tsx` (FR-017, item 5 of "Page and Messages")
 - [ ] T043 [P] [US2] Build the track list, with an icon and a word per state and the reason of a failure, in `downloader-app/src/routes/-components/track-list.tsx` (FR-018, item 7)
-- [ ] T044 [P] [US2] Build the summary, with the four counts in singular and plural, the folder's path, the reason of an early end, and the titles of the tracks without a link with what to do, in `downloader-app/src/routes/-components/run-summary.tsx` (FR-019, item 6)
+- [ ] T044 [P] [US2] Build the summary, with the three counts in singular and plural, the folder's path and the reason of an early end, in `downloader-app/src/routes/-components/run-summary.tsx` (FR-019, item 6)
 - [ ] T045 [P] [US2] Build "Ver log", collapsed, live and following the newest entry, in `downloader-app/src/routes/-components/run-log.tsx` (FR-020, item 8)
 - [ ] T046 [US2] Put the four parts on the page in `downloader-app/src/routes/index.tsx` as the spec's state table says, and test every state of that table and its Portuguese texts in `downloader-app/src/routes/index.test.tsx` (FR-023)
 - [ ] T047 [US2] Show the lost contact in `downloader-app/src/routes/-components/notice.tsx`, driven by `downloader-app/src/routes/useDownloadRun.ts`, with the last known state still visible until the stream is back (item 4)
@@ -91,8 +93,8 @@
 
 **Independent Test**: stop a run halfway, submit a list again and check that finished files were not requested again and no partial file was taken for a finished one
 
-- [ ] T049 [US3] Skip a track whose file exists, with or without a link and before any other state, in `downloader-api/src/downloads/services/project-folder.service.ts` and `downloader-api/src/downloads/services/download-runner.service.ts` (data-model.md "Track", FR-015)
-- [ ] T050 [US3] Prove the story in `downloader-api/tests/integration/downloads/complete-project.int.spec.ts`: scenarios 1 to 4 of US3, a leftover `.part`, a list with only some of the links, a link that expires during the run, two tracks with the same title that changed places between lists, and a second project with the same name in its own folder (SC-003, FR-024)
+- [ ] T049 [US3] Skip a track whose file exists, with or without a link and before any other state, and count it as ready when the list is checked, in `downloader-api/src/downloads/services/project-folder.service.ts` and `downloader-api/src/downloads/services/download-runner.service.ts` and `downloader-api/src/downloads/services/downloads.service.ts` (data-model.md "Track", FR-015, FR-027)
+- [ ] T050 [US3] Prove the story in `downloader-api/tests/integration/downloads/complete-project.int.spec.ts`: scenarios 1 to 5 of US3, a leftover `.part`, a link that expires during the run, two tracks with the same title that changed places between lists, and a second project with the same name in its own folder (SC-003, FR-024)
 
 **Checkpoint**: pasting again is enough to finish a project
 
@@ -121,7 +123,7 @@
 ## Dependencies & Execution Order
 
 - T030 → T031 → T035. T030 → T033 and T034 → T035.
-- T032, T035 and T036 → T037 → T038 → T039. T040 → T041.
+- T032, T035 and T036 → T037 → T038 → T055 → T056 → T039. T055 and T056 came with the change to complete lists. T040 → T041.
 - US2 needs T038 and T041. T042 to T045 → T046 → T047. T048 needs only T038.
 - US3 needs T039. T049 → T050.
 - US4: T051 → T052, which needs T041. T051 needs only the contract and the user's check.

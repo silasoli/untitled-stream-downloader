@@ -8,7 +8,7 @@
 
 The user runs a script in the console of their own browser, on the project's page, and plays the tracks.
 The script links each loaded audio to its track by file name and copies a list. The user pastes it on
-the app's page, and the API downloads each track with Node's `fetch` into the project's folder, while
+the app's page, which joins the lists of the same project. Once no track is missing, the API downloads each track with Node's `fetch` into the project's folder, while
 the page follows the run over Server-Sent Events. The app never opens the site.
 
 ## Technical Context
@@ -130,7 +130,7 @@ two sides meet in `contracts/project-list.md`.
 | Task of the first version | Now |
 | --- | --- |
 | T002 local-only, T003 file names | Kept as they are |
-| T004 run state | Adjusted: no `opening`, `waiting`, `failed-to-open` or `url`; `no-link` and its count; tracks settled at the start |
+| T004 run state | Adjusted: no `opening`, `waiting`, `failed-to-open` or `url`; tracks settled at the start |
 | T005 parsers | `mp3.ts` kept. `project-url.ts` and `page-data.ts` removed |
 | T001 fake site, T006 signed URLs, T007 and T008 session | Removed, with Playwright. The switches of the fake's audio move to the fake audio server |
 
@@ -138,6 +138,9 @@ two sides meet in `contracts/project-list.md`.
 
 - `POST` prepares the folder before answering, so the "one run at a time" lock is taken before the first
   `await`. Otherwise two quick requests could both pass.
+- Only the API knows which tracks are saved, so it decides whether a list is complete, before it creates
+  the folder. The page only joins lists and shows the message it gets.
+- An expired link at the start counts as missing. One that expires during the run fails its track.
 - The 2 seconds of pause count only between two tracks that make a request.
 - `CLAUDE.md` (commands, pitfalls and decisions about the browser and Cloudflare), `README.md` (Chromium
   setup), `.github/workflows/main.yml` (the job that installs Chromium) and issue #1 change with the code.

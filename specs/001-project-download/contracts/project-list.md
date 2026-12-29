@@ -26,6 +26,9 @@ never logged, shown, stored or committed.
 | `tracks[].file` | A file name ending in `.mp3`, or null when the page gave none. Compared with the link's without regard to case, since a list may bring it in lower case |
 | `tracks[].url` | string, or null when the player did not load the track |
 
+The page sends one list, joined from the ones pasted for the same project: the newest says the tracks, and
+a track with `url` null keeps the link it had when `id` and `file` are the same.
+
 The JSON may be in one line or indented, with spaces around it. Unknown fields, `collectedAt` included,
 are ignored. A list that breaks a rule is refused whole, with `DWN-001`. A `url` that is not a link to the
 track's own audio does not refuse the list: only that track fails, with `UNT-004`.
