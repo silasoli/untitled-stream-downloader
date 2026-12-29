@@ -17,7 +17,7 @@
 
 **Purpose**: the fake site every browser test needs
 
-- [ ] T001 Create the fake site in `downloader-api/tests/integration/support/fake-site.ts` as research.md section 9 describes (page data, rows, signing address with the prefetch of the next track, one distinct MP3-like body per track, a recognizable fake token, and the switches for each failure, verification and login), with `downloader-api/tests/integration/support/fake-site.int.spec.ts` proving in headless Chromium that a click signs the clicked track and the next one, and that a prefetched track is not signed again
+- [X] T001 Create the fake site in `downloader-api/tests/integration/support/fake-site.ts` as research.md section 9 describes (page data, rows, signing address with the prefetch of the next track, one distinct MP3-like body per track, a recognizable fake token, and the switches for each failure, verification and login), with `downloader-api/tests/integration/support/fake-site.int.spec.ts` proving in headless Chromium that a click signs the clicked track and the next one, and that a prefetched track is not signed again
 
 ---
 
