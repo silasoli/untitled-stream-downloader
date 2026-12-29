@@ -115,7 +115,19 @@
 
 ---
 
-## Phase 7: Polish
+## Phase 7: Choosing the tracks (User Story 1)
+
+**Goal**: the user sees the tracks and chooses which ones to download
+
+- [ ] T057 [US1] Accept `selected` in `POST /api/downloads` and run only the chosen tracks, in `downloader-api/src/untitled/utils/project-list.ts` and `downloader-api/src/downloads/services/`: positions with gaps, names from the whole list, missing links asked only for the chosen ones (contracts/downloads.md, data-model.md `Run.tracks` and `Track.position`, FR-027, FR-029, US1 scenarios 10 to 12)
+- [ ] T058 [US1] Build the list of tracks to choose in `downloader-app/src/routes/-components/track-picker.tsx`: checkboxes, "Todas as faixas", the count and "sem link" (item 2, FR-029, US1 scenario 9)
+- [ ] T059 [US1] Put it in `downloader-app/src/routes/-components/download-form.tsx` and send `selected`: the button's texts, the choice kept after a refusal and a list of the same project (FR-029, US1 scenarios 9 to 11)
+
+**Checkpoint**: the user archives only what they chose
+
+---
+
+## Phase 8: Polish
 
 - [ ] T053 [P] Say how to get a list, download, complete a project and keep the list private in `README.md`, and that `.browser-profile/` of the first version can be deleted
 - [ ] T054 Run the manual checks of `specs/001-project-download/quickstart.md` with the user on the real site, and record the date and result of each one in that file. With the user's ok, bring the text of issue #1 in line with the spec
@@ -129,6 +141,7 @@
 - US2 needs T038 and T041. T042 to T045 → T046 → T047. T048 needs only T038.
 - US3 needs T039. T049 → T050.
 - US4: T051 → T052, which needs T041. T051 needs only the contract and the user's check.
+- T057 → T058 → T059 → T053, so the README describes the choice.
 - T054 comes last.
 
 `/next-task` takes the tasks in order, one at a time. [P] only says which ones do not depend on each other.

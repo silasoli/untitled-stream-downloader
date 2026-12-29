@@ -7,16 +7,23 @@ Any request whose `Host` or `Origin` is not the app's own is answered `403` with
 
 ## `POST /api/downloads`
 
-Starts a run. The body is a [project list](project-list.md), up to 2 MB.
+Starts a run. The body is a [project list](project-list.md), up to 2 MB, with one more field:
+
+| Field | Rule |
+| --- | --- |
+| `selected` | The `id` of each chosen track: a non-empty array, with no repeated id and only ids of the list. Without the field, every track is chosen |
+
+The body always brings the whole list, since the file names depend on every track. Only the chosen ones
+become tracks of the Run, each with its position in the project.
 
 | Status | When | Body |
 | --- | --- | --- |
 | `202` | The folder is ready and the run started | The Run |
-| `400` | The body is not a list, is not JSON or is too big | `DWN-001` |
+| `400` | The body is not a list, its `selected` breaks a rule, is not JSON or is too big | `DWN-001` |
 | `409` | A run is in progress | `DWN-002` |
 | `422` | The list has no tracks | `UNT-002` |
 | `422` | No track has a link | `DWN-004` |
-| `422` | The list is incomplete: a track that could be identified is neither saved nor has a valid link | `DWN-005`, with the titles of those tracks in the message |
+| `422` | The list is incomplete: a chosen track that could be identified is neither saved nor has a valid link | `DWN-005`, with the titles of those tracks in the message |
 | `500` | The project's folder cannot be prepared | `DWN-003` |
 
 Anything but `202` leaves the current or last run as it was, and creates no run.

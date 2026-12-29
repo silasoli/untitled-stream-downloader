@@ -67,6 +67,14 @@ each saved file with the audio the fake holds for the track of that name.
    and submitting downloads the 12 tracks.
 8. **Given** a page that keeps a list, **When** the user pastes a list of another project, **Then** the
    new list takes its place and no link of the first one is used.
+9. **Given** a pasted list of 12 tracks, **When** the user looks at the page, **Then** the 12 tracks
+   are listed and checked, and nothing is downloaded until they press the button.
+10. **Given** a list of 12 tracks with 3 checked, **When** the user submits it, **Then** only those 3
+    are downloaded, and the run shows "3 de 3" at the end.
+11. **Given** a list where 2 of 12 tracks have no link, **When** the user unchecks those 2 and submits,
+    **Then** the other 10 are downloaded.
+12. **Given** two tracks with the same title, **When** the user downloads only the second one, **Then**
+    its file is named `<title> (2)`, as if both had been chosen.
 
 ---
 
@@ -217,8 +225,14 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
   a valid list is pasted, the field MUST show the project's name and how many tracks have a link, and
   MUST NOT show the pasted text. A refused text MUST NOT be shown either: the field goes back to what it
   showed before.
-- **FR-027**: The app MUST download only with a complete list. A list is complete when every track has a
-  link that did not expire or has its file saved, leaving out the tracks whose audio cannot be
+- **FR-029**: Before a download, the page MUST list the tracks of the pasted list, in the project's order,
+  each with a checkbox, its position and its title, and "sem link" when it has none. All start checked.
+  One more checkbox checks or unchecks all, and a count says how many are chosen. With none chosen the
+  button is disabled. Only the chosen tracks are downloaded, shown in the run and counted in it. A
+  refused start keeps the choice, and so does another list of the same project, whose new tracks come
+  checked.
+- **FR-027**: The app MUST download only with a complete list. A list is complete when every chosen track
+  has a link that did not expire or has its file saved, leaving out the tracks whose audio cannot be
   identified. An incomplete list MUST be refused before any request to the site and before anything is
   written, with a message that names the missing tracks and says how to get them.
 - **FR-028**: The page MUST join a pasted list with the one it keeps when both are of the same project:
@@ -307,12 +321,16 @@ One dark page, a single centered column (at most about 670 px), usable down to 3
 the theme that already exists in the app: near-black background, green as the primary color, red
 only for failures. From top to bottom:
 
-1. **Title and form**: "Untitled Downloader", then the field, with "Cole aqui a lista do projeto" as
+1. **Title and form**: "Untitled stream download", then the field, with "Cole aqui a lista do projeto" as
    its placeholder, and the green button beside it (below it on a narrow screen). With a list, the
    field reads "TETO: 36 de 38 faixas com link". The button is disabled until there is a valid list. It
    does not wait for all the links, since only the app knows which tracks are already saved.
 2. **Error**: small red text right below the field, gone when the user pastes again. It shows why a
    list was refused or a run could not start, with the names of the missing tracks.
+   **Tracks to choose**: below the error, only while the page keeps a list. The first row has the
+   checkbox "Todas as faixas" and the count, "3 de 12 selecionadas". Then one row per track, in a box of
+   limited height that scrolls. The button reads "Baixar projeto" with all chosen, and "Baixar 3 faixas"
+   or "Baixar 1 faixa" otherwise.
 3. **"Como conseguir a lista"**: a section below the form, open when nothing ran yet and collapsed
    otherwise, with numbered steps, the yellow warning about the script, the "Copiar script" button, which
    reads "Copiado" for a moment after a click, and the warning about links.
@@ -334,6 +352,7 @@ Messages appear only in these places, never as pop-up toasts.
 | State of the page | What it shows |
 | --- | --- |
 | Nothing run yet | The title, the form and the open steps |
+| List pasted | The form and the tracks to choose, then the steps and the last run, if any |
 | Downloading | Progress, tracks and log, with the form disabled and the button reading "Baixando..." |
 | Finished | Summary, tracks and log, with the form enabled and the field empty, ready for another list |
 

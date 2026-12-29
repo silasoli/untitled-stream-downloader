@@ -10,7 +10,7 @@ The list a run came from is described in [contracts/project-list.md](contracts/p
 | `state` | `downloading` \| `finished` | `finished` is final. Only from it, or with no run, can another one start |
 | `project` | `{ name }` | From the list |
 | `folder` | string | Full path |
-| `tracks` | Track[] | In the project's order |
+| `tracks` | Track[] | The chosen ones, in the project's order |
 | `counts` | `{ total, finished, downloaded, skipped, failed }` | `finished = downloaded + skipped + failed`; equals `total` when `finished` |
 | `error` | `{ id, message }` or null | Why it ended early |
 | `log` | LogEntry[] | Append only |
@@ -22,7 +22,7 @@ A run exists only once its folder is ready. When it ends early, every track in `
 
 | Field | Type | Rules |
 | --- | --- | --- |
-| `position` | number | From 1 |
+| `position` | number | Its place in the project, from 1. With tracks left out, the run's positions have gaps |
 | `title` | string | As on the site |
 | `state` | `queued` \| `downloading` \| `downloaded` \| `skipped` \| `failed` | |
 | `reason` | string or null | In Portuguese, only when `failed` |
@@ -34,7 +34,10 @@ When the run starts, each track takes the first state that fits:
    not a link to its own audio.
 3. `queued`.
 
-A track that would be `queued` with no link, or with an expired one, makes the list incomplete: it is
+The tracks left out take part in rule 2, as an earlier track with the same file, and in the naming of the
+files, but never enter the run.
+
+A chosen track that would be `queued` with no link, or with an expired one, makes the list incomplete: it is
 refused with `DWN-005`, and no run nor folder is created.
 
 Then `queued` → `downloading` → `downloaded` or `failed`. A link that expires during the run is
