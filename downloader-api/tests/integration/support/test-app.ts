@@ -67,7 +67,7 @@ export class TestApp {
       collectedAt: '2026-12-29T15:00:00.000Z',
       tracks: tracks.map(({ file, title = file, url }, index) => ({
         position: index + 1,
-        id: `trck_${file}`,
+        id: `trck_${index + 1}`,
         title,
         file,
         url: url === undefined ? this.audio.linkTo(file) : url,

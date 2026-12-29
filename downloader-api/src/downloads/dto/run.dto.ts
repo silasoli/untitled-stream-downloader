@@ -1,7 +1,7 @@
 export type RunStatus = 'downloading' | 'finished';
 
 export type TrackStatus =
-  'queued' | 'downloading' | 'downloaded' | 'skipped' | 'failed' | 'no-link';
+  'queued' | 'downloading' | 'downloaded' | 'skipped' | 'failed';
 
 export interface Track {
   readonly position: number;
@@ -16,7 +16,6 @@ export interface RunCounts {
   readonly downloaded: number;
   readonly skipped: number;
   readonly failed: number;
-  readonly noLink: number;
 }
 
 export interface RunError {

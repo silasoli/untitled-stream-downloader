@@ -77,7 +77,7 @@ export class DownloadRunnerService {
         const reason = UNTITLED_ERRORS.AUDIO_NOT_IDENTIFIED.message;
         return { title, state: 'failed', reason };
       }
-      return { title, state: url === null ? 'no-link' : 'queued' };
+      return { title, state: 'queued' };
     });
   }
 

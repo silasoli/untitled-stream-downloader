@@ -16,7 +16,6 @@ const UNKNOWN = 'Não foi possível identificar o áudio desta faixa.';
 
 const queued = (title: string): FirstTrack => ({ title, state: 'queued' });
 const skipped = (title: string): FirstTrack => ({ title, state: 'skipped' });
-const noLink = (title: string): FirstTrack => ({ title, state: 'no-link' });
 const failed = (title: string): FirstTrack => ({
   title,
   state: 'failed',
@@ -70,7 +69,6 @@ describe('RunStateService', () => {
           downloaded: 0,
           skipped: 0,
           failed: 0,
-          noLink: 0,
         },
         error: null,
         log: [{ time: NOW, text: 'Projeto Demo: 2 faixas, 2 com link.' }],
@@ -82,28 +80,25 @@ describe('RunStateService', () => {
         name: 'Demo',
         folder: FOLDER,
         linked: 2,
-        tracks: [skipped('A'), failed('B'), noLink('C'), queued('D')],
+        tracks: [skipped('A'), failed('B'), queued('C')],
       });
 
       expect(run().tracks).toEqual([
         { position: 1, title: 'A', state: 'skipped', reason: null },
         { position: 2, title: 'B', state: 'failed', reason: UNKNOWN },
-        { position: 3, title: 'C', state: 'no-link', reason: null },
-        { position: 4, title: 'D', state: 'queued', reason: null },
+        { position: 3, title: 'C', state: 'queued', reason: null },
       ]);
       expect(run().counts).toEqual({
-        total: 4,
-        finished: 3,
+        total: 3,
+        finished: 2,
         downloaded: 0,
         skipped: 1,
         failed: 1,
-        noLink: 1,
       });
       expect(texts()).toEqual([
-        'Projeto Demo: 4 faixas, 2 com link.',
+        'Projeto Demo: 3 faixas, 2 com link.',
         'Já existia: A',
         `Falhou: B. ${UNKNOWN}`,
-        'Sem link: C',
       ]);
     });
   });
@@ -128,7 +123,6 @@ describe('RunStateService', () => {
         downloaded: 1,
         skipped: 0,
         failed: 1,
-        noLink: 0,
       });
       expect(texts().slice(1)).toEqual([
         'Baixando: A',
@@ -160,7 +154,6 @@ describe('RunStateService', () => {
     it.each([
       ['skipped', skipped('A')],
       ['failed', failed('A')],
-      ['no-link', noLink('A')],
     ])('should not start a track that began as %s', (_, track) => {
       start(track);
       expect(() => state.trackStarted(1)).toThrow();
@@ -169,15 +162,13 @@ describe('RunStateService', () => {
 
   describe('ending', () => {
     it('should finish with the summary in the log', () => {
-      start(skipped('A'), noLink('B'));
+      start(skipped('A'), failed('B'));
       state.finish();
 
       expect(run().state).toBe('finished');
       expect(run().error).toBeNull();
       expect(run().counts.finished).toBe(run().counts.total);
-      expect(texts().at(-1)).toBe(
-        '0 baixadas, 1 já existia, 0 falharam, 1 sem link',
-      );
+      expect(texts().at(-1)).toBe('0 baixadas, 1 já existia, 1 falhou');
     });
 
     it('should not finish while a track is missing', () => {
@@ -189,7 +180,7 @@ describe('RunStateService', () => {
     });
 
     it('should fail what is left when it ends early', () => {
-      start(skipped('A'), queued('B'), noLink('C'), queued('D'));
+      start(skipped('A'), queued('B'), failed('C'), queued('D'));
       state.trackStarted(2);
       const error = { ...BLOCKED, status: 502 };
       state.endEarly(error);
@@ -199,7 +190,7 @@ describe('RunStateService', () => {
       expect(run().tracks).toEqual([
         { position: 1, title: 'A', state: 'skipped', reason: null },
         { position: 2, title: 'B', state: 'failed', reason: BLOCKED.message },
-        { position: 3, title: 'C', state: 'no-link', reason: null },
+        { position: 3, title: 'C', state: 'failed', reason: UNKNOWN },
         { position: 4, title: 'D', state: 'failed', reason: BLOCKED.message },
       ]);
       expect(run().counts).toEqual({
@@ -207,13 +198,12 @@ describe('RunStateService', () => {
         finished: 4,
         downloaded: 0,
         skipped: 1,
-        failed: 2,
-        noLink: 1,
+        failed: 3,
       });
       expect(texts().slice(-3)).toEqual([
         `Falhou: B. ${BLOCKED.message}`,
         `Falhou: D. ${BLOCKED.message}`,
-        `${BLOCKED.message} 0 baixadas, 1 já existia, 2 falharam, 1 sem link`,
+        `${BLOCKED.message} 0 baixadas, 1 já existia, 3 falharam`,
       ]);
     });
   });

@@ -5,7 +5,7 @@ import { Run, RunCounts, RunError, Track, TrackStatus } from '../dto/run.dto';
 
 /** A track as the run finds it: waiting for its turn, or already settled. */
 export type FirstTrack = { readonly title: string } & (
-  | { readonly state: 'queued' | 'skipped' | 'no-link' }
+  | { readonly state: 'queued' | 'skipped' }
   | { readonly state: 'failed'; readonly reason: string }
 );
 
@@ -147,8 +147,6 @@ function settledText(track: FirstTrack): string[] {
       return [];
     case 'skipped':
       return [LOG_TEXTS.skipped(track.title)];
-    case 'no-link':
-      return [LOG_TEXTS.noLink(track.title)];
     case 'failed':
       return [LOG_TEXTS.failed(track.title, track.reason)];
   }
@@ -164,13 +162,11 @@ function countTracks(tracks: readonly Track[]): RunCounts {
   const downloaded = count('downloaded');
   const skipped = count('skipped');
   const failed = count('failed');
-  const noLink = count('no-link');
   return {
     total: tracks.length,
-    finished: downloaded + skipped + failed + noLink,
+    finished: downloaded + skipped + failed,
     downloaded,
     skipped,
     failed,
-    noLink,
   };
 }

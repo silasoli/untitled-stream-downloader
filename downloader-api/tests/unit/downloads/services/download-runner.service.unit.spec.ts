@@ -101,12 +101,10 @@ describe('DownloadRunnerService', () => {
     it('should be known as soon as the run is asked for', async () => {
       const done = start([
         track('a'),
-        track('b', { url: null }),
         track('c', { file: null }),
         track('d', { file: null, url: null }),
         track('e', { url: 'https://evil.example' }),
         track('f', { file: 'A.MP3' }),
-        track('g', { file: 'b.mp3', url: null }),
       ]);
       const first = firstShown();
       await jest.runAllTimersAsync();
@@ -115,17 +113,15 @@ describe('DownloadRunnerService', () => {
       expect(first.folder).toBe(FOLDER);
       expect(first.tracks.map((item) => item.state)).toEqual([
         'queued',
-        'no-link',
-        'failed',
         'failed',
         'failed',
         'failed',
         'failed',
       ]);
-      expect(first.tracks.slice(2).map((item) => item.reason)).toEqual(
-        Array(5).fill(AUDIO_NOT_IDENTIFIED.message),
+      expect(first.tracks.slice(1).map((item) => item.reason)).toEqual(
+        Array(4).fill(AUDIO_NOT_IDENTIFIED.message),
       );
-      expect(first.log[0].text).toBe('Projeto Demo: 7 faixas, 4 com link.');
+      expect(first.log[0].text).toBe('Projeto Demo: 5 faixas, 4 com link.');
       expect(events).toEqual(['request a.mp3', 'save a']);
     });
 
@@ -177,7 +173,7 @@ describe('DownloadRunnerService', () => {
     });
 
     it('should finish at once when there is nothing to download', async () => {
-      await start([track('a', { url: null }), track('b', { file: null })]);
+      await start([track('a', { file: null }), track('b', { file: null })]);
 
       expect(run().state).toBe('finished');
       expect(events).toEqual([]);
@@ -217,12 +213,12 @@ describe('DownloadRunnerService', () => {
       const done = start([
         track('a', { url: 'own:expired' }),
         track('b'),
-        track('c', { url: null }),
+        track('c', { file: null }),
         track('d', { url: 'own:expired' }),
       ]);
       await jest.advanceTimersByTimeAsync(0);
       await done;
-      expect(states()).toEqual(['failed', 'downloaded', 'no-link', 'failed']);
+      expect(states()).toEqual(['failed', 'downloaded', 'failed', 'failed']);
     });
 
     it('should separate two requests with an expired link between them', async () => {
