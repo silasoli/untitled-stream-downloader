@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { clearRun, startDownload } from './api'
+import { clearRun, retryTracks, startDownload } from './api'
 import type { ProjectList } from './project-list'
 
 const LIST: ProjectList = {
@@ -36,6 +36,34 @@ describe('clearRun', () => {
   it('should say that it has no contact when the app is closed', async () => {
     answer(new TypeError('Failed to fetch'))
     await expect(clearRun()).rejects.toThrow(NO_CONTACT)
+  })
+})
+
+describe('retryTracks', () => {
+  const sentBody = (request: ReturnType<typeof answer>) => {
+    const [address, options] = request.mock.calls[0] as unknown as [string, RequestInit]
+    expect(address).toBe('/api/downloads/retry')
+    expect(options.method).toBe('POST')
+    return JSON.parse(options.body as string)
+  }
+
+  it('should ask for one track by its position', async () => {
+    const request = answer(Response.json({ state: 'downloading' }, { status: 202 }))
+    await expect(retryTracks(3)).resolves.toBeUndefined()
+    expect(sentBody(request)).toEqual({ position: 3 })
+  })
+
+  it('should ask for every track without a position', async () => {
+    const request = answer(Response.json({ state: 'downloading' }, { status: 202 }))
+    await retryTracks()
+    expect(sentBody(request)).toEqual({})
+  })
+
+  it('should fail with the message of the API, or that it has no contact', async () => {
+    answer(Response.json({ id: 'DWN-006', message: 'Não há faixa.' }, { status: 422 }))
+    await expect(retryTracks()).rejects.toThrow(/^Não há faixa\.$/)
+    answer(new TypeError('Failed to fetch'))
+    await expect(retryTracks()).rejects.toThrow(NO_CONTACT)
   })
 })
 

@@ -1,4 +1,5 @@
 import { Check, CircleX, Clock, FileCheck, Loader2, type LucideIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import type { Track, TrackState } from '@/lib/run'
 import { cn } from '@/lib/utils'
 
@@ -12,19 +13,26 @@ const STATES: Record<TrackState, { word: string; icon: LucideIcon; className: st
 
 interface TrackListProps {
   tracks: Track[]
+  /** Absent while no track can be tried again. */
+  onRetry?: (position: number) => void
+  isRetrying?: boolean
 }
 
-export function TrackList({ tracks }: TrackListProps) {
+export function TrackList({ tracks, onRetry, isRetrying }: TrackListProps) {
   return (
     <ol aria-label="Faixas" className="divide-y rounded-lg border">
       {tracks.map((track) => (
-        <TrackRow key={track.position} track={track} />
+        <TrackRow key={track.position} track={track} onRetry={onRetry} isRetrying={isRetrying} />
       ))}
     </ol>
   )
 }
 
-function TrackRow({ track }: { track: Track }) {
+function TrackRow({
+  track,
+  onRetry,
+  isRetrying,
+}: Omit<TrackListProps, 'tracks'> & { track: Track }) {
   const { word, icon: Icon, className } = STATES[track.state]
   const title = track.title.trim() || `Faixa ${track.position}`
 
@@ -38,6 +46,18 @@ function TrackRow({ track }: { track: Track }) {
           {title}
         </p>
         {track.reason && <p className="break-words text-destructive">{track.reason}</p>}
+        {track.canRetry && onRetry && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-2"
+            aria-label={`Tentar de novo: ${title}`}
+            disabled={isRetrying}
+            onClick={() => onRetry(track.position)}
+          >
+            Tentar de novo
+          </Button>
+        )}
       </div>
       <span className={cn('flex h-5 shrink-0 items-center gap-1.5', className)}>
         <Icon

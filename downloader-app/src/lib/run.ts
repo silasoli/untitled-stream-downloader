@@ -9,6 +9,7 @@ export interface Track {
   title: string
   state: TrackState
   reason: string | null
+  canRetry: boolean
 }
 
 export interface RunCounts {

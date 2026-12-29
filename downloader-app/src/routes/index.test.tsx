@@ -17,6 +17,7 @@ const track = (position: number, state: Track['state'], reason: string | null = 
   title: `Track ${position}`,
   state,
   reason,
+  canRetry: false,
 })
 
 const DOWNLOADING: Run = {
@@ -174,6 +175,56 @@ describe('the page', () => {
     expectNoRun()
     expect(steps().open).toBe(true)
     expect(screen.queryByRole('button', { name: 'Limpar' })).toBeNull()
+  })
+
+  describe('trying again', () => {
+    const CUT = { ...track(2, 'failed', 'Cortado.'), canRetry: true }
+    const ONE_CUT: Run = { ...FINISHED, tracks: [track(1, 'downloaded'), CUT] }
+    const TWO_CUT: Run = { ...FINISHED, tracks: [{ ...CUT, position: 1 }, CUT] }
+    const click = (name: string) =>
+      act(async () => void fireEvent.click(screen.getByRole('button', { name })))
+    const answerWith = (status: number, body: unknown) => {
+      const request = vi.fn(async (_address: string, _options: RequestInit) =>
+        Response.json(body, { status }),
+      )
+      vi.stubGlobal('fetch', request)
+      return request
+    }
+
+    it('should ask for the clicked track, then follow the run', async () => {
+      const request = answerWith(202, DOWNLOADING)
+      await openPage()
+      send(ONE_CUT)
+      await click('Tentar de novo: Track 2')
+
+      expect(request).toHaveBeenCalledTimes(1)
+      expect(request.mock.calls[0][0]).toBe('/api/downloads/retry')
+      expect(request.mock.calls[0][1].body).toBe('{"position":2}')
+
+      send({ ...DOWNLOADING, tracks: ONE_CUT.tracks })
+      expect(screen.queryByRole('button', { name: /^Tentar de novo/ })).toBeNull()
+    })
+
+    it('should ask for every track at once', async () => {
+      const request = answerWith(202, DOWNLOADING)
+      await openPage()
+      send(TWO_CUT)
+      await click('Tentar de novo as 2 faixas')
+
+      expect(request.mock.calls[0][1].body).toBe('{}')
+    })
+
+    it('should tell why it was refused, until the run changes', async () => {
+      answerWith(422, { id: 'DWN-006', message: 'Não há faixa.' })
+      await openPage()
+      send(ONE_CUT)
+      await click('Tentar de novo: Track 2')
+      expect(screen.getByRole('alert').textContent).toBe('Não há faixa.')
+
+      send(DOWNLOADING)
+      send(FINISHED)
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
   })
 
   it('should replace the last run with the next one', async () => {

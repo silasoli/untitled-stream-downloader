@@ -11,6 +11,12 @@ export async function startDownload(list: ProjectList, selected: string[]): Prom
   throw new Error(messageOf(answer?.body) ?? NO_CONTACT)
 }
 
+/** Every track that allows it, without a position. Fails with a message ready to be shown. */
+export async function retryTracks(position?: number): Promise<void> {
+  const answer = await post('/api/downloads/retry', { position })
+  if (!answer?.ok) throw new Error(messageOf(answer?.body) ?? NO_CONTACT)
+}
+
 /** Fails with a message ready to be shown. */
 export async function clearRun(): Promise<void> {
   const response = await fetch('/api/downloads', { method: 'DELETE' }).catch(() => null)

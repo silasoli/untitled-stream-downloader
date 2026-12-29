@@ -7,11 +7,14 @@ import { RunProgress } from './-components/run-progress'
 import { RunSummary } from './-components/run-summary'
 import { TrackList } from './-components/track-list'
 import { useDownloadRun } from './useDownloadRun'
+import { useRetryTracks } from './useRetryTracks'
 
 export const Route = createFileRoute('/')({ component: HomeComponent })
 
 function HomeComponent() {
   const { run, isOffline } = useDownloadRun()
+  const { retry, isRetrying, error: retryError } = useRetryTracks(run)
+  const isFinished = run?.state === 'finished'
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-16">
@@ -22,8 +25,19 @@ function HomeComponent() {
       {run && (
         <>
           <RunProgress run={run} />
-          {run.state === 'finished' && <RunSummary run={run} />}
-          <TrackList tracks={run.tracks} />
+          {isFinished && (
+            <RunSummary
+              run={run}
+              onRetryAll={retry}
+              isRetrying={isRetrying}
+              retryError={retryError}
+            />
+          )}
+          <TrackList
+            tracks={run.tracks}
+            onRetry={isFinished ? retry : undefined}
+            isRetrying={isRetrying}
+          />
           <RunLog log={run.log} />
         </>
       )}

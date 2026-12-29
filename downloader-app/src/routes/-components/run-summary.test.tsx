@@ -1,5 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Run } from '@/lib/run'
 import { RunSummary } from './run-summary'
 
@@ -47,6 +47,42 @@ describe('RunSummary', () => {
   it('should show no reason for a run that got to the end', () => {
     render(<RunSummary run={runOf(9, 2, 1)} />)
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  describe('trying again', () => {
+    const runWith = (...retriable: boolean[]): Run => ({
+      ...runOf(0, 0, retriable.length),
+      tracks: retriable.map((canRetry, index) => ({
+        position: index + 1,
+        title: 'Track',
+        state: 'failed',
+        reason: 'Motivo.',
+        canRetry,
+      })),
+    })
+
+    it('should have one button for every track that allows it', () => {
+      const onRetryAll = vi.fn()
+      render(<RunSummary run={runWith(true, false, true)} onRetryAll={onRetryAll} />)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo as 2 faixas' }))
+      expect(onRetryAll).toHaveBeenCalledExactlyOnceWith()
+    })
+
+    it('should leave a single track to its own button', () => {
+      render(<RunSummary run={runWith(true, false)} onRetryAll={vi.fn()} />)
+      expect(screen.queryByRole('button')).toBeNull()
+    })
+
+    it('should wait for the answer to the last click', () => {
+      render(<RunSummary run={runWith(true, true)} onRetryAll={vi.fn()} isRetrying />)
+      expect(screen.getByRole<HTMLButtonElement>('button').disabled).toBe(true)
+    })
+
+    it('should tell why a new try was refused', () => {
+      render(<RunSummary run={runWith(true)} onRetryAll={vi.fn()} retryError="Recusado." />)
+      expect(screen.getByRole('alert').textContent).toBe('Recusado.')
+    })
   })
 
   it('should tell first why a run ended early', () => {
