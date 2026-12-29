@@ -127,6 +127,11 @@
 - [X] T061 [US1] Add "Limpar" to the form and `DELETE /api/downloads` to the API, in `downloader-app/src/routes/-components/download-form.tsx` and `downloader-api/src/downloads/` (FR-030, contracts/downloads.md)
 - [X] T062 [US3] Try failed tracks again with `POST /api/downloads/retry`, in `downloader-api/src/downloads/`: `Track.canRetry`, the same run going on, `DWN-006`, and only the links that a new try needs kept after the end (contracts/downloads.md, data-model.md `Track.canRetry`, FR-011, FR-031, US3 scenarios 6 to 9)
 - [X] T063 [US3] Add "Tentar de novo" to each track in `downloader-app/src/routes/-components/track-list.tsx` and the button for all to `downloader-app/src/routes/-components/run-summary.tsx`, with `downloader-app/src/routes/useRetryTracks.ts` (FR-031, items 6 and 7 of "Page and Messages")
+- [ ] T064 [US2] Cancel a run with `DELETE /api/downloads`, in `downloader-api/src/downloads/` and `downloader-api/src/untitled/services/audio.service.ts`: the request in progress is aborted, no `.part` is left, the links are dropped, and the answer comes once a new run can start. Update contracts/downloads.md, data-model.md and research.md (FR-033, US2 scenarios 7 and 8)
+- [ ] T065 [US2] Put "Cancelar" in `downloader-app/src/routes/-components/download-form.tsx` during a run (FR-033, item 1)
+- [ ] T066 [US1] Take the place and the name in `POST /api/downloads` and tell the default place, in `downloader-api/src/downloads/`: a new error for a place that is not a full path, the folder rules of FR-024, and the same folder for a new try. Update contracts/downloads.md, data-model.md and plan.md (FR-013, FR-024, FR-032, US1 scenarios 13 and 15)
+- [ ] T067 [US1] Add "Salvar em" and "Nome da pasta" to `downloader-app/src/routes/-components/download-form.tsx`, with the last place kept in the browser (FR-032, item 2, US1 scenarios 13 to 15)
+- [ ] T068 Add the MIT license in `LICENSE` and in the `license` field of the `package.json` files, since the project will be open source
 
 **Checkpoint**: the user archives only what they chose
 

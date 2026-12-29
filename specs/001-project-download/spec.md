@@ -28,6 +28,12 @@ in its window. Hiding the automation is not an option, so the app no longer open
 - Q: After an interrupted run, do the tracks already saved need a link again? → A: No. A saved track counts as ready.
 - Checked by hand on a real project with 38 tracks: the list linked 36 played tracks to their audio, and all 36 were downloaded outside the browser, complete, in MP3 and all different. The other 2 had no link.
 
+### Revision 2026-12-29: folder, name and cancel
+
+The project will be open source, so other people will run it on their own computers.
+
+- Q: How does the user choose where to save? → A: In a field with the full path, filled in with the last folder used. A browser does not tell a page the path of a folder, and a folder window opened by the app would work only on Windows.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Archive a project from its list (Priority: P1)
@@ -75,6 +81,12 @@ each saved file with the audio the fake holds for the track of that name.
     **Then** the other 10 are downloaded.
 12. **Given** two tracks with the same title, **When** the user downloads only the second one, **Then**
     its file is named `<title> (2)`, as if both had been chosen.
+13. **Given** a pasted list, **When** the user writes `D:\Músicas` in "Salvar em" and "Verão" in "Nome da
+    pasta" and submits, **Then** the files go to `D:\Músicas\Verão\`, and nothing is written elsewhere.
+14. **Given** a run that was accepted in `D:\Músicas`, **When** the user pastes another list, even after a
+    reload, **Then** "Salvar em" already says `D:\Músicas`, and the name is the one of the new project.
+15. **Given** "Salvar em" with `Músicas`, which is not a full path, **When** the user submits, **Then** a
+    message says so, nothing is created and the page keeps the list.
 
 ---
 
@@ -106,6 +118,11 @@ and one that fails, and check the page at each step and the final summary.
    button are disabled, and a second download cannot be started from any tab.
 6. **Given** the log is collapsed, **When** the user opens "Ver log", **Then** the entries so far
    appear and new ones are added as they happen, with no link or token in them.
+7. **Given** a run with 5 of 12 tracks downloaded and one in progress, **When** the user clicks
+   "Cancelar", **Then** the download stops, the 5 files stay, nothing is left of the one in progress, and
+   every open page goes back to the empty field, ready for another list.
+8. **Given** a cancelled run, **When** the user pastes a list of the same project again, **Then** the 5
+   tracks are marked "já existia" and the others are downloaded.
 
 ---
 
@@ -296,12 +313,17 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
 
 **Files**
 
-- **FR-013**: Files MUST go to `./downloads/<project name>/` at the repository root (or the folder
-  that FR-024 picks), created when needed, and nothing MUST be written outside `./downloads`.
+- **FR-013**: Files MUST go to `<place>/<name>/` (or the folder that FR-024 picks), created when needed,
+  and nothing MUST be written outside it. The user chooses both. The place is a full path, by default
+  `./downloads` at the repository root. The name is by default the project's.
+- **FR-032**: The page MUST offer the last place used by a run it started, also after a reload. A place that
+  is not a full path MUST be refused before anything is created.
 - **FR-024**: Each project folder MUST hold a small file with the project's id, taken from the list and
   written before the first track, and with the file name given to each track. A run MUST reuse the
   folder that holds the id of its project, and MUST take the next free `<project name> (N)` when the
-  name belongs to another project.
+  name belongs to another project. It looks only in the chosen place. When the user writes another name,
+  only a folder with that name is reused, and otherwise a new one is created. With the project's own name,
+  any folder of the project is, and the one that has that name comes first.
 - **FR-014**: A file MUST be named `<track title>.mp3`, and folder and file names MUST be valid on
   Windows.
 - **FR-015**: A track whose file already exists MUST be skipped without being downloaded, with or
@@ -323,6 +345,10 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
 - **FR-030**: The page MUST have a "Limpar" button while it keeps a list or shows a run that ended. It
   drops the list, the choice of tracks and the error, and forgets the last run, so the page goes back to
   how it opens. It MUST NOT delete any file, and is not there during a run.
+- **FR-033**: During a run the page MUST have a "Cancelar" button in the place of "Limpar". It stops the
+  track in progress, starts no other, drops every link and forgets the run, so the page goes back to how it
+  opens. The files already saved stay, and nothing is left of the track in progress. The app is ready for
+  another list as soon as the page is empty.
 - **FR-031**: Once a run ended, each track whose download was not completed, or that was left behind by
   a run that ended early, MUST have a "Tentar de novo" button, and with 2 or more of them there MUST be
   one button for all. It MUST NOT be offered when trying again cannot help: an audio not identified or
@@ -346,13 +372,15 @@ only for failures. From top to bottom:
    its placeholder, and the green button beside it (below it on a narrow screen). With a list, the
    field reads "TETO: 36 de 38 faixas com link". The button is disabled until there is a valid list. It
    does not wait for all the links, since only the app knows which tracks are already saved. "Limpar"
-   comes next to it, as FR-030 says.
+   comes next to it, as FR-030 says, or "Cancelar" during a run, as FR-033 says.
 2. **Error**: small red text right below the field, gone when the user pastes again. It shows why a
    list was refused or a run could not start, with the names of the missing tracks.
    **Tracks to choose**: below the error, only while the page keeps a list. The first row has the
    checkbox "Todas as faixas" and the count, "3 de 12 selecionadas". Then one row per track, in a box of
    limited height that scrolls. The button reads "Baixar projeto" with all chosen, and "Baixar 3 faixas"
    or "Baixar 1 faixa" otherwise.
+   **Where to save**: below the tracks, only while the page keeps a list, two fields: "Salvar em", with the
+   full path, and "Nome da pasta", with the project's name. Emptied, they mean the default.
 3. **"Como conseguir a lista"**: a section below the form, open when nothing ran yet and collapsed
    otherwise, with numbered steps, the yellow warning about the script, the "Copiar script" button, which
    reads "Copiado" for a moment after a click, and the warning about links.
@@ -406,6 +434,7 @@ if any, stays.
 | Audio cut off, refused or redirected | "O download desta faixa não foi concluído." |
 | Verification asked by the audio server | "O site pediu uma verificação, e o download parou. Tente de novo mais tarde." |
 | Folder cannot be written | "Não foi possível salvar na pasta de downloads. Confira o espaço em disco e as permissões." |
+| "Salvar em" is not a full path | "Escreva em \"Salvar em\" o caminho completo da pasta, como C:\Músicas." |
 | Nothing to try again | "Não há faixa para tentar de novo. Rode o script de novo na página do projeto e cole a nova lista." |
 | Page lost contact | "Sem conexão com o aplicativo. Tentando de novo..." |
 | Script not copied, below its button | "Não foi possível copiar o script. Tente de novo." |
@@ -477,10 +506,13 @@ if any, stays.
   track again, the user deletes its file.
 - A failed track is tried again only when the user asks. Once its link expires, about 3 hours after it was
   played, the user submits a list again.
-- There is no cancel button. Closing the app ends the run.
+- "Cancelar" asks for no confirmation, since the files stay and pasting the list again goes on. Closing the
+  app also ends the run.
+- Anyone who can open the app's page can make it write in any folder that its user can. That is why the app
+  keeps refusing requests from other computers and other sites.
 - A project that the user can play is downloaded even when its owner marked it as not downloadable.
 - Out of scope: playing or selecting tracks for the user, opening the site from the app, a browser
-  extension, history of past downloads, several projects at once, choosing tracks or the folder,
+  extension, history of past downloads, several projects at once,
   editing audio tags, and downloading cover art.
 - This revision follows version 2.0.0 of the constitution, which the owner approved on 2026-12-29. It
   amended principles I, II, III, VI and VII, written for the automated browser.

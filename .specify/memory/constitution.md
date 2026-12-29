@@ -56,7 +56,8 @@ Rationale: a wrongly named file is worse than a missing one, because nobody noti
 
 ### V. Resumable, Safe Files
 
-- Files go to `./downloads/<project>/`, and nothing is written outside `./downloads`.
+- Files go to one folder per project, in the place that the user chose, by default `./downloads`. Nothing
+  is written outside it.
 - Names are valid on Windows: forbidden characters, reserved names, trailing dots and spaces, and
   length are handled, and two tracks with the same title never overwrite each other.
 - A file appears under its final name only once complete. An interrupted run leaves nothing that
@@ -118,4 +119,4 @@ commits, specs and pull requests are in English. GitHub issues are in Brazilian 
 - Compliance: the plan's Constitution Check MUST pass. A violation is justified in the plan's
   Complexity Tracking table, or the plan changes.
 
-**Version**: 3.1.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
+**Version**: 4.0.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
