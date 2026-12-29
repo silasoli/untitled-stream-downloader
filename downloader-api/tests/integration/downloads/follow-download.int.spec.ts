@@ -46,6 +46,7 @@ describe('US2: follow a download', () => {
         title,
         state: 'queued',
         reason: null,
+        canRetry: false,
       })),
     );
   });

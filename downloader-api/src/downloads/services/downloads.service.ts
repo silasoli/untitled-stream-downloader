@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { AppError } from '../../common/errors/app.error';
 import { UNTITLED_ERRORS } from '../../untitled/constants/untitled.errors';
-import { ProjectList } from '../../untitled/dto/project-list.dto';
+import { ListedTrack, ProjectList } from '../../untitled/dto/project-list.dto';
 import { parseProjectList } from '../../untitled/utils/project-list';
 import {
   DOWNLOADS_ERRORS,
@@ -16,6 +16,8 @@ import { RunStateService } from './run-state.service';
 @Injectable()
 export class DownloadsService {
   private isPreparing = false;
+  /** With the links of the tracks that can be tried again, and no other. */
+  private lastList: ProjectList | null = null;
 
   constructor(
     private readonly state: RunStateService,
@@ -40,7 +42,32 @@ export class DownloadsService {
       if (missing.length) throw new AppError(incompleteListError(missing));
 
       const folder = await this.folders.prepare(list);
-      void this.runner.run(list, folder);
+      void this.follow(this.runner.run(list, folder), list);
+      return this.state.current;
+    } finally {
+      this.isPreparing = false;
+    }
+  }
+
+  /** Answers once the run is going again, without waiting for its tracks. */
+  async retry(body: unknown): Promise<Run | null> {
+    this.refuseDuringRun();
+    const list = this.lastList;
+    const selectedIds = new Set(
+      this.retriableTracks(list, readPosition(body)).map(({ id }) => id),
+    );
+    if (!list || !selectedIds.size) {
+      throw new AppError(DOWNLOADS_ERRORS.NOTHING_TO_RETRY);
+    }
+
+    this.isPreparing = true;
+    try {
+      // Again, since the user may have moved or deleted the folder.
+      const folder = await this.folders.prepare(list);
+      void this.follow(
+        this.runner.retry({ ...list, selectedIds }, folder),
+        list,
+      );
       return this.state.current;
     } finally {
       this.isPreparing = false;
@@ -50,7 +77,36 @@ export class DownloadsService {
   /** Forgets the last run. Its files stay. */
   clear(): void {
     this.refuseDuringRun();
+    this.lastList = null;
     this.state.clear();
+  }
+
+  private async follow(run: Promise<void>, list: ProjectList): Promise<void> {
+    this.lastList = null;
+    await run;
+    const kept = new Set(this.retriableTracks(list));
+    if (!kept.size) return;
+    this.lastList = {
+      ...list,
+      tracks: list.tracks.map((track) =>
+        kept.has(track) ? track : { ...track, url: null },
+      ),
+    };
+  }
+
+  private retriableTracks(
+    list: ProjectList | null,
+    only?: unknown,
+  ): ListedTrack[] {
+    const positions = new Set<unknown>(
+      this.state.current?.tracks
+        .filter(({ canRetry }) => canRetry)
+        .map(({ position }) => position),
+    );
+    return (list?.tracks ?? []).filter(
+      (_, index) =>
+        positions.has(index + 1) && (only === undefined || only === index + 1),
+    );
   }
 
   private refuseDuringRun(): void {
@@ -58,6 +114,11 @@ export class DownloadsService {
       throw new AppError(DOWNLOADS_ERRORS.RUN_IN_PROGRESS);
     }
   }
+}
+
+/** Undefined asks for every track. */
+function readPosition(body: unknown): unknown {
+  return (body as { position?: unknown } | null | undefined)?.position;
 }
 
 function readList(body: unknown): ProjectList {

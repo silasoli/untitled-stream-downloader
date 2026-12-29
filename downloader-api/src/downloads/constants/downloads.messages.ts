@@ -6,6 +6,7 @@ export const LOG_TEXTS = {
   downloading: (track: string) => `Baixando: ${track}`,
   downloaded: (track: string) => `Baixada: ${track}`,
   skipped: (track: string) => `Já existia: ${track}`,
+  retried: (track: string) => `Tentando de novo: ${track}`,
   failed: (track: string, reason: string) => `Falhou: ${track}. ${reason}`,
 };
 

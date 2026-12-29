@@ -244,8 +244,20 @@ describe('DownloadRunnerService', () => {
       await runAll(tracks, 'Demo', ['b', 'd']);
 
       expect(run().tracks).toEqual([
-        { position: 2, title: 'Track b', state: 'downloaded', reason: null },
-        { position: 4, title: 'Track d', state: 'downloaded', reason: null },
+        {
+          position: 2,
+          title: 'Track b',
+          state: 'downloaded',
+          reason: null,
+          canRetry: false,
+        },
+        {
+          position: 4,
+          title: 'Track d',
+          state: 'downloaded',
+          reason: null,
+          canRetry: false,
+        },
       ]);
       expect(run().counts).toMatchObject({ total: 2, downloaded: 2 });
       expect(run().log[0].text).toBe('Projeto Demo: 2 faixas, 2 com link.');
@@ -414,6 +426,86 @@ describe('DownloadRunnerService', () => {
       expect(run().error).toEqual({ id, message });
       expect(states()).toEqual(['failed', 'failed']);
       expect(events).toEqual(['request a.mp3']);
+    });
+  });
+
+  describe('trying again', () => {
+    const retry = async (tracks: ListedTrack[], ids: string[]) => {
+      const done = runner.retry(listOf(tracks, 'Demo', ids), {
+        path: FOLDER,
+        savedIds,
+        save,
+      } as unknown as ProjectFolder);
+      await jest.runAllTimersAsync();
+      await done;
+    };
+
+    it('should be possible only for a failure that may not repeat', async () => {
+      failures.set('a.mp3', new AppError(DOWNLOAD_INCOMPLETE));
+      failures.set('b.mp3', new AppError(NOT_MP3));
+      failures.set('c.mp3', new Error('unexpected'));
+      await runAll([
+        track('a'),
+        track('b'),
+        track('c'),
+        track('d', { url: 'own:expired' }),
+        track('e', { file: null }),
+        track('f'),
+      ]);
+
+      expect(run().tracks.map(({ canRetry }) => canRetry)).toEqual([
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+      ]);
+    });
+
+    it('should request only the given tracks, one after another', async () => {
+      const tracks = [track('a'), track('b'), track('c')];
+      failures.set('b.mp3', new AppError(DOWNLOAD_INCOMPLETE));
+      failures.set('c.mp3', new AppError(DOWNLOAD_INCOMPLETE));
+      await runAll(tracks);
+      failures.clear();
+      events = [];
+      await retry(tracks, ['b', 'c']);
+
+      expect(events).toEqual([
+        'request b.mp3',
+        'save b',
+        'request c.mp3',
+        'save c',
+      ]);
+      expect(run()).toMatchObject({
+        state: 'finished',
+        counts: { total: 3, downloaded: 3, failed: 0 },
+      });
+    });
+
+    it('should not request a track whose link expired since then', async () => {
+      failures.set('a.mp3', new AppError(DOWNLOAD_INCOMPLETE));
+      await runAll([track('a')]);
+      events = [];
+      await retry([track('a', { url: 'own:expired' })], ['a']);
+
+      expect(events).toEqual([]);
+      expect(run().tracks[0]).toMatchObject({
+        reason: LINK_EXPIRED.message,
+        canRetry: false,
+      });
+    });
+
+    it('should not request a track saved since then', async () => {
+      failures.set('a.mp3', new AppError(DOWNLOAD_INCOMPLETE));
+      await runAll([track('a')]);
+      events = [];
+      savedIds = new Set(['a']);
+      await retry([track('a')], ['a']);
+
+      expect(events).toEqual([]);
+      expect(states()).toEqual(['skipped']);
     });
   });
 

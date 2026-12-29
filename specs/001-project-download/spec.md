@@ -133,6 +133,15 @@ requested again and that no partial file was taken for a finished one.
    the other 7, **Then** nothing is downloaded and the message names only the one that is missing.
 5. **Given** a list with expired links of tracks that are not saved, **When** the user submits it,
    **Then** those tracks are named as missing and no request is made.
+6. **Given** a run that ended with 3 tracks whose download was not completed, **When** the user clicks
+   "Tentar de novo" on one of them, **Then** only that one is requested again, without pasting a list, and
+   the summary counts it by its new state.
+7. **Given** the same run, **When** the user clicks "Tentar de novo as 3 faixas", **Then** the 3 are
+   downloaded one after another and the others are left alone.
+8. **Given** a run that ended because of a verification, **When** the user tries again later, **Then** the
+   tracks that it left behind are downloaded, unless the site asks for a verification again.
+9. **Given** a failed track whose link expired since then, **When** the user tries it again, **Then** no
+   request is made, its reason says how to get a new link and it has no "Tentar de novo" anymore.
 
 ---
 
@@ -194,7 +203,8 @@ way the player does, and check the tracks it clicked and the list and texts it p
   pasted again.
 - The audio server answers a track with an error: the track is marked "falhou" and the next starts.
 - The audio server asks for a verification: the run ends, the track in progress and the ones in the
-  queue are marked "falhou", and the reason appears in the summary. The app does not try again.
+  queue are marked "falhou", and the reason appears in the summary. The app does not try again
+  by itself.
 - The audio download is cut off or comes back empty or incomplete: the track is marked "falhou" and
   no file with its final name is left.
 - The audio of a track is not MP3: the track is marked "falhou" and nothing is saved for it.
@@ -277,8 +287,10 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
 - **FR-010**: A failure in one track MUST NOT stop the others, except in the cases that end the run: a
   verification asked by the audio server, and a folder that cannot be written.
 - **FR-011**: The links MUST be kept only in memory and MUST NOT be written to disk. The page drops them
-  once the run is accepted, and keeps them when the start is refused, so the user can try again. The
-  rest of the app drops them when the run ends.
+  once the run is accepted, and keeps them when the start is refused, so the user can try again. When
+  the run ends, the rest of the app drops them too, except the links of the tracks that FR-031 lets the
+  user try again. Those go when the track no longer needs them, when the user clears the page, when
+  another run starts or when the app is closed.
 - **FR-012**: When the audio server asks for a verification, the app MUST stop the run and say so. It
   MUST NOT try to solve, hide from or work around it.
 
@@ -311,6 +323,11 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
 - **FR-030**: The page MUST have a "Limpar" button while it keeps a list or shows a run that ended. It
   drops the list, the choice of tracks and the error, and forgets the last run, so the page goes back to
   how it opens. It MUST NOT delete any file, and is not there during a run.
+- **FR-031**: Once a run ended, each track whose download was not completed, or that was left behind by
+  a run that ended early, MUST have a "Tentar de novo" button, and with 2 or more of them there MUST be
+  one button for all. It MUST NOT be offered when trying again cannot help: an audio not identified or
+  not MP3, or an expired link. The same run goes on: only those tracks are requested, with the same pause
+  between them, and the rest keep their state. The app MUST NOT try again by itself.
 - **FR-021**: The page MUST show a change of state within 1 second, without a reload, and MUST show
   the current or last run again after a reload, until the app is closed, another run starts
   or the user clears it.
@@ -344,11 +361,12 @@ only for failures. From top to bottom:
 5. **Progress**: the project's name as a heading, the count at the right, the bar across the column.
 6. **Summary**: takes the place right below the bar when the run ends, with the three counts and the
    folder's path in monospaced text that can be selected. When the run ended early, the reason comes
-   first, in red.
+   first, in red. With 2 or more tracks to try again, "Tentar de novo as 3 faixas" comes last. When a new
+   try is refused, its message appears there, in red.
 7. **Tracks**: one row per track, with its position, its title (cut with an ellipsis when long) and
    its state at the right, as an icon and a word, never as color alone. "Na fila" is muted,
    "baixando" is animated, "baixada" is green, "já existia" is neutral and
-   "falhou" is red, with the reason below the title.
+   "falhou" is red, with the reason below the title and, as FR-031 says, "Tentar de novo" below it.
 8. **"Ver log"**: closed at the bottom. Open, it is a monospaced box of limited height that scrolls
    and follows the newest entry. It is present in every state except "Nothing run yet".
 
@@ -388,6 +406,7 @@ if any, stays.
 | Audio cut off, refused or redirected | "O download desta faixa não foi concluído." |
 | Verification asked by the audio server | "O site pediu uma verificação, e o download parou. Tente de novo mais tarde." |
 | Folder cannot be written | "Não foi possível salvar na pasta de downloads. Confira o espaço em disco e as permissões." |
+| Nothing to try again | "Não há faixa para tentar de novo. Rode o script de novo na página do projeto e cole a nova lista." |
 | Page lost contact | "Sem conexão com o aplicativo. Tentando de novo..." |
 | Script not copied, below its button | "Não foi possível copiar o script. Tente de novo." |
 | The start request got no valid answer | "Não foi possível falar com o aplicativo. Confira se ele está aberto e tente de novo." |
@@ -408,6 +427,7 @@ if any, stays.
 | Track saved | "Baixada: <faixa>" |
 | Track skipped | "Já existia: <faixa>" |
 | Track failed | "Falhou: <faixa>. <motivo>" |
+| Track tried again | "Tentando de novo: <faixa>" |
 | Run ended | The summary's counts, after the reason when it ended early |
 
 ### Key Entities
@@ -455,7 +475,8 @@ if any, stays.
 - A project renamed on the site keeps the folder it already has, found by its id.
 - An existing file is taken as good by its name alone, without checking its content. To download a
   track again, the user deletes its file.
-- A failed track is not tried again in the same run: the user submits a list again.
+- A failed track is tried again only when the user asks. Once its link expires, about 3 hours after it was
+  played, the user submits a list again.
 - There is no cancel button. Closing the app ends the run.
 - A project that the user can play is downloaded even when its owner marked it as not downloadable.
 - Out of scope: playing or selecting tracks for the user, opening the site from the app, a browser

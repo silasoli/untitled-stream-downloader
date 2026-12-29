@@ -24,6 +24,12 @@ export class DownloadsController {
     return this.downloadsService.start(body);
   }
 
+  @Post('retry')
+  @HttpCode(HttpStatus.ACCEPTED)
+  retry(@Body() body: unknown): Promise<Run | null> {
+    return this.downloadsService.retry(body);
+  }
+
   @Delete()
   @HttpCode(HttpStatus.NO_CONTENT)
   clear(): void {

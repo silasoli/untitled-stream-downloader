@@ -36,7 +36,7 @@ downloads; no link on the page, in the log, in errors or on disk; requests only 
 
 ## Constitution Check
 
-*It passes against version 3.0.0 of `.specify/memory/constitution.md`. Version 2.0.0 was drafted with this
+*It passes against version 3.1.0 of `.specify/memory/constitution.md`. Version 2.0.0 was drafted with this
 plan. The owner changed principles II and III on 2026-12-29, when their own script, which clicks the
 tracks, took the place of the one of T051.*
 
@@ -53,6 +53,7 @@ tracks, took the place of the one of T051.*
 ### What changes in the constitution
 
 Version 3.0.0 then lets the script click the tracks (II) and print the list in the user's console (III).
+Version 3.1.0 lets the app keep, in memory, the links of the tracks that the user can try again (III, T062).
 
 | Principle | 1.0.0 | 2.0.0 |
 | --- | --- | --- |

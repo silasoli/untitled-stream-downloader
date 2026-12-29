@@ -69,8 +69,20 @@ describe('RunStateService', () => {
         project: { name: 'Demo' },
         folder: FOLDER,
         tracks: [
-          { position: 1, title: 'Intro', state: 'queued', reason: null },
-          { position: 2, title: 'Fim', state: 'queued', reason: null },
+          {
+            position: 1,
+            title: 'Intro',
+            state: 'queued',
+            reason: null,
+            canRetry: false,
+          },
+          {
+            position: 2,
+            title: 'Fim',
+            state: 'queued',
+            reason: null,
+            canRetry: false,
+          },
         ],
         counts: {
           total: 2,
@@ -93,9 +105,27 @@ describe('RunStateService', () => {
       });
 
       expect(run().tracks).toEqual([
-        { position: 1, title: 'A', state: 'skipped', reason: null },
-        { position: 2, title: 'B', state: 'failed', reason: UNKNOWN },
-        { position: 3, title: 'C', state: 'queued', reason: null },
+        {
+          position: 1,
+          title: 'A',
+          state: 'skipped',
+          reason: null,
+          canRetry: false,
+        },
+        {
+          position: 2,
+          title: 'B',
+          state: 'failed',
+          reason: UNKNOWN,
+          canRetry: false,
+        },
+        {
+          position: 3,
+          title: 'C',
+          state: 'queued',
+          reason: null,
+          canRetry: false,
+        },
       ]);
       expect(run().counts).toEqual({
         total: 3,
@@ -187,6 +217,79 @@ describe('RunStateService', () => {
     });
   });
 
+  describe('trying again', () => {
+    const endWithFailures = () => {
+      start(skipped('A'), queued('B'), queued('C'), queued('D'));
+      state.trackStarted(2);
+      state.trackFailed(2, REASON, true);
+      state.trackStarted(3);
+      state.trackFailed(3, REASON);
+      state.trackStarted(4);
+      state.trackFailed(4, REASON, true);
+      state.finish();
+    };
+
+    it('should tell which failures can be tried again', () => {
+      endWithFailures();
+      expect(run().tracks.map(({ canRetry }) => canRetry)).toEqual([
+        false,
+        true,
+        false,
+        true,
+      ]);
+    });
+
+    it('should go on with the same run, for those tracks only', () => {
+      endWithFailures();
+      const before = texts();
+      state.retry([queued('B', 2)], 'C:\\downloads\\Moved');
+
+      expect(run().state).toBe('downloading');
+      expect(run().folder).toBe('C:\\downloads\\Moved');
+      expect(trackStates()).toEqual(['skipped', 'queued', 'failed', 'failed']);
+      expect(run().tracks[1]).toMatchObject({ reason: null, canRetry: false });
+      expect(run().tracks[3]).toMatchObject({ reason: REASON, canRetry: true });
+      expect(run().counts).toMatchObject({ total: 4, finished: 3, failed: 2 });
+      expect(texts()).toEqual([...before, 'Tentando de novo: B']);
+    });
+
+    it('should skip a track whose file exists by then', () => {
+      endWithFailures();
+      state.retry([skipped('B', 2)], FOLDER);
+
+      expect(trackStates()[1]).toBe('skipped');
+      expect(texts().at(-1)).toBe('Já existia: B');
+    });
+
+    it('should forget why the run ended early', () => {
+      start(queued('A'));
+      state.endEarly(BLOCKED);
+      state.retry([queued('A', 1)], FOLDER);
+
+      expect(run().error).toBeNull();
+      state.trackStarted(1);
+      state.trackDownloaded(1);
+      state.finish();
+      expect(texts().at(-1)).toBe('1 baixada, 0 já existiam, 0 falharam');
+    });
+
+    it('should refuse a track that cannot be tried again, or none', () => {
+      endWithFailures();
+      const last = run();
+
+      expect(() => state.retry([queued('C', 3)], FOLDER)).toThrow();
+      expect(() => state.retry([queued('X', 9)], FOLDER)).toThrow();
+      expect(() => state.retry([], FOLDER)).toThrow();
+      expect(run()).toBe(last);
+    });
+
+    it('should refuse during a run, or with no run', () => {
+      expect(() => state.retry([queued('A', 1)], FOLDER)).toThrow();
+      start(queued('A'));
+      expect(() => state.retry([queued('A', 1)], FOLDER)).toThrow();
+    });
+  });
+
   describe('ending', () => {
     it('should finish with the summary in the log', () => {
       start(skipped('A'), failed('B'));
@@ -215,10 +318,34 @@ describe('RunStateService', () => {
       expect(run().state).toBe('finished');
       expect(run().error).toEqual(BLOCKED);
       expect(run().tracks).toEqual([
-        { position: 1, title: 'A', state: 'skipped', reason: null },
-        { position: 2, title: 'B', state: 'failed', reason: BLOCKED.message },
-        { position: 3, title: 'C', state: 'failed', reason: UNKNOWN },
-        { position: 4, title: 'D', state: 'failed', reason: BLOCKED.message },
+        {
+          position: 1,
+          title: 'A',
+          state: 'skipped',
+          reason: null,
+          canRetry: false,
+        },
+        {
+          position: 2,
+          title: 'B',
+          state: 'failed',
+          reason: BLOCKED.message,
+          canRetry: true,
+        },
+        {
+          position: 3,
+          title: 'C',
+          state: 'failed',
+          reason: UNKNOWN,
+          canRetry: false,
+        },
+        {
+          position: 4,
+          title: 'D',
+          state: 'failed',
+          reason: BLOCKED.message,
+          canRetry: true,
+        },
       ]);
       expect(run().counts).toEqual({
         total: 4,

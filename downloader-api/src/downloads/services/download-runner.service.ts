@@ -43,7 +43,7 @@ export class DownloadRunnerService {
 
   /**
    * The run is already in the state when this returns its promise. The list is
-   * never kept in the service, so its links are gone when the run ends.
+   * never kept here: who calls decides what happens to its links.
    */
   async run(list: ProjectList, folder: ProjectFolder): Promise<void> {
     const chosen = this.settle(list, folder.savedIds);
@@ -53,7 +53,23 @@ export class DownloadRunnerService {
       linked: chosen.filter(({ source }) => source.url !== null).length,
       tracks: chosen.map(({ first }) => first),
     });
+    await this.download(chosen, folder);
+  }
 
+  /** Goes on with the run that ended, for the chosen tracks of the list. */
+  async retry(list: ProjectList, folder: ProjectFolder): Promise<void> {
+    const chosen = this.settle(list, folder.savedIds);
+    this.state.retry(
+      chosen.map(({ first }) => first),
+      folder.path,
+    );
+    await this.download(chosen, folder);
+  }
+
+  private async download(
+    chosen: readonly SettledTrack[],
+    folder: ProjectFolder,
+  ): Promise<void> {
     let isPauseDue = false;
     for (const { source: track, first } of chosen) {
       if (first.state !== 'queued') continue;
@@ -74,7 +90,8 @@ export class DownloadRunnerService {
         this.state.endEarly(error);
         return;
       } else {
-        this.state.trackFailed(position, error.message);
+        const canRetry = error.id === UNTITLED_ERRORS.DOWNLOAD_INCOMPLETE.id;
+        this.state.trackFailed(position, error.message, canRetry);
       }
     }
     this.state.finish();

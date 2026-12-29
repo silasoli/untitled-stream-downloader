@@ -36,8 +36,10 @@ decision and action, and nothing in it gets past a verification.
 - Signed audio URLs, their `token`, cookies and `cf_clearance` MUST NOT appear in logs, on the
   page, in error messages, in files, in test fixtures, in issues or in commits.
 - A list of signed URLs passes only through the console of the user's own browser, where the script
-  prints it, the clipboard, the local request that starts a download and memory. The app drops it when
-  the download ends, and its page never shows it.
+  prints it, the clipboard, the local request that starts a download and memory. When the
+  download ends, the app keeps in memory only the links of the tracks that the user can still try again,
+  until they are no longer needed, the user clears the page, another download starts or the app is
+  closed. Its page never shows them.
 - The downloads are never committed.
 
 Rationale: a signed URL or a cookie works for whoever reads it.
@@ -116,4 +118,4 @@ commits, specs and pull requests are in English. GitHub issues are in Brazilian 
 - Compliance: the plan's Constitution Check MUST pass. A violation is justified in the plan's
   Complexity Tracking table, or the plan changes.
 
-**Version**: 3.0.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
+**Version**: 3.1.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29

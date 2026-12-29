@@ -26,6 +26,7 @@ describe('LOG_TEXTS', () => {
     expect(LOG_TEXTS.downloaded('Intro')).toBe('Baixada: Intro');
     expect(LOG_TEXTS.skipped('Intro')).toBe('Já existia: Intro');
     expect(LOG_TEXTS.failed('Intro', 'Motivo.')).toBe('Falhou: Intro. Motivo.');
+    expect(LOG_TEXTS.retried('Intro')).toBe('Tentando de novo: Intro');
   });
 
   it('should tell a single track in the singular', () => {

@@ -21,6 +21,8 @@ export interface RunStart {
   readonly tracks: readonly FirstTrack[];
 }
 
+const NO_FAILURE = { reason: null, canRetry: false } as const;
+
 /**
  * The current or last run. Each change replaces the run instead of altering it,
  * so a run that was already emitted never changes.
@@ -39,12 +41,7 @@ export class RunStateService {
     if (this.current?.state === 'downloading') {
       throw new Error('A run cannot start while another is downloading');
     }
-    const tracks = firstTracks.map((track): Track => ({
-      position: track.position,
-      title: track.title,
-      state: track.state,
-      reason: track.state === 'failed' ? track.reason : null,
-    }));
+    const tracks = firstTracks.map(shownAtFirst);
     this.emit(
       {
         state: 'downloading',
@@ -57,6 +54,40 @@ export class RunStateService {
       },
       LOG_TEXTS.started(name, tracks.length, linked),
       ...firstTracks.flatMap(settledText),
+    );
+  }
+
+  /** Takes the run that ended back to work, for these tracks only. */
+  retry(firstTracks: readonly FirstTrack[], folder: string): void {
+    const run = this.current;
+    if (run?.state !== 'finished' || !firstTracks.length) {
+      throw new Error('Only a run that ended can try some tracks again');
+    }
+    const again = new Map(firstTracks.map((track) => [track.position, track]));
+    const retriable = run.tracks.filter(
+      ({ position, canRetry }) => canRetry && again.has(position),
+    );
+    if (retriable.length !== firstTracks.length) {
+      throw new Error('A track that cannot be tried again was given');
+    }
+    const tracks = run.tracks.map((track) => {
+      const first = again.get(track.position);
+      return first ? shownAtFirst(first) : track;
+    });
+    this.emit(
+      {
+        ...run,
+        state: 'downloading',
+        folder,
+        tracks,
+        counts: countTracks(tracks),
+        error: null,
+      },
+      ...firstTracks.flatMap((track) =>
+        track.state === 'queued'
+          ? [LOG_TEXTS.retried(track.title)]
+          : settledText(track),
+      ),
     );
   }
 
@@ -80,13 +111,13 @@ export class RunStateService {
     );
   }
 
-  trackFailed(position: number, reason: string): void {
+  trackFailed(position: number, reason: string, canRetry = false): void {
     this.changeTrack(
       position,
       'downloading',
       'failed',
       (title) => LOG_TEXTS.failed(title, reason),
-      reason,
+      { reason, canRetry },
     );
   }
 
@@ -103,7 +134,7 @@ export class RunStateService {
     const left = run.tracks.filter(isUnfinished);
     const tracks = run.tracks.map((track): Track =>
       isUnfinished(track)
-        ? { ...track, state: 'failed', reason: message }
+        ? { ...track, state: 'failed', reason: message, canRetry: true }
         : track,
     );
     const counts = countTracks(tracks);
@@ -119,7 +150,7 @@ export class RunStateService {
     from: TrackStatus,
     to: TrackStatus,
     logText: (title: string) => string,
-    reason: string | null = null,
+    failure: Pick<Track, 'reason' | 'canRetry'> = NO_FAILURE,
   ): void {
     const run = this.runDownloading();
     const track = run.tracks.find((other) => other.position === position);
@@ -129,7 +160,7 @@ export class RunStateService {
       );
     }
     const tracks = run.tracks.map((other) =>
-      other === track ? { ...track, state: to, reason } : other,
+      other === track ? { ...track, state: to, ...failure } : other,
     );
     this.emit(
       { ...run, tracks, counts: countTracks(tracks) },
@@ -150,6 +181,16 @@ export class RunStateService {
     const entries = texts.map((text) => ({ time, text }));
     this.runs.next({ ...run, log: [...run.log, ...entries] });
   }
+}
+
+function shownAtFirst(track: FirstTrack): Track {
+  return {
+    position: track.position,
+    title: track.title,
+    state: track.state,
+    reason: track.state === 'failed' ? track.reason : null,
+    canRetry: false,
+  };
 }
 
 function settledText(track: FirstTrack): string[] {

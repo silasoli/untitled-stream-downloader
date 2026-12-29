@@ -8,6 +8,7 @@ export interface Track {
   readonly title: string;
   readonly state: TrackStatus;
   readonly reason: string | null;
+  readonly canRetry: boolean;
 }
 
 export interface RunCounts {

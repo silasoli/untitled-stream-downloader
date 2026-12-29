@@ -28,6 +28,24 @@ become tracks of the Run, each with its position in the project.
 
 Anything but `202` leaves the current or last run as it was, and creates no run.
 
+## `POST /api/downloads/retry`
+
+Goes on with the run that ended, for the tracks with `canRetry`. No list is sent: the API still has their
+links.
+
+| Field | Rule |
+| --- | --- |
+| `position` | The `position` of one track. Without the field, every track with `canRetry` |
+
+| Status | When | Body |
+| --- | --- | --- |
+| `202` | The run is `downloading` again | The Run |
+| `409` | A run is in progress | `DWN-002` |
+| `422` | Nothing ran, or no track with `canRetry` fits | `DWN-006` |
+| `500` | The project's folder cannot be prepared | `DWN-003` |
+
+Anything but `202` leaves the last run as it was.
+
 ## `DELETE /api/downloads`
 
 Forgets the last run, and sends `null` to every open page. No file is deleted.
@@ -48,7 +66,7 @@ Forgets the last run, and sends `null` to every open page. No file is deleted.
 
 ```text
 event: run
-data: {"state":"downloading","project":{"name":"Meu Projeto"},"folder":"C:\\dev\\untitled-stream-downloader\\downloads\\Meu Projeto","tracks":[{"position":1,"title":"Intro","state":"downloading","reason":null},{"position":2,"title":"Fim","state":"skipped","reason":null}],"counts":{"total":2,"finished":1,"downloaded":0,"skipped":1,"failed":0},"error":null,"log":[{"time":"2026-12-29T15:00:00.000Z","text":"Projeto Meu Projeto: 2 faixas, 1 com link."}]}
+data: {"state":"downloading","project":{"name":"Meu Projeto"},"folder":"C:\\dev\\untitled-stream-downloader\\downloads\\Meu Projeto","tracks":[{"position":1,"title":"Intro","state":"downloading","reason":null,"canRetry":false},{"position":2,"title":"Fim","state":"skipped","reason":null,"canRetry":false}],"counts":{"total":2,"finished":1,"downloaded":0,"skipped":1,"failed":0},"error":null,"log":[{"time":"2026-12-29T15:00:00.000Z","text":"Projeto Meu Projeto: 2 faixas, 1 com link."}]}
 ```
 
 The page relies on `EventSource` to reconnect, and shows "Sem conexão com o aplicativo. Tentando de

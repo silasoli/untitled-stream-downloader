@@ -3,6 +3,7 @@ import { ClientRequest, Server, get } from 'node:http';
 import { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Type } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import * as request from 'supertest';
@@ -52,6 +53,10 @@ export class TestApp {
     return new TestApp(audio, root, app);
   }
 
+  get<T>(service: Type<T>): T {
+    return this.app.get(service);
+  }
+
   get downloads(): string {
     return join(this.root, 'downloads');
   }
@@ -78,6 +83,13 @@ export class TestApp {
   post(): request.Test {
     return request(this.server)
       .post('/api/downloads')
+      .set('Host', OWN_HOST)
+      .set('Origin', `http://${OWN_HOST}`);
+  }
+
+  retry(): request.Test {
+    return request(this.server)
+      .post('/api/downloads/retry')
       .set('Host', OWN_HOST)
       .set('Origin', `http://${OWN_HOST}`);
   }

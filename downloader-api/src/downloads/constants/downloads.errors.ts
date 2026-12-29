@@ -25,6 +25,12 @@ export const DOWNLOADS_ERRORS = {
       'Nenhuma faixa desta lista tem link. Recarregue o projeto no site, rode o script de novo e cole a nova lista.',
     status: HttpStatus.UNPROCESSABLE_ENTITY,
   },
+  NOTHING_TO_RETRY: {
+    id: 'DWN-006',
+    message:
+      'Não há faixa para tentar de novo. Rode o script de novo na página do projeto e cole a nova lista.',
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+  },
 } satisfies Record<string, ErrorEntry>;
 
 export function incompleteListError(titles: readonly string[]): ErrorEntry {

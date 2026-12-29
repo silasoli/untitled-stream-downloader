@@ -125,6 +125,8 @@
 
 - [X] T060 Run the API with the system's certificates in `package.json` and `downloader-api/package.json`, since an antivirus that inspects HTTPS made every download fail (research.md section 6)
 - [X] T061 [US1] Add "Limpar" to the form and `DELETE /api/downloads` to the API, in `downloader-app/src/routes/-components/download-form.tsx` and `downloader-api/src/downloads/` (FR-030, contracts/downloads.md)
+- [X] T062 [US3] Try failed tracks again with `POST /api/downloads/retry`, in `downloader-api/src/downloads/`: `Track.canRetry`, the same run going on, `DWN-006`, and only the links that a new try needs kept after the end (contracts/downloads.md, data-model.md `Track.canRetry`, FR-011, FR-031, US3 scenarios 6 to 9)
+- [ ] T063 [US3] Add "Tentar de novo" to each track in `downloader-app/src/routes/-components/track-list.tsx` and the button for all to `downloader-app/src/routes/-components/run-summary.tsx`, with `downloader-app/src/routes/useRetryTracks.ts` (FR-031, items 6 and 7 of "Page and Messages")
 
 **Checkpoint**: the user archives only what they chose
 

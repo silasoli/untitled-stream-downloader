@@ -7,12 +7,12 @@ The list a run came from is described in [contracts/project-list.md](contracts/p
 
 | Field | Type | Rules |
 | --- | --- | --- |
-| `state` | `downloading` \| `finished` | `finished` is final. Only from it, or with no run, can another one start |
+| `state` | `downloading` \| `finished` | Only from `finished`, or with no run, can another one start. A new try takes the run back to `downloading` |
 | `project` | `{ name }` | From the list |
 | `folder` | string | Full path |
 | `tracks` | Track[] | The chosen ones, in the project's order |
 | `counts` | `{ total, finished, downloaded, skipped, failed }` | `finished = downloaded + skipped + failed`; equals `total` when `finished` |
-| `error` | `{ id, message }` or null | Why it ended early |
+| `error` | `{ id, message }` or null | Why it ended early. Gone when the user tries again |
 | `log` | LogEntry[] | Append only |
 
 A run exists only once its folder is ready. When it ends early, every track in `queued` or
@@ -26,6 +26,7 @@ A run exists only once its folder is ready. When it ends early, every track in `
 | `title` | string | As on the site |
 | `state` | `queued` \| `downloading` \| `downloaded` \| `skipped` \| `failed` | |
 | `reason` | string or null | In Portuguese, only when `failed` |
+| `canRetry` | boolean | Only when `failed` with `UNT-006`, or by a run that ended early |
 
 When the run starts, each track takes the first state that fits:
 
@@ -43,8 +44,12 @@ refused with `DWN-005`, and no run nor folder is created.
 Then `queued` → `downloading` → `downloaded` or `failed`. A link that expires during the run is
 noticed when the track's turn comes, before any request.
 
+When the user tries again, a `failed` track with `canRetry` goes back to `queued`, or to `skipped` when its
+file exists by then.
+
 Kept inside the API and never sent to the page: the project's id, the site's track id, the audio's file
-name on the site, the local file name, and the link. The links are dropped when the run ends.
+name on the site, the local file name, and the link. When the run ends, only the
+links of the tracks with `canRetry` are kept, until none is left, the run is cleared or another starts.
 
 ## LogEntry
 
@@ -78,6 +83,7 @@ never free. An id file that is missing or unreadable means that the folder is no
 | `DWN-003` | HTTP 500, run | "Não foi possível salvar na pasta de downloads. Confira o espaço em disco e as permissões." |
 | `DWN-004` | HTTP 422 | "Nenhuma faixa desta lista tem link. Recarregue o projeto no site, rode o script de novo e cole a nova lista." |
 | `DWN-005` | HTTP 422 | The "Incomplete list" text of the spec, with the titles of the missing tracks in the project's order |
+| `DWN-006` | HTTP 422 | "Não há faixa para tentar de novo. Rode o script de novo na página do projeto e cole a nova lista." |
 | `UNT-002` | HTTP 422 | "Este projeto não tem faixas para baixar." |
 | `UNT-004` | track | "Não foi possível identificar o áudio desta faixa." |
 | `UNT-006` | track | "O download desta faixa não foi concluído." |
