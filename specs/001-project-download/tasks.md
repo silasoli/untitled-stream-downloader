@@ -42,7 +42,7 @@
 **Purpose**: what every story stands on
 
 - [X] T032 Adjust the run in `downloader-api/src/downloads/services/run-state.service.ts`, `downloader-api/src/downloads/dto/run.dto.ts` and `downloader-api/src/downloads/constants/downloads.messages.ts`: it starts with its folder and with each track already `queued`, `skipped`, `failed` or `no-link`, and has no opening, waiting nor URL. `Run.state`, `Run.project`, `Run.folder`, `Run.tracks`, `Run.counts`, `Run.error`, `Run.log`, `Track.position`, `Track.title`, `Track.state`, `Track.reason`, `LogEntry.time` and `LogEntry.text` follow data-model.md; the texts are those of the spec's log table, with the four counts in singular and plural
-- [ ] T033 [P] Read a list in `downloader-api/src/untitled/utils/project-list.ts`, with `downloader-api/src/untitled/dto/project-list.dto.ts`: an unknown value becomes a list or null, by every rule of contracts/project-list.md (FR-003)
+- [X] T033 [P] Read a list in `downloader-api/src/untitled/utils/project-list.ts`, with `downloader-api/src/untitled/dto/project-list.dto.ts`: an unknown value becomes a list or null, by every rule of contracts/project-list.md (FR-003)
 - [ ] T034 [P] Check a link in `downloader-api/src/untitled/utils/audio-link.ts`: right origin, path and file, without regard to case in the file, and the expiry read from the token (research.md section 5, FR-008, FR-009). Test addresses that only look right: another port, credentials, a host that starts or ends like the right one, `..`, an encoded slash, HTTP
 
 **Checkpoint**: the list, its links and the state are ready
