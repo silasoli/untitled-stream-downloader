@@ -44,8 +44,13 @@ export class DownloadRunnerService {
   /**
    * The run is already in the state when this returns its promise. The list is
    * never kept here: who calls decides what happens to its links.
+   * Once cancelled, it stops without another change to the state.
    */
-  async run(list: ProjectList, folder: ProjectFolder): Promise<void> {
+  async run(
+    list: ProjectList,
+    folder: ProjectFolder,
+    cancel: AbortSignal,
+  ): Promise<void> {
     const chosen = this.settle(list, folder.savedIds);
     this.state.start({
       name: list.name.trim() || UNNAMED_PROJECT,
@@ -53,22 +58,27 @@ export class DownloadRunnerService {
       linked: chosen.filter(({ source }) => source.url !== null).length,
       tracks: chosen.map(({ first }) => first),
     });
-    await this.download(chosen, folder);
+    await this.download(chosen, folder, cancel);
   }
 
   /** Goes on with the run that ended, for the chosen tracks of the list. */
-  async retry(list: ProjectList, folder: ProjectFolder): Promise<void> {
+  async retry(
+    list: ProjectList,
+    folder: ProjectFolder,
+    cancel: AbortSignal,
+  ): Promise<void> {
     const chosen = this.settle(list, folder.savedIds);
     this.state.retry(
       chosen.map(({ first }) => first),
       folder.path,
     );
-    await this.download(chosen, folder);
+    await this.download(chosen, folder, cancel);
   }
 
   private async download(
     chosen: readonly SettledTrack[],
     folder: ProjectFolder,
+    cancel: AbortSignal,
   ): Promise<void> {
     let isPauseDue = false;
     for (const { source: track, first } of chosen) {
@@ -76,14 +86,16 @@ export class DownloadRunnerService {
       const { position } = first;
 
       if (isPauseDue && !this.audio.isExpired(track)) {
-        await this.pause();
+        await this.pause(cancel);
+        if (cancel.aborted) return;
         isPauseDue = false;
       }
       this.state.trackStarted(position);
       // Asked again: the link may have expired during the pause.
       isPauseDue ||= !this.audio.isExpired(track);
 
-      const error = await this.archive(track, folder);
+      const error = await this.archive(track, folder, cancel);
+      if (cancel.aborted) return;
       if (!error) {
         this.state.trackDownloaded(position);
       } else if (ENDS_THE_RUN.includes(error.id)) {
@@ -128,9 +140,12 @@ export class DownloadRunnerService {
   private async archive(
     track: ListedTrack,
     folder: ProjectFolder,
+    cancel: AbortSignal,
   ): Promise<AppError | null> {
     try {
-      await folder.save(track.id, await this.audio.download(track));
+      const audio = await this.audio.download(track, cancel);
+      cancel.throwIfAborted();
+      await folder.save(track.id, audio);
       return null;
     } catch (error) {
       if (error instanceof AppError) return error;
@@ -139,7 +154,15 @@ export class DownloadRunnerService {
     }
   }
 
-  private pause(): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, this.options.pauseMs));
+  private pause(cancel: AbortSignal): Promise<void> {
+    return new Promise((resolve) => {
+      const end = () => {
+        clearTimeout(timer);
+        cancel.removeEventListener('abort', end);
+        resolve();
+      };
+      const timer = setTimeout(end, this.options.pauseMs);
+      cancel.addEventListener('abort', end);
+    });
   }
 }

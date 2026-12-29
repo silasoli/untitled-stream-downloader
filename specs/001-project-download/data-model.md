@@ -16,7 +16,8 @@ The list a run came from is described in [contracts/project-list.md](contracts/p
 | `log` | LogEntry[] | Append only |
 
 A run exists only once its folder is ready. When it ends early, every track in `queued` or
-`downloading` becomes `failed` with its reason.
+`downloading` becomes `failed` with its reason. A cancelled run has no state of its own: it stops and is
+forgotten.
 
 ## Track
 

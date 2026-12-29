@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { inspect } from 'node:util';
 import { Run } from '../../../src/downloads/dto/run.dto';
+import { DownloadsService } from '../../../src/downloads/services/downloads.service';
 import { FAKE_TOKEN_MARK } from '../support/fake-audio-server';
 import { TestApp } from '../support/test-app';
 
@@ -291,15 +293,97 @@ describe('/api/downloads', () => {
       expect((await app.delete()).status).toBe(204);
     });
 
-    it('should answer 409 with DWN-002 during a run, and not disturb it', async () => {
-      app.audio.answer('a.mp3', 'stuck');
-      await app.post().send(app.listOf([{ file: 'a.mp3' }]));
-      const response = await app.delete();
+    describe('during a run', () => {
+      const files = [{ file: 'a.mp3' }, { file: 'b.mp3' }, { file: 'c.mp3' }];
+      /** With "a" saved and "b" on its way. */
+      const startAndGetStuck = async () => {
+        app.audio.answer('b.mp3', 'stuck');
+        const events = await app.openEvents();
+        await app.post().send(app.listOf(files));
+        const run = await events.waitForRun(
+          (it) => it?.tracks[1].state === 'downloading',
+        );
+        await waitForRequest('b.mp3');
+        return { events, folder: run!.folder };
+      };
+      const waitForRequest = async (name: string) => {
+        while (!app.audio.requests.some(({ file }) => file === name)) {
+          await new Promise((resolve) => setTimeout(resolve, 5));
+        }
+      };
 
-      expect(response.status).toBe(409);
-      expect(response.body).toEqual(RUN_IN_PROGRESS);
-      const run = await (await app.openEvents()).waitForRun(() => true);
-      expect(run?.state).toBe('downloading');
+      it('should stop it, keep what is saved and leave nothing halfway', async () => {
+        const { events, folder } = await startAndGetStuck();
+        const response = await app.delete();
+
+        expect(response.status).toBe(204);
+        expect(readdirSync(folder).sort()).toEqual([
+          '.untitled-project.json',
+          'a.mp3',
+        ]);
+        expect(
+          await (await app.openEvents()).waitForRun(() => true),
+        ).toBeNull();
+        expect(events.runs.at(-1)).toBeNull();
+        expect(events.runs.some((it) => it?.state === 'finished')).toBe(false);
+        expect(app.audio.requests.map(({ file }) => file)).toEqual([
+          'a.mp3',
+          'b.mp3',
+        ]);
+      });
+
+      it('should take another list right after', async () => {
+        await startAndGetStuck();
+        await app.delete();
+        const other = app.listOf([{ file: 'x.mp3' }], {
+          id: 'x',
+          project: 'X',
+        });
+
+        expect((await app.post().send(other)).status).toBe(202);
+        const events = await app.openEvents();
+        expect((await events.waitForEnd()).counts.downloaded).toBe(1);
+      });
+
+      it('should go on when the same list is sent again', async () => {
+        await startAndGetStuck();
+        await app.delete();
+        app.audio.answer('b.mp3', 'complete');
+        await app.post().send(app.listOf(files));
+        const run = await (await app.openEvents()).waitForEnd();
+
+        expect(run.counts).toMatchObject({ skipped: 1, downloaded: 2 });
+      });
+
+      it('should leave nothing to try again, nor any link', async () => {
+        await startAndGetStuck();
+        await app.delete();
+
+        expect((await app.retry().send({})).status).toBe(422);
+        expect(
+          inspect(app.get(DownloadsService), { depth: null }),
+        ).not.toContain('?token=');
+      });
+
+      it('should also stop a new try', async () => {
+        app.audio.answer('a.mp3', 'cut');
+        const events = await app.openEvents();
+        await app.post().send(app.listOf([{ file: 'a.mp3' }]));
+        await events.waitForEnd();
+        app.audio.answer('a.mp3', 'stuck');
+        await app.retry().send({});
+
+        expect((await app.delete()).status).toBe(204);
+        expect(
+          await (await app.openEvents()).waitForRun(() => true),
+        ).toBeNull();
+      });
+
+      it('should answer every one of the clicks', async () => {
+        await startAndGetStuck();
+        const answers = await Promise.all([app.delete(), app.delete()]);
+        expect(answers.map(({ status }) => status)).toEqual([204, 204]);
+      });
     });
   });
 

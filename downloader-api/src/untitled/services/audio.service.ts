@@ -23,12 +23,12 @@ export class AudioService {
     return url !== null && isLinkExpired(url);
   }
 
-  async download(source: AudioSource): Promise<Buffer> {
+  async download(source: AudioSource, cancel?: AbortSignal): Promise<Buffer> {
     const link = this.ownLinkOf(source);
     if (!link) throw new AppError(UNTITLED_ERRORS.AUDIO_NOT_IDENTIFIED);
     if (isLinkExpired(link)) throw new AppError(UNTITLED_ERRORS.LINK_EXPIRED);
 
-    const body = await this.request(link);
+    const body = await this.request(link, cancel);
     if (!isMp3(body)) throw new AppError(UNTITLED_ERRORS.NOT_MP3);
     return body;
   }
@@ -38,11 +38,12 @@ export class AudioService {
     return isLinkTo(url, file, this.options.audioOrigin) ? url : null;
   }
 
-  private async request(link: string): Promise<Buffer> {
+  private async request(link: string, cancel?: AbortSignal): Promise<Buffer> {
+    const limit = AbortSignal.timeout(this.options.limitMs);
     try {
       const response = await fetch(link, {
         redirect: 'error',
-        signal: AbortSignal.timeout(this.options.limitMs),
+        signal: cancel ? AbortSignal.any([limit, cancel]) : limit,
       });
       const isVerification =
         response.headers.get('cf-mitigated') === 'challenge';

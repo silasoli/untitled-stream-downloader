@@ -53,6 +53,7 @@ describe('DownloadRunnerService', () => {
   let failures: Map<string, unknown>;
   let save: jest.Mock<Promise<void>, [string, Buffer]>;
   let savedIds: Set<string>;
+  let cancelling: AbortController;
 
   // An address starts with "own:" when it is the track's, as the site's rules
   // are not the runner's business.
@@ -78,12 +79,10 @@ describe('DownloadRunnerService', () => {
   const firstShown = () => shown[1] as Run;
   const states = () => run().tracks.map((item) => item.state);
   const reasons = () => run().tracks.map((item) => item.reason);
+  const folder = () =>
+    ({ path: FOLDER, savedIds, save }) as unknown as ProjectFolder;
   const start = (tracks: ListedTrack[], name?: string, chosen?: string[]) =>
-    runner.run(listOf(tracks, name, chosen), {
-      path: FOLDER,
-      savedIds,
-      save,
-    } as unknown as ProjectFolder);
+    runner.run(listOf(tracks, name, chosen), folder(), cancelling.signal);
   const runAll = async (
     tracks: ListedTrack[],
     name?: string,
@@ -99,6 +98,7 @@ describe('DownloadRunnerService', () => {
     events = [];
     failures = new Map();
     savedIds = new Set();
+    cancelling = new AbortController();
     save = jest.fn<Promise<void>, [string, Buffer]>((id) => {
       events.push(`save ${id}`);
       return Promise.resolve();
@@ -429,13 +429,43 @@ describe('DownloadRunnerService', () => {
     });
   });
 
+  describe('cancelling', () => {
+    it('should stop at once during the pause, and start no other track', async () => {
+      const done = start([track('a'), track('b')]);
+      await jest.advanceTimersByTimeAsync(PAUSE_MS / 2);
+      cancelling.abort();
+      await done;
+
+      expect(events).toEqual(['request a.mp3', 'save a']);
+      expect(jest.getTimerCount()).toBe(0);
+    });
+
+    it('should not save the audio that arrives after it', async () => {
+      const done = start([track('a'), track('b')]);
+      cancelling.abort();
+      await done;
+
+      expect(events).not.toContain('save a');
+      expect(events).not.toContain('request b.mp3');
+    });
+
+    it('should show nothing more', async () => {
+      const done = start([track('a'), track('b')]);
+      const count = shown.length;
+      cancelling.abort();
+      await done;
+
+      expect(shown).toHaveLength(count);
+    });
+  });
+
   describe('trying again', () => {
     const retry = async (tracks: ListedTrack[], ids: string[]) => {
-      const done = runner.retry(listOf(tracks, 'Demo', ids), {
-        path: FOLDER,
-        savedIds,
-        save,
-      } as unknown as ProjectFolder);
+      const done = runner.retry(
+        listOf(tracks, 'Demo', ids),
+        folder(),
+        cancelling.signal,
+      );
       await jest.runAllTimersAsync();
       await done;
     };

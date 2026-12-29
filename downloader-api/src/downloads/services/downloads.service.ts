@@ -18,6 +18,8 @@ export class DownloadsService {
   private isPreparing = false;
   /** With the links of the tracks that can be tried again, and no other. */
   private lastList: ProjectList | null = null;
+  private cancelling = new AbortController();
+  private running: Promise<void> = Promise.resolve();
 
   constructor(
     private readonly state: RunStateService,
@@ -42,7 +44,7 @@ export class DownloadsService {
       if (missing.length) throw new AppError(incompleteListError(missing));
 
       const folder = await this.folders.prepare(list);
-      void this.follow(this.runner.run(list, folder), list);
+      this.follow(list, (cancel) => this.runner.run(list, folder, cancel));
       return this.state.current;
     } finally {
       this.isPreparing = false;
@@ -64,9 +66,8 @@ export class DownloadsService {
     try {
       // Again, since the user may have moved or deleted the folder.
       const folder = await this.folders.prepare(list);
-      void this.follow(
-        this.runner.retry({ ...list, selectedIds }, folder),
-        list,
+      this.follow(list, (cancel) =>
+        this.runner.retry({ ...list, selectedIds }, folder, cancel),
       );
       return this.state.current;
     } finally {
@@ -74,16 +75,30 @@ export class DownloadsService {
     }
   }
 
-  /** Forgets the last run. Its files stay. */
-  clear(): void {
-    this.refuseDuringRun();
+  /**
+   * Forgets the run, after stopping it when it is still going. Its files stay.
+   * Answers only once another run can start.
+   */
+  async clear(): Promise<void> {
+    if (this.isPreparing) throw new AppError(DOWNLOADS_ERRORS.RUN_IN_PROGRESS);
+    this.cancelling.abort();
+    await this.running;
     this.lastList = null;
     this.state.clear();
   }
 
-  private async follow(run: Promise<void>, list: ProjectList): Promise<void> {
+  private follow(
+    list: ProjectList,
+    begin: (cancel: AbortSignal) => Promise<void>,
+  ): void {
     this.lastList = null;
-    await run;
+    this.cancelling = new AbortController();
+    this.running = begin(this.cancelling.signal).then(() =>
+      this.keepRetriable(list),
+    );
+  }
+
+  private keepRetriable(list: ProjectList): void {
     const kept = new Set(this.retriableTracks(list));
     if (!kept.size) return;
     this.lastList = {

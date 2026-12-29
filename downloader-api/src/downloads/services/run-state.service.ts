@@ -91,10 +91,8 @@ export class RunStateService {
     );
   }
 
+  /** Who clears a run that is downloading has to stop its downloads first. */
   clear(): void {
-    if (this.current?.state === 'downloading') {
-      throw new Error('A run cannot be cleared while it is downloading');
-    }
     this.runs.next(null);
   }
 

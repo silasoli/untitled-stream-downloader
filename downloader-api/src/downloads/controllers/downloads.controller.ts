@@ -32,8 +32,8 @@ export class DownloadsController {
 
   @Delete()
   @HttpCode(HttpStatus.NO_CONTENT)
-  clear(): void {
-    this.downloadsService.clear();
+  clear(): Promise<void> {
+    return this.downloadsService.clear();
   }
 
   @Sse('events')

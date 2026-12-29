@@ -81,6 +81,8 @@ site wraps `console.log`. What follows describes the first script, which only re
   with no `Origin` or `Referer` and no verification.
 - **Verification**: a response with `cf-mitigated: challenge` ends the run (FR-012). Never seen on the
   audio server.
+- **Cancelling**: the same `fetch` signal that holds the time limit takes the one of "Cancelar"
+  (`AbortSignal.any`), and an audio is written only once whole, so a cancelled one never reaches the disk.
 - **Certificates**: Node runs with `--use-system-ca`. On 2026-12-29 all 16 tracks of a real project failed
   because Avast signs HTTPS connections with its own certificate, which only the system trusts. The
   certificate is still checked.

@@ -46,6 +46,21 @@ describe('AudioService', () => {
 
   afterEach(() => server.close());
 
+  it('should stop when it is cancelled, without the link in the error', async () => {
+    server.answer(FILE, 'stuck');
+    const cancelling = new AbortController();
+    const attempt = audio.download(
+      { file: FILE, url: server.linkTo(FILE) },
+      cancelling.signal,
+    );
+    setTimeout(() => cancelling.abort(), 100);
+    const startedAt = Date.now();
+    const error = await errorOf(attempt);
+
+    expect(Date.now() - startedAt).toBeLessThan(2_000);
+    expect(inspect(error, { depth: null })).not.toContain(FAKE_TOKEN_MARK);
+  });
+
   describe('a good link', () => {
     it("should give the track's whole audio, with a single request", async () => {
       const body = await download(server.linkTo(FILE));
