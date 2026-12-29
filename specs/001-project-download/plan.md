@@ -2,52 +2,62 @@
 
 **Branch**: `feat/1-project-download` | **Date**: 2026-12-29 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/001-project-download/spec.md`
+**Input**: Feature specification from `/specs/001-project-download/spec.md`, as revised on 2026-12-29
 
 ## Summary
 
-The user pastes a project's URL and the API opens it in a visible Chromium, reads the track list,
-selects each track and saves its audio in the project's folder, while the page follows the run over
-Server-Sent Events. The page's own data says which audio file belongs to each track, so a signed URL
-is matched by file name and never by time: the prefetch stops being a risk and becomes a shortcut.
+The user runs a script in the console of their own browser, on the project's page, and plays the tracks.
+The script links each loaded audio to its track by file name and copies a list. The user pastes it on
+the app's page, and the API downloads each track with Node's `fetch` into the project's folder, while
+the page follows the run over Server-Sent Events. The app never opens the site.
 
 ## Technical Context
 
-**Language/Version**: TypeScript 5.7 on Node.js 22
+**Language/Version**: TypeScript 5.7 on Node.js 22. The script is plain JavaScript
 
-**Primary Dependencies**: NestJS 11, Playwright 1.66 (Chromium) and RxJS in the API; React 19, Vite
-7, TanStack Router and Query, Tailwind 4 and shadcn/ui in the app. All already installed: this
-feature adds no dependency.
+**Primary Dependencies**: NestJS 11 and RxJS in the API; React 19, Vite 7, TanStack Router and Query,
+Tailwind 4 and shadcn/ui in the app. Nothing is added, and Playwright is removed
 
-**Storage**: files in `./downloads`, the browser's session in `./.browser-profile`, the run in memory
+**Storage**: files in `./downloads`, the run and its links in memory
 
-**Testing**: Jest and Supertest in the API, with a local fake site and headless Chromium in the
-integration tests; Vitest and Testing Library in the app
+**Testing**: Jest and Supertest in the API, with a fake audio server; Vitest, jsdom and Testing Library
+in the app, for the page and the script
 
 **Target Platform**: the user's Windows computer. CI runs the tests on Linux
 
 **Project Type**: web application, two independent npm projects
 
-**Performance Goals**: a change reaches the page within 1 second; a verification is noticed within 5
+**Performance Goals**: a change reaches the page within 1 second
 
-**Constraints**: loopback only; visible browser; one run at a time, one track after another, 2
-seconds between two tracks that need the site; no secret in the page, log or errors
+**Constraints**: loopback only; one run at a time, one track after another, 2 seconds between two
+downloads; no link on the page, in the log, in errors or on disk; requests only to the audio server
 
 **Scale/Scope**: one user, one page, projects of dozens of tracks
 
 ## Constitution Check
 
-*Checked before the research and again after the design: passes, with no violation to justify.*
+*It passes against version 2.0.0 of `.specify/memory/constitution.md`, drafted with this plan and approved
+by the owner on 2026-12-29.*
 
 | Principle | How the design meets it |
 | --- | --- |
-| I. Personal and Local | Listens on `127.0.0.1`, refuses a foreign `Host` or `Origin`, one run at a time with a pause. It opens only what the user's browser opens |
-| II. The Human Passes the Challenge | Visible browser, no stealth, no cookies from elsewhere. The run waits, with no limit, and `headless` exists only in the tests' providers |
-| III. Secrets Stay Out of Sight | Signed URLs never leave the `untitled` module. Raw exceptions become catalog errors and are not logged. A test searches the stream and the log for the fake's token |
-| IV. The Right Audio or None | Match by file name; no match means `UNT-004` and nothing saved |
+| I. Personal and Local | Listens on `127.0.0.1`, refuses a foreign `Host` or `Origin`, one run at a time with a pause. The steps say to use only one's own lists |
+| II. The User Opens the Site | No page of the site is opened or requested. The script only reads. A verification ends the run |
+| III. Secrets Stay Out of Sight | Links live in the clipboard, the request and memory. The field never receives the pasted text. Raw exceptions are dropped. A test searches the stream, the errors, the output and the folder for the fake's token |
+| IV. The Right Audio or None | Match by file name in the script and again in the API; no match means `UNT-004` and nothing saved |
 | V. Resumable, Safe Files | `.part` and rename, names valid on Windows and unique, folder recognized by the project's id |
-| VI. Simple Stack | One module per domain, only `untitled` knows the site, no new dependency |
-| VII. Tested and Green | Tests before the code, fake site with prefetch, manual checks in the quickstart |
+| VI. Simple Stack | One module per domain, one runtime dependency less |
+| VII. Tested and Green | Tests before the code, fake audio server, script tested as text, manual checks in the quickstart |
+
+### What changes in the constitution
+
+| Principle | 1.0.0 | 2.0.0 |
+| --- | --- | --- |
+| I | Downloads only projects the user can open | The same intent, for lists: only the user's own, said on the page, since the app cannot check it |
+| II | Visible browser, the user solves the verification in it | The app does not open the site. The script only reads, and playing tracks is up to the user. Still nothing that solves, hides or copies cookies |
+| III | Links never on the page | Links may pass through the clipboard, the start request and memory, never visible nor stored |
+| VI | Playwright with Chromium | Removed. The script lives in the app, and `untitled` checks lists and links |
+| VII | Tests against a fake of the site | Tests against a fake audio server and a fake page data |
 
 ## Project Structure
 
@@ -61,8 +71,9 @@ specs/001-project-download/
 ├── data-model.md
 ├── quickstart.md
 ├── contracts/downloads.md
+├── contracts/project-list.md
 ├── checklists/requirements.md
-└── tasks.md             # created by /speckit-tasks
+└── tasks.md             # rewritten by /speckit-tasks
 ```
 
 ### Source Code (repository root)
@@ -70,51 +81,68 @@ specs/001-project-download/
 ```text
 downloader-api/
 ├── src/
-│   ├── main.ts                          # uses configureApp
-│   ├── configure-app.ts                 # prefix, local-only middleware, static page
-│   ├── common/
-│   │   ├── constants/server.ts          # + allowed hosts
-│   │   ├── constants/common.errors.ts   # COM-001
-│   │   ├── errors/app.error.ts          # { id, message, status }
-│   │   └── middleware/local-only.middleware.ts
+│   ├── configure-app.ts                 # + JSON limit of 2 MB, body errors as DWN-001
+│   ├── common/                          # done: COM-001, AppError, local-only middleware
 │   ├── downloads/
 │   │   ├── downloads.module.ts
 │   │   ├── controllers/downloads.controller.ts   # POST and the stream
-│   │   ├── services/downloads.service.ts         # one run at a time, starts the runner
+│   │   ├── services/downloads.service.ts         # one run at a time, prepares the folder, starts the runner
 │   │   ├── services/run-state.service.ts         # the run, its changes and its log
-│   │   ├── services/download-runner.service.ts   # the job, from opening to the summary
-│   │   ├── services/project-folder.service.ts    # folder by id, skip, .part and rename
-│   │   ├── utils/file-names.ts                   # valid and unique names
-│   │   ├── dto/start-download.dto.ts, run.dto.ts
+│   │   ├── services/download-runner.service.ts   # the job, from the first track to the summary
+│   │   ├── services/project-folder.service.ts    # folder by id, names, .part and rename
+│   │   ├── utils/file-names.ts                   # done: valid and unique names
+│   │   ├── dto/run.dto.ts
 │   │   └── constants/downloads.errors.ts, downloads.messages.ts, downloads.options.ts
 │   └── untitled/
 │       ├── untitled.module.ts
-│       ├── services/untitled.service.ts          # opens a project, returns a session
-│       ├── services/project-session.ts           # tracks, audio of a track, waiting, closing
-│       ├── services/signed-urls.ts               # file name -> signed URL
-│       ├── utils/project-url.ts, page-data.ts, mp3.ts
-│       ├── dto/project.dto.ts
-│       └── constants/untitled.errors.ts, untitled.site.ts, untitled.options.ts
+│       ├── services/audio.service.ts             # a track's link -> its MP3
+│       ├── utils/project-list.ts                 # unknown body -> list, or null
+│       ├── utils/audio-link.ts                   # right address, right file, expiry
+│       ├── utils/mp3.ts                          # done
+│       ├── dto/project-list.dto.ts
+│       └── constants/untitled.errors.ts, untitled.options.ts
 └── tests/
     ├── unit/                            # mirrors src/
     └── integration/
-        ├── support/fake-site.ts
+        ├── support/fake-audio-server.ts
         ├── untitled/, downloads/
         └── common/local-only.int.spec.ts
 
 downloader-app/src/
-├── lib/api.ts, lib/run.ts               # request, types of the contract
+├── lib/
+│   ├── api.ts, run.ts                   # request, types of the contract
+│   ├── list-script.js                   # what "Copiar script" copies
+│   └── project-list.ts                  # pasted text -> list, or the message to show
 └── routes/
     ├── index.tsx                        # the page
     ├── useStartDownload.ts              # POST
     ├── useDownloadRun.ts                # the stream and the connection's state
-    └── -components/                     # form, notice, progress, summary, tracks, log
+    └── -components/                     # form, steps, notice, progress, summary, tracks, log
 ```
 
-**Structure Decision**: the two existing projects, with the modules CLAUDE.md names. `downloads`
-asks `untitled` for a session with four operations (read the project, get a track's audio, know when
-it waits for the user, close), and never sees a selector or a signed URL. The leading `-` keeps
-`-components` out of the router's generated tree.
+**Structure Decision**: the two existing projects, with the modules CLAUDE.md names. `untitled` stays the
+only one that knows the site in the API: it checks a list, checks a link and downloads an audio, and
+`downloads` never reads an address. The script is in the app because the page is what offers it; the
+two sides meet in `contracts/project-list.md`.
+
+### What happens to the finished code
+
+| Task of the first version | Now |
+| --- | --- |
+| T002 local-only, T003 file names | Kept as they are |
+| T004 run state | Adjusted: no `opening`, `waiting`, `failed-to-open` or `url`; `no-link` and its count; tracks settled at the start |
+| T005 parsers | `mp3.ts` kept. `project-url.ts` and `page-data.ts` removed |
+| T001 fake site, T006 signed URLs, T007 and T008 session | Removed, with Playwright. The switches of the fake's audio move to the fake audio server |
+
+### Points that need care
+
+- `POST` prepares the folder before answering, so the "one run at a time" lock is taken before the first
+  `await`. Otherwise two quick requests could both pass.
+- The 2 seconds of pause count only between two tracks that make a request.
+- `CLAUDE.md` (commands, pitfalls and decisions about the browser and Cloudflare), `README.md` (Chromium
+  setup), `.github/workflows/main.yml` (the job that installs Chromium) and issue #1 change with the code.
+- `.browser-profile/` may still exist on the user's computer, with cookies. It is ignored by Git until
+  the user deletes it.
 
 ## Complexity Tracking
 

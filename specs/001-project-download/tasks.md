@@ -2,7 +2,7 @@
 
 **Input**: Design documents from `/specs/001-project-download/`
 
-**Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/downloads.md](contracts/downloads.md)
+**Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/downloads.md](contracts/downloads.md), [contracts/project-list.md](contracts/project-list.md)
 
 **Tests**: required by constitution VII. Each task writes its tests from the spec first, sees them fail, then implements until they pass, in one commit. API tests mirror `src/` in `downloader-api/tests/unit` and `downloader-api/tests/integration`. App tests sit next to the file, as `*.test.ts(x)`.
 
@@ -13,11 +13,27 @@
 - **[P]**: touches other files than its neighbors and depends on no unfinished task
 - **[Story]**: the user story the task belongs to
 
+## Phase 0: First version
+
+**Purpose**: a record of what was built for the automated browser. The pending tasks T009 to T029 of that version were dropped, and their numbers are not reused. "What happens to the finished code" in plan.md says what stays
+
+- [X] T001 Fake site for the browser tests (removed by T030)
+- [X] T002 Refuse requests from other sites, in `downloader-api/src/common/`, on top of the single command that builds and serves the app, which already existed (FR-001, FR-005)
+- [X] T003 Valid and unique names of folders and files, in `downloader-api/src/downloads/utils/file-names.ts`
+- [X] T004 The run and its changes, in `downloader-api/src/downloads/services/run-state.service.ts` (adjusted by T032)
+- [X] T005 The site's parsers, in `downloader-api/src/untitled/utils/` (only `mp3.ts` stays)
+- [X] T006 Map from file name to signed URL (removed by T030)
+- [X] T007 Open a project in the browser (removed by T030)
+- [X] T008 Get a track's audio through the browser (removed by T030)
+
+---
+
 ## Phase 1: Setup
 
-**Purpose**: the fake site every browser test needs
+**Purpose**: leave the automated browser behind and have a server to test against
 
-- [X] T001 Create the fake site in `downloader-api/tests/integration/support/fake-site.ts` as research.md section 9 describes (page data, rows, signing address with the prefetch of the next track, one distinct MP3-like body per track, a recognizable fake token, and the switches for each failure, verification and login), with `downloader-api/tests/integration/support/fake-site.int.spec.ts` proving in headless Chromium that a click signs the clicked track and the next one, and that a prefetched track is not signed again
+- [ ] T030 Remove the automated browser: `playwright` from `downloader-api/package.json`, `downloader-api/src/untitled/` except `utils/mp3.ts` and `constants/untitled.errors.ts`, its tests except `mp3.unit.spec.ts`, and `downloader-api/tests/integration/support/`; the Chromium steps of `.github/workflows/main.yml` (the job keeps running the integration tests, under another name) and of `README.md`; the commands, pitfalls and decisions about the browser and Cloudflare in `CLAUDE.md`, replaced by the rules of constitution II and III. `.browser-profile/` stays in `.gitignore`. No new tests: the remaining ones, the type check, the linter and the build pass
+- [ ] T031 Create the fake audio server in `downloader-api/tests/integration/support/fake-audio-server.ts` (research.md section 8): signed addresses like the site's, with a recognizable fake token that carries an expiry, one distinct MP3-like body per track, a record of the requests, and the switches for each failure, a redirect and a verification; prove each one in `downloader-api/tests/integration/support/fake-audio-server.int.spec.ts`
 
 ---
 
@@ -25,32 +41,29 @@
 
 **Purpose**: what every story stands on
 
-- [X] T002 Refuse requests from other sites: `AppError` in `downloader-api/src/common/errors/app.error.ts`, `COM-001` in `downloader-api/src/common/constants/common.errors.ts`, allowed hosts in `downloader-api/src/common/constants/server.ts`, the middleware in `downloader-api/src/common/middleware/local-only.middleware.ts` (research.md section 6), and `downloader-api/src/configure-app.ts` used by `downloader-api/src/main.ts`, so that `npm start` serves the page at `http://localhost:3000` (FR-001); test `Host` and `Origin`, on the API and on the static page, in `downloader-api/tests/integration/common/local-only.int.spec.ts` (FR-005)
-- [X] T003 [P] Create the valid and unique names of folders and files in `downloader-api/src/downloads/utils/file-names.ts`, giving back the names of an earlier run before naming new tracks (research.md section 7, data-model.md "Naming the tracks", FR-014 and the spec's edge cases on titles)
-- [X] T004 [P] Create the run and its changes in `downloader-api/src/downloads/services/run-state.service.ts`, `downloader-api/src/downloads/dto/run.dto.ts` and `downloader-api/src/downloads/constants/downloads.messages.ts`: the transitions of data-model.md `Run.state` and `Track.state`, `Run.url`, `Run.project`, `Run.folder`, `Run.tracks`, `Run.counts`, `Run.error`, `Run.log`, `Track.position`, `Track.title`, `Track.reason`, `LogEntry.time` and `LogEntry.text` as data-model.md defines them, the texts of the spec's log table, the summary's singular and plural, and an observable that emits the whole run on every change
+- [ ] T032 Adjust the run in `downloader-api/src/downloads/services/run-state.service.ts`, `downloader-api/src/downloads/dto/run.dto.ts` and `downloader-api/src/downloads/constants/downloads.messages.ts`: it starts with its folder and with each track already `queued`, `skipped`, `failed` or `no-link`, and has no opening, waiting nor URL. `Run.state`, `Run.project`, `Run.folder`, `Run.tracks`, `Run.counts`, `Run.error`, `Run.log`, `Track.position`, `Track.title`, `Track.state`, `Track.reason`, `LogEntry.time` and `LogEntry.text` follow data-model.md; the texts are those of the spec's log table, with the four counts in singular and plural
+- [ ] T033 [P] Read a list in `downloader-api/src/untitled/utils/project-list.ts`, with `downloader-api/src/untitled/dto/project-list.dto.ts`: an unknown value becomes a list or null, by every rule of contracts/project-list.md (FR-003)
+- [ ] T034 [P] Check a link in `downloader-api/src/untitled/utils/audio-link.ts`: right origin, path and file, without regard to case in the file, and the expiry read from the token (research.md section 5, FR-008, FR-009). Test addresses that only look right: another port, credentials, a host that starts or ends like the right one, `..`, an encoded slash, HTTP
 
-**Checkpoint**: names, state and the local-only rule are ready
+**Checkpoint**: the list, its links and the state are ready
 
 ---
 
-## Phase 3: User Story 1 - Archive a whole project (Priority: P1) 🎯 MVP
+## Phase 3: User Story 1 - Archive a project from its list (Priority: P1) 🎯 MVP
 
-**Goal**: paste a URL, press the button and get every track saved with its own audio
+**Goal**: paste a list, press the button and get every track that has a link saved with its own audio
 
-**Independent Test**: download a project from the fake site, which prefetches, and compare each file with the fake's audio for the track of that name
+**Independent Test**: paste a list written by hand and compare each file with the fake server's audio for the track of that name
 
-- [X] T005 [P] [US1] Create the site's pure parsers in `downloader-api/src/untitled/utils/project-url.ts` (FR-003, data-model.md `Run.url`), `downloader-api/src/untitled/utils/page-data.ts` (track list with each audio's file name, tolerant to missing data) and `downloader-api/src/untitled/utils/mp3.ts` (research.md sections 1 to 3)
-- [X] T006 [P] [US1] Create the map from file name to signed URL, with the wait of up to 30 s for a given file, in `downloader-api/src/untitled/services/signed-urls.ts` (research.md section 2); test that a file of another track never answers the wait
-- [X] T007 [US1] Open a project in `downloader-api/src/untitled/services/untitled.service.ts` and `downloader-api/src/untitled/services/project-session.ts`, with `downloader-api/src/untitled/untitled.module.ts`, `downloader-api/src/untitled/dto/project.dto.ts` and `downloader-api/src/untitled/constants/` (errors `UNT-001` to `UNT-007`, site addresses and selectors, injectable options): visible persistent browser, name and tracks in order, rows that need scrolling, `UNT-001`, `UNT-002`, `UNT-003` and closing; test against the fake site in `downloader-api/tests/integration/untitled/open-project.int.spec.ts`, and test that the default options keep the browser visible (FR-006, FR-011)
-- [X] T008 [US1] Get a track's audio in `downloader-api/src/untitled/services/project-session.ts`: click, match by file name, prefetched track, download with `Origin` and `Referer`, checks of size and format, `UNT-004`, `UNT-006` and `UNT-007`, two tracks with the same file (the first keeps it, the other fails with `UNT-004` and nothing is saved for it), no raw exception logged; test in `downloader-api/tests/integration/untitled/track-audio.int.spec.ts` (research.md sections 2 and 3, FR-008, FR-009)
-- [ ] T009 [P] [US1] Pick the project's folder by its id and keep the tracks' names in the folder's id file, save a track through `.part` and rename, never outside the downloads folder, with `DWN-003` when it cannot write, in `downloader-api/src/downloads/services/project-folder.service.ts`, `downloader-api/src/downloads/constants/downloads.errors.ts` and `downloader-api/src/downloads/constants/downloads.options.ts` (data-model.md "Files", "Naming the tracks" and "Picking the folder", FR-013, FR-016, FR-024)
-- [ ] T010 [US1] Run the job in `downloader-api/src/downloads/services/download-runner.service.ts`: open, name every file, one track after another with 2 s between tracks that need the site, a failed track does not stop the others, `DWN-003` ends the run with the rest failed, the browser always closes, unexpected exceptions become catalog errors (FR-007, FR-010, data-model.md "Errors")
-- [ ] T011 [US1] Expose the contract in `downloader-api/src/downloads/controllers/downloads.controller.ts`, `downloader-api/src/downloads/services/downloads.service.ts`, `downloader-api/src/downloads/dto/start-download.dto.ts` and `downloader-api/src/downloads/downloads.module.ts`, imported by `downloader-api/src/app.module.ts`: `POST /api/downloads` with `202`, `400` and `409`, and the event stream with `run` and `ping` (contracts/downloads.md, FR-004)
-- [ ] T012 [US1] Prove the story through HTTP in `downloader-api/tests/integration/downloads/archive-project.int.spec.ts`: acceptance scenarios 1 to 6 of US1, a project whose tracks share a title, two tracks with the same audio, and no fake token in the stream, the errors or the console (FR-008, FR-022, SC-002, SC-006)
-- [ ] T013 [P] [US1] Create the contract's types in `downloader-app/src/lib/run.ts`, the request in `downloader-app/src/lib/api.ts`, `downloader-app/src/routes/useStartDownload.ts` and `downloader-app/src/routes/useDownloadRun.ts` with the stream's current run (contracts/downloads.md)
-- [ ] T014 [US1] Build the title, the form and the error below the field in `downloader-app/src/routes/-components/download-form.tsx` and `downloader-app/src/routes/index.tsx`: "Baixando..." and disabled during a run, the URL kept after it and after a reload, the messages of `POST` and of a run that could not open, "Abrindo o projeto..." (spec "Page and Messages", items 1 and 2, FR-002, FR-023, SC-001)
+- [ ] T035 [US1] Download a track's audio in `downloader-api/src/untitled/services/audio.service.ts`, with `downloader-api/src/untitled/untitled.module.ts`, `downloader-api/src/untitled/constants/untitled.options.ts` (injectable audio origin and time limit) and the entries of `downloader-api/src/untitled/constants/untitled.errors.ts` as in data-model.md "Errors": no request for an expired link (`UNT-008`), no redirect followed, checks of status, size and format, `UNT-004`, `UNT-006`, `UNT-007`, `UNT-009`, no raw exception logged; test in `downloader-api/tests/integration/untitled/audio.int.spec.ts` (research.md section 6, FR-008, FR-009, FR-012)
+- [ ] T036 [P] [US1] Pick the project's folder by its id, name every track and keep the names in the folder's id file, save a track through `.part` and rename, never outside the downloads folder, with `DWN-003` when it cannot write, in `downloader-api/src/downloads/services/project-folder.service.ts`, `downloader-api/src/downloads/constants/downloads.errors.ts` and `downloader-api/src/downloads/constants/downloads.options.ts` (data-model.md "Files", "Naming the tracks" and "Picking the folder", FR-013, FR-014, FR-016, FR-024)
+- [ ] T037 [US1] Run the job in `downloader-api/src/downloads/services/download-runner.service.ts`: the first state of each track except `skipped` (data-model.md "Track"), one track after another with 2 s between two that make a request, a failed track does not stop the others, `UNT-009` and `DWN-003` end the run with the rest failed, unexpected exceptions become `UNT-006`, the links are dropped at the end (FR-006, FR-007, FR-010, FR-011)
+- [ ] T038 [US1] Expose the contract in `downloader-api/src/downloads/controllers/downloads.controller.ts`, `downloader-api/src/downloads/services/downloads.service.ts` and `downloader-api/src/downloads/downloads.module.ts`, imported by `downloader-api/src/app.module.ts`, with the 2 MB limit and the body errors as `DWN-001` in `downloader-api/src/configure-app.ts`: every status of `POST /api/downloads`, the event stream with `run` and `ping`, and only one of two simultaneous requests accepted (contracts/downloads.md, FR-004)
+- [ ] T039 [US1] Prove the story through HTTP in `downloader-api/tests/integration/downloads/archive-project.int.spec.ts`: acceptance scenarios 1 to 5 of US1, tracks that share a title, two tracks with the same audio, a cut, empty, refused and non-MP3 audio, a verification, and no fake token in the stream, the errors, the output or any file (FR-008, FR-022, SC-002, SC-006)
+- [ ] T040 [P] [US1] Create the contract's types in `downloader-app/src/lib/run.ts`, the request in `downloader-app/src/lib/api.ts` and the reading of a pasted text in `downloader-app/src/lib/project-list.ts`: the list with its count of links, or the message to show (spec "Page and Messages", FR-003)
+- [ ] T041 [US1] Build the title, the form and the error in `downloader-app/src/routes/-components/download-form.tsx` and `downloader-app/src/routes/index.tsx`, with `downloader-app/src/routes/useStartDownload.ts` and `downloader-app/src/routes/useDownloadRun.ts`: the pasted text never enters the field, its count or its message appears at once, the list is dropped once accepted and kept when refused, "Baixando..." and disabled during a run (items 1 and 2, US1 scenarios 4 and 6, FR-002, FR-011, FR-022, SC-001)
 
-**Checkpoint**: `npm start` archives a project from the page
+**Checkpoint**: `npm start` archives a project from a list, with the files in the folder
 
 ---
 
@@ -58,75 +71,74 @@
 
 **Goal**: name, count, bar, tracks, summary and log, live
 
-**Independent Test**: feed the page a run with one skipped and one failed track, step by step, and check what it shows until the summary
+**Independent Test**: feed the page a run with one skipped, one failed and one track without a link, step by step, and check what it shows until the summary
 
-- [ ] T015 [P] [US2] Build the project's name, the "4 de 12" count and the bar in `downloader-app/src/routes/-components/run-progress.tsx` (FR-017, item 4 of "Page and Messages")
-- [ ] T016 [P] [US2] Build the track list, with an icon and a word per state and the reason of a failure, in `downloader-app/src/routes/-components/track-list.tsx` (FR-018, item 6)
-- [ ] T017 [P] [US2] Build the summary, with the three counts in singular and plural, the folder's path and the reason of an early end, in `downloader-app/src/routes/-components/run-summary.tsx` (FR-019, item 5)
-- [ ] T018 [P] [US2] Build "Ver log", collapsed, live and following the newest entry, in `downloader-app/src/routes/-components/run-log.tsx` (FR-020, item 7)
-- [ ] T019 [US2] Put the four parts on the page in `downloader-app/src/routes/index.tsx` as the spec's state table says, and test every state of that table and its Portuguese texts in `downloader-app/src/routes/index.test.tsx` (FR-023)
-- [ ] T020 [US2] Show the lost contact in `downloader-app/src/routes/-components/notice.tsx`, driven by `downloader-app/src/routes/useDownloadRun.ts`, with the last known state still visible until the stream is back (item 3)
-- [ ] T021 [US2] Prove the stream in `downloader-api/tests/integration/downloads/follow-download.int.spec.ts`: "0 de N" with every track queued first, each change within 1 s, a second connection that gets the current run at once, and counts that add up to the total (US2 scenarios 1 to 5, FR-021, SC-004, SC-005)
+- [ ] T042 [P] [US2] Build the project's name, the "4 de 12" count and the bar in `downloader-app/src/routes/-components/run-progress.tsx` (FR-017, item 5 of "Page and Messages")
+- [ ] T043 [P] [US2] Build the track list, with an icon and a word per state and the reason of a failure, in `downloader-app/src/routes/-components/track-list.tsx` (FR-018, item 7)
+- [ ] T044 [P] [US2] Build the summary, with the four counts in singular and plural, the folder's path, the reason of an early end, and the titles of the tracks without a link with what to do, in `downloader-app/src/routes/-components/run-summary.tsx` (FR-019, item 6)
+- [ ] T045 [P] [US2] Build "Ver log", collapsed, live and following the newest entry, in `downloader-app/src/routes/-components/run-log.tsx` (FR-020, item 8)
+- [ ] T046 [US2] Put the four parts on the page in `downloader-app/src/routes/index.tsx` as the spec's state table says, and test every state of that table and its Portuguese texts in `downloader-app/src/routes/index.test.tsx` (FR-023)
+- [ ] T047 [US2] Show the lost contact in `downloader-app/src/routes/-components/notice.tsx`, driven by `downloader-app/src/routes/useDownloadRun.ts`, with the last known state still visible until the stream is back (item 4)
+- [ ] T048 [US2] Prove the stream in `downloader-api/tests/integration/downloads/follow-download.int.spec.ts`: "0 de N" first, each change within 1 s, a second connection that gets the current run at once, and counts that add up to the total (US2 scenarios 1 to 5, FR-021, SC-004, SC-005)
 
 **Checkpoint**: the user follows a run from start to summary
 
 ---
 
-## Phase 5: User Story 3 - Resume an interrupted download (Priority: P2)
+## Phase 5: User Story 3 - Complete a project (Priority: P2)
 
-**Goal**: submitting the same URL again downloads only what is missing
+**Goal**: pasting another list of the same project downloads only what is missing
 
-**Independent Test**: stop a run halfway, run it again and check that finished files were not requested again and no partial file was taken for a finished one
+**Independent Test**: stop a run halfway, submit a list again and check that finished files were not requested again and no partial file was taken for a finished one
 
-- [ ] T022 [US3] Skip a track whose file exists, with no click and no pause, in `downloader-api/src/downloads/services/project-folder.service.ts` and `downloader-api/src/downloads/services/download-runner.service.ts` (FR-015)
-- [ ] T023 [US3] End the run when the browser is closed, with `UNT-005`, in `downloader-api/src/untitled/services/project-session.ts` and `downloader-api/src/downloads/services/download-runner.service.ts`: before the tracks are read it could not open, after that the rest fails and the summary appears; close the browser when the app stops, in `downloader-api/src/main.ts` and `downloader-api/src/downloads/services/downloads.service.ts`
-- [ ] T024 [US3] Prove the story in `downloader-api/tests/integration/downloads/resume-download.int.spec.ts`: scenarios 1 to 3 of US3, a leftover `.part`, a run resumed after the browser was closed, two tracks with the same title that changed places between runs, and a second project with the same name in its own folder (SC-003, FR-024)
+- [ ] T049 [US3] Skip a track whose file exists, with or without a link and before any other state, in `downloader-api/src/downloads/services/project-folder.service.ts` and `downloader-api/src/downloads/services/download-runner.service.ts` (data-model.md "Track", FR-015)
+- [ ] T050 [US3] Prove the story in `downloader-api/tests/integration/downloads/complete-project.int.spec.ts`: scenarios 1 to 4 of US3, a leftover `.part`, a list with only some of the links, a link that expires during the run, two tracks with the same title that changed places between lists, and a second project with the same name in its own folder (SC-003, FR-024)
 
-**Checkpoint**: running again is enough to finish a project
+**Checkpoint**: pasting again is enough to finish a project
 
 ---
 
-## Phase 6: User Story 4 - Pass a verification by hand (Priority: P3)
+## Phase 6: User Story 4 - Get the list from the site (Priority: P2)
 
-**Goal**: the page says that the site needs the user, and the run goes on by itself afterwards
+**Goal**: the page gives the steps and a script that only reads
 
-**Independent Test**: the fake site shows a verification, the notice appears, it is cleared, and the run continues
+**Independent Test**: run the script on a fake page data and a fake record of loads, and check the copied list, the printed text and that it made no request and no click
 
-- [ ] T025 [US4] Notice a verification or a login while the project opens and wait with no limit, in `downloader-api/src/untitled/services/project-session.ts` and `downloader-api/src/downloads/services/download-runner.service.ts`: `waiting` within 5 s, back to the previous state once the rows appear, time waited not counted in the 30 s, browser closed while waiting; test in `downloader-api/tests/integration/untitled/verification.int.spec.ts` (research.md section 4, FR-012)
-- [ ] T026 [US4] Notice a verification on a signing request, reload the project so the user sees it, and select the same track again with a fresh 30 s, in `downloader-api/src/untitled/services/project-session.ts`, tested in `downloader-api/tests/integration/untitled/verification.int.spec.ts`
-- [ ] T027 [US4] Show the verification notice in `downloader-app/src/routes/-components/notice.tsx` and `downloader-app/src/routes/index.tsx` while the run is `waiting`, with the progress below it (item 3)
+- [ ] T051 [US4] Create the script in `downloader-app/src/lib/list-script.js`, tested as text in `downloader-app/src/lib/list-script.test.ts`: `listar()`, the list of contracts/project-list.md, the texts of the spec, the newest link of each file, a prefetched track, more than 250 loads, a page that is not a project or whose data is of another one, a blocked copy, no link printed, and no request, click, scroll or cookie read (research.md section 3, FR-025, FR-026, US4 scenarios 2 to 6). Before writing it, ask the user for check 2 of quickstart.md and record its result there
+- [ ] T052 [US4] Build "Como conseguir a lista" in `downloader-app/src/routes/-components/list-steps.tsx` and `downloader-app/src/routes/index.tsx`: the steps, the warning, "Copiar script" and "Copiado", open when nothing ran yet and collapsed otherwise (item 3, FR-026, US4 scenario 1)
 
-**Checkpoint**: all stories work on the fake site
+**Checkpoint**: the user goes from the site to the files with what the page offers
 
 ---
 
 ## Phase 7: Polish
 
-- [ ] T028 [P] Say how to download, resume and pass a verification, and what is kept in `.browser-profile`, in `README.md`
-- [ ] T029 Run the manual checks of `specs/001-project-download/quickstart.md` with the user on the real site, starting the app in the Terminal panel, and record the date and result of each one in that file
+- [ ] T053 [P] Say how to get a list, download, complete a project and keep the list private in `README.md`, and that `.browser-profile/` of the first version can be deleted
+- [ ] T054 Run the manual checks of `specs/001-project-download/quickstart.md` with the user on the real site, and record the date and result of each one in that file. With the user's ok, bring the text of issue #1 in line with the spec
 
 ---
 
 ## Dependencies & Execution Order
 
-- T001 → T007. T002 → T011. T003 and T004 → T010.
-- US1: T005 and T006 → T007 → T008 → T010; T009 → T010 → T011 → T012. T013 → T014.
-- US2 needs T011 and T014. T015 to T018 → T019 → T020. T021 needs only T011.
-- US3 needs T012. T022 and T023 → T024.
-- US4 needs T010; T025 → T026; T027 needs T020.
-- T029 comes last.
+- T030 → T031 → T035. T030 → T033 and T034 → T035.
+- T032, T035 and T036 → T037 → T038 → T039. T040 → T041.
+- US2 needs T038 and T041. T042 to T045 → T046 → T047. T048 needs only T038.
+- US3 needs T039. T049 → T050.
+- US4: T051 → T052, which needs T041. T051 needs only the contract and the user's check.
+- T054 comes last.
 
 `/next-task` takes the tasks in order, one at a time. [P] only says which ones do not depend on each other.
 
 ## Parallel Example
 
 ```text
-US1: T005, T006 and T009 touch different files, and T013 only needs the contract
-US2: T015, T016, T017 and T018 are one component each
+Foundational: T033 and T034 are one pure function each
+US1: T036 and T040 touch different projects
+US2: T042, T043, T044 and T045 are one component each
 ```
 
 ## Implementation Strategy
 
-- **MVP**: phases 1 to 3. The user archives a project, with the form and its errors on the page.
-- Then US2 (follow), US3 (resume) and US4 (verification), each one usable on its own.
-- After T029, the `reviewer` subagent compares the diff with the spec, and the pull request opens.
+- **MVP**: phases 1 to 3. The user archives a project from a list in the contract's format.
+- Then US2 (follow), US3 (complete) and US4 (the script), each one usable on its own.
+- After T054, the `reviewer` subagent compares the diff with the spec, and the pull request opens.

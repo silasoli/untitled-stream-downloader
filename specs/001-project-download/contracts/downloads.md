@@ -7,16 +7,18 @@ Any request whose `Host` or `Origin` is not the app's own is answered `403` with
 
 ## `POST /api/downloads`
 
-Starts a run. Body: `{ "url": string }`.
+Starts a run. The body is a [project list](project-list.md), up to 2 MB.
 
 | Status | When | Body |
 | --- | --- | --- |
-| `202` | The run started. The browser may still fail to open the project: that arrives in the stream | The Run, in `opening` |
-| `400` | `url` is missing, not a string or not a project's URL | `DWN-001` |
-| `409` | A run is in `opening`, `waiting` or `downloading` | `DWN-002` |
+| `202` | The folder is ready and the run started | The Run |
+| `400` | The body is not a list, is not JSON or is too big | `DWN-001` |
+| `409` | A run is in progress | `DWN-002` |
+| `422` | The list has no tracks | `UNT-002` |
+| `422` | No track has a link | `DWN-004` |
+| `500` | The project's folder cannot be prepared | `DWN-003` |
 
-Accepted `url`: after trimming, `https://untitled.stream/library/project/<id>` with an optional `/`,
-query string and fragment. `<id>` matches `[A-Za-z0-9_-]+`.
+Anything but `202` leaves the current or last run as it was, and creates no run.
 
 ## `GET /api/downloads/events`
 
@@ -29,10 +31,10 @@ query string and fragment. `<id>` matches `[A-Za-z0-9_-]+`.
 
 ```text
 event: run
-data: {"url":"https://untitled.stream/library/project/abc123","state":"downloading","project":{"name":"Meu Projeto"},"folder":"C:\\dev\\untitled-stream-downloader\\downloads\\Meu Projeto","tracks":[{"position":1,"title":"Intro","state":"downloaded","reason":null},{"position":2,"title":"Fim","state":"downloading","reason":null}],"counts":{"total":2,"finished":1,"downloaded":1,"skipped":0,"failed":0},"error":null,"log":[{"time":"2026-12-29T15:00:00.000Z","text":"Abrindo o projeto..."}]}
+data: {"state":"downloading","project":{"name":"Meu Projeto"},"folder":"C:\\dev\\untitled-stream-downloader\\downloads\\Meu Projeto","tracks":[{"position":1,"title":"Intro","state":"downloading","reason":null},{"position":2,"title":"Fim","state":"no-link","reason":null}],"counts":{"total":2,"finished":1,"downloaded":0,"skipped":0,"failed":0,"noLink":1},"error":null,"log":[{"time":"2026-12-29T15:00:00.000Z","text":"Projeto Meu Projeto: 2 faixas, 1 com link."}]}
 ```
 
 The page relies on `EventSource` to reconnect, and shows "Sem conexão com o aplicativo. Tentando de
 novo..." between its `error` and the next `run`.
 
-No response or event ever holds a signed URL, a token, a cookie or the site's internal ids.
+No response or event ever holds a link, a token, the site's track ids or a file name of the site.

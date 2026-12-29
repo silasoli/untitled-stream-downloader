@@ -4,49 +4,60 @@
 
 **Created**: 2026-12-29
 
-**Status**: Draft
+**Status**: Approved, revised on 2026-12-29 to replace the automated browser with a pasted list
 
-**Input**: GitHub issue #1, "Baixar projeto": paste the URL of an untitled.stream project on a local page and get every track saved in `./downloads/<project name>`, for personal archiving.
+**Input**: GitHub issue #1, "Baixar projeto": get every track of an untitled.stream project saved in `./downloads/<project name>`, for personal archiving. The issue asked for the project's URL and an automated browser. This revision takes a list of links that the user copies from their own browser.
 
 ## Clarifications
 
 ### Session 2026-12-29
 
-- Q: Where does a second project with the same name as another one go? â†’ A: To its own folder, `<name> (2)`, with a small file in each folder that holds the project's id.
-- Q: What happens to the remaining tracks when the browser window is closed during a run? → A: The run ends, they are marked "falhou", and submitting the URL again resumes it.
+- Q: Where does a second project with the same name as another one go? → A: To its own folder, `<name> (2)`, with a small file in each folder that holds the project's id.
 - Q: Does the file name carry the track's position? → A: No, only the title.
 - Q: Does the app download projects that their owner marked as not downloadable? → A: Yes. It saves the audio that the player receives and does not read that mark.
 
+### Revision 2026-12-29: the pasted list
+
+On the real site, Cloudflare refused the automated browser, even with the user solving the verification
+in its window. Hiding the automation is not an option, so the app no longer opens the site.
+
+- Q: How does the app learn the tracks and their links? → A: The user opens the project in their own browser, plays the tracks and runs a script that the app's page offers. The script copies a list, and the user pastes it on the page.
+- Q: Does the script play or select the tracks? → A: No. It only reads what the player already loaded.
+- Q: What about a list made by someone else, for a project the user cannot open? → A: The app cannot tell who made a list. The steps on the page say to use only lists that the user copied, and that is the user's responsibility.
+- Checked by hand on a real project with 38 tracks: the list linked 36 played tracks to their audio, and all 36 were downloaded outside the browser, complete, in MP3 and all different. The other 2 had no link.
+
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Archive a whole project (Priority: P1)
+### User Story 1 - Archive a project from its list (Priority: P1)
 
-The user starts the app with one command, opens the local page, pastes the URL of a project they can
-open on untitled.stream and presses "Baixar projeto". A browser window opens, the app goes through
-the project one track after another, and at the end every track is a complete, correctly named file
-in the project's folder.
+The user has the list of a project. They start the app with one command, open the local page, paste
+the list and press "Baixar projeto". The app downloads one track after another, and at the end every
+track that has a link is a complete, correctly named file in the project's folder.
 
-**Why this priority**: it is the reason the app exists. Everything else makes this easier to follow
-or to recover.
+**Why this priority**: it is the reason the app exists. Everything else makes this easier to prepare,
+to follow or to recover.
 
-**Independent Test**: with a local fake of the site that prefetches the next track, start a download
-and compare each saved file with the audio the fake holds for the track of that name.
+**Independent Test**: with a local fake of the audio server, paste a list written by hand and compare
+each saved file with the audio the fake holds for the track of that name.
 
 **Acceptance Scenarios**:
 
-1. **Given** a project with 12 tracks and no folder for it, **When** the user submits its URL,
-   **Then** `./downloads/<project name>/` is created with 12 files, each named after its track and
-   holding that track's complete audio.
-2. **Given** a site that fetches the next track in advance, **When** a track is requested, **Then**
-   the audio fetched in advance is never saved under the requested track's name.
-3. **Given** a track whose audio was already fetched in advance, so that selecting it produces no
-   new audio request, **When** its turn comes, **Then** it is saved with its own audio.
-4. **Given** a track whose audio cannot be identified with certainty, **When** its turn comes,
-   **Then** nothing is saved for it, it is marked as "falhou" and the next track starts.
-5. **Given** the text in the field is not the URL of an untitled.stream project, **When** the user
-   submits it, **Then** a message in Portuguese appears right below the field and no browser opens.
-6. **Given** a well-formed URL whose project does not open, **When** the user submits it, **Then** a
-   message in Portuguese appears right below the field and the form can be used again.
+1. **Given** a list of 12 tracks, all with a link, and no folder for the project, **When** the user
+   submits it, **Then** `./downloads/<project name>/` is created with 12 files, each named after its
+   track and holding that track's complete audio.
+2. **Given** a list where 2 of 12 tracks have no link, **When** the user submits it, **Then** the
+   other 10 are downloaded, those 2 are marked "sem link", and the summary names them.
+3. **Given** a track whose link leads to another track's file, **When** the list is submitted,
+   **Then** nothing is saved for it, it is marked "falhou" as not identified and the other tracks are
+   downloaded.
+4. **Given** a pasted text that is not a list made by the script, **When** the user pastes it,
+   **Then** a message in Portuguese appears right below the field, the field stays empty and nothing is
+   downloaded.
+5. **Given** a list with a link to an address that is not the site's audio server, **When** the user
+   submits it, **Then** the app makes no request to that address and the track is marked "falhou" as
+   not identified.
+6. **Given** a pasted list, **When** the user looks at the page, **Then** it shows the project's name
+   and how many tracks have a link, and never the links.
 
 ---
 
@@ -57,68 +68,87 @@ progress bar and the state of each track, without reloading. At the end a summar
 and where the files are.
 
 **Why this priority**: a project takes minutes. Without progress, the user cannot tell a slow
-download from a stuck one, nor learn which tracks failed.
+download from a stuck one, nor learn which tracks are missing.
 
-**Independent Test**: start a download against the fake site with one track already on disk and one
-that fails, and check the page at each step and the final summary.
+**Independent Test**: start a download against the fake audio server with one track already on disk,
+one without a link and one that fails, and check the page at each step and the final summary.
 
 **Acceptance Scenarios**:
 
-1. **Given** a download that has just read the project, **When** the page updates, **Then** it shows
-   the project's name, "0 de 12", an empty bar and 12 tracks "na fila", in the project's order.
+1. **Given** a list of 12 tracks, all with a link and none on disk, **When** the run starts, **Then**
+   the page shows the project's name, "0 de 12", an empty bar and 12 tracks "na fila", in the
+   project's order.
 2. **Given** a running download, **When** a track starts and finishes, **Then** its state goes from
    "na fila" to "baixando" to its final state, and the count and the bar advance.
-3. **Given** a finished run with 9 downloaded, 2 skipped and 1 failed, **When** the summary appears,
-   **Then** it shows those three numbers and the full path of the folder, and the failed track is
-   marked in the list with its reason.
+3. **Given** a finished run with 8 downloaded, 2 skipped, 1 failed and 1 without a link, **When** the
+   summary appears, **Then** it shows those four numbers and the full path of the folder, and the
+   failed track is marked in the list with its reason.
 4. **Given** a running download, **When** the user reloads the page or opens it in another tab,
    **Then** the current state of the download appears again and keeps updating.
 5. **Given** a running download, **When** the user looks at the form, **Then** the field and the
    button are disabled, and a second download cannot be started from any tab.
 6. **Given** the log is collapsed, **When** the user opens "Ver log", **Then** the entries so far
-   appear and new ones are added as they happen, with no signed URL, token or cookie in them.
+   appear and new ones are added as they happen, with no link or token in them.
 
 ---
 
-### User Story 3 - Resume an interrupted download (Priority: P2)
+### User Story 3 - Complete a project (Priority: P2)
 
-A download was interrupted, or some tracks failed. The user submits the same URL again and only what
-is missing is downloaded.
+A download was interrupted, some tracks failed, or some had no link. The user plays what is missing,
+pastes a new list of the same project, and only what is missing is downloaded.
 
-**Why this priority**: long projects get interrupted, and running again must be enough to finish.
+**Why this priority**: links expire about 3 hours after the track is played and the user may not play
+everything at once, so pasting again must be enough to finish.
 
-**Independent Test**: stop a run halfway, run it again and check that finished files were not
-downloaded again and that no partial file was taken for a finished one.
+**Independent Test**: stop a run halfway, submit a list again and check that finished files were not
+requested again and that no partial file was taken for a finished one.
 
 **Acceptance Scenarios**:
 
-1. **Given** a folder with 5 of the 12 tracks, **When** the user downloads the project again,
-   **Then** those 5 are marked "já existia" without being downloaded and the other 7 are downloaded.
-2. **Given** the app was closed in the middle of a track, **When** the project is downloaded again,
-   **Then** that track is downloaded from the start and ends up complete.
-3. **Given** a project already complete on disk, **When** it is downloaded again, **Then** the
-   summary shows 0 downloaded, 12 skipped and 0 failed.
+1. **Given** a folder with 5 of the 12 tracks, **When** the user submits a list of the project again,
+   **Then** those 5 are marked "já existia" without being downloaded, even the ones that have no link
+   in the new list, and the others are downloaded.
+2. **Given** the app was closed in the middle of a track, **When** a list of the project is submitted
+   again, **Then** that track is downloaded from the start and ends up complete.
+3. **Given** a project already complete on disk, **When** a list of it with at least one link is
+   submitted, **Then** the
+   summary shows 0 downloaded, 12 skipped, 0 failed and 0 without a link.
+4. **Given** a list with expired links, **When** the user submits it, **Then** those tracks are marked
+   "falhou" with a reason that says how to get a new link, and no request is made for them.
 
 ---
 
-### User Story 4 - Pass a verification by hand (Priority: P3)
+### User Story 4 - Get the list from the site (Priority: P2)
 
-The site shows a Cloudflare verification or asks for a login. The page tells the user, who solves it
-in the browser window, and the download goes on by itself.
+The user does not have a list yet. The page explains the steps and gives a script to copy. The user
+runs it in the console of their own browser, on the project's page, plays the tracks, and copies the
+list with one short command.
 
-**Why this priority**: it does not happen in every run, but when it does nothing works without it.
+**Why this priority**: without the list nothing works, but a list can be made with a script kept
+elsewhere, so US1 has value before this.
 
-**Independent Test**: have the fake site show a verification page, check the notice, clear the
-verification and check that the run continues with no other action.
+**Independent Test**: run the script on a local fake of the project's page, load some audio files the
+way the player does, and check the copied list, the text printed and that the script made no request
+and triggered no click.
 
 **Acceptance Scenarios**:
 
-1. **Given** the site asks for a verification, **When** the app notices it, **Then** the page shows
-   the notice within 5 seconds and the download waits.
-2. **Given** the notice is on the page, **When** the user solves the verification in the browser
-   window, **Then** the notice disappears and the download continues by itself.
-3. **Given** a verification was solved in an earlier run, **When** a new run starts, **Then** the
-   browser still has that session, and asks again only if the site does.
+1. **Given** the page with no run, **When** the user looks at it, **Then** the steps of "Como conseguir
+   a lista" are already visible, with a button that copies the script. After a run they are collapsed,
+   and the user can open them again.
+2. **Given** the script was run on the project's page and 3 tracks were played, **When** the user asks
+   for the list, **Then** the clipboard holds every track in the project's order, with a link for each
+   track whose audio the player loaded, and the console shows how many have a link and which are
+   missing, without showing links.
+3. **Given** the player loaded the next track in advance, **When** the user asks for the list,
+   **Then** that audio is linked to its own track and not to the one that was played.
+4. **Given** a page that is not a project, or whose data the script does not recognize, **When** the
+   user runs the script, **Then** the console says so in Portuguese and nothing is copied.
+5. **Given** the user went from one project to another without reloading, **When** they run the script
+   or ask for the list, **Then** the data does not match the page's address, the console says that no
+   project was found and nothing is copied.
+6. **Given** a page where the browser loaded more than 250 resources after the script was run, **When**
+   the user asks for the list, **Then** every played track still has its link.
 
 ### Edge Cases
 
@@ -137,22 +167,30 @@ verification and check that the run continues with no other action.
 - A title that already ends in `.mp3`: the file name does not repeat the extension.
 - A title with nothing left once made valid: the file is named `Faixa <position>`, and a project in
   that case `Projeto sem nome`.
-- A project with no tracks: treated as a project that does not open, with its own message.
-- A long project that shows its tracks only as the page scrolls: every track is listed before the
-  first one is downloaded.
+- A list with no tracks, or in which no track has a link: refused with its own message, even when every
+  file already exists. Nothing is created on disk.
+- A track that fits more than one state when the run starts takes the first of these: "já existia", when
+  its file is on disk; "falhou" as not identified, when the page gave it no audio file or an earlier
+  track has the same one; "sem link".
+- The audio server answers a track with an error: the track is marked "falhou" and the next starts.
+- The audio server asks for a verification: the run ends, the track in progress and the ones in the
+  queue are marked "falhou", and the reason appears in the summary. The app does not try again.
 - The audio download is cut off or comes back empty or incomplete: the track is marked "falhou" and
   no file with its final name is left.
-- The user closes the browser window during the run: the run ends, the track in progress and the
-  ones in the queue are marked "falhou", and the summary appears with the reason. If the tracks were
-  not read yet, the run ends as "could not open", with the reason below the field.
-- A verification or login appears after a track was selected: the track stays "baixando" while the
-  app waits, and is then selected again with its time limit restarted.
 - The audio of a track is not MP3: the track is marked "falhou" and nothing is saved for it.
-- The disk is full or the folder cannot be written: the run ends the same way, and the message says
-  why.
+- A link expires during a long run, before its turn: the same as an expired link.
+- The list holds the same track twice: refused, as a text that is not a list.
+- The player loaded the same track more than once: the list holds its newest link.
+- The browser does not let the script copy the list: the console says so, without showing the list.
+- The disk is full or the folder cannot be written: the run ends, the track in progress and the ones
+  in the queue are marked "falhou", and the message says why.
 - The page loses contact with the app: it says so and shows the current state once contact is back.
+- The user reloads the project's page before copying the list: the browser forgets what was loaded, and
+  the steps on the page warn about it.
 
 ## Requirements *(mandatory)*
+
+Numbers are kept from the first version, so FR-024 to FR-026 appear next to what they relate to.
 
 ### Functional Requirements
 
@@ -160,64 +198,87 @@ verification and check that the run continues with no other action.
 
 - **FR-001**: One command at the repository root MUST build the app and serve the page at
   `http://localhost:3000`.
-- **FR-002**: The page MUST have a field for the project's URL and a "Baixar projeto" button.
-- **FR-003**: The app MUST accept only `https://untitled.stream/library/project/<id>` URLs, ignoring
-  surrounding spaces, one trailing slash, query string and fragment, and MUST refuse anything else
-  before opening a browser. The `<id>` is one non-empty segment of letters, digits, `-` and `_`.
+- **FR-002**: The page MUST have a field that takes the pasted list and a "Baixar projeto" button. Once
+  a valid list is pasted, the field MUST show the project's name and how many tracks have a link, and
+  MUST NOT show the pasted text. A refused text MUST NOT be shown either: the field goes back to empty.
+  Pasting again replaces the list.
+- **FR-003**: The app MUST accept only a list in the script's format: the project's name and id, and for
+  each track its position, id, title, audio file name and link, the last two possibly missing. No two
+  tracks have the same id or position. It does not matter which tool wrote the list, as long as the
+  format is the same. The
+  project's id is one non-empty segment of letters, digits, `-` and `_`. Anything else MUST be refused
+  before any request and before anything is written.
 - **FR-004**: The app MUST run one download at a time. A request to start another one while one is
   running MUST be refused with a message in Portuguese.
 - **FR-005**: The app MUST accept connections only from the user's own computer and MUST refuse
   requests that come from another site.
 
+**Getting the list**
+
+- **FR-025**: The script MUST only read what the project's page already holds and what the browser
+  already loaded. It may ask the browser to keep a longer record of what it loads. It MUST NOT click,
+  play, select or scroll, MUST NOT make any request, and MUST NOT read cookies or anything else of the
+  user's session.
+- **FR-026**: The page MUST have a "Como conseguir a lista" section with the steps and a button that
+  copies the script. The script MUST link each audio to its track by the audio's file name, never by
+  the order in which it was loaded, and MUST take the project's name, id and tracks from the same data,
+  which has to match the page's address.
+
 **Downloading**
 
-- **FR-006**: The app MUST read the project's name and every track's title, in the project's order,
-  before downloading the first track. When the site shows an error, or no project appears within 30
-  seconds, the project does not open. Time spent waiting for the user (FR-012) does not count.
+- **FR-006**: The app MUST take the project's name and the tracks, in the project's order, from the
+  list, and MUST NOT open or request the project's page.
 - **FR-007**: The app MUST download the tracks one after another, with a pause of 1 to 3 seconds
-  between two tracks that need the site. Skipped tracks need no pause.
+  between two downloads. Tracks that need no download need no pause.
 - **FR-008**: The app MUST save under a track's name only the audio that belongs to that track, and
-  MUST never save one audio under two tracks. When the site gives two tracks the same audio, the first
-  one in the project's order keeps it and the other fails as not identified.
-- **FR-009**: When the app cannot tell which audio belongs to a track within 30 seconds, it MUST
-  save nothing, mark the track as failed and go on. Time spent waiting for the user (FR-012) does not
-  count, and the limit restarts when the track is selected again.
-- **FR-010**: A failure in one track MUST NOT stop the others.
-- **FR-011**: The browser MUST be visible during the whole run and MUST close when the run ends. Its
-  session MUST be kept on the user's computer for the next run.
-- **FR-012**: When the site asks for a verification or a login, the app MUST wait, with no time
-  limit, until the user solves it or closes the browser window. It MUST NOT try to solve, hide from
-  or work around it.
+  MUST never save one audio under two tracks. A link is used only when it leads to the track's own audio
+  file, on the site's audio server. When two tracks have the same audio file, the first one in the
+  project's order keeps it and the other fails as not identified.
+- **FR-009**: The app MUST request only links of the site's audio server, as the Assumptions describe
+  them, over HTTPS, and MUST NOT follow redirects. It MUST read the expiry that the link itself carries
+  and MUST NOT request an expired one.
+- **FR-010**: A failure in one track MUST NOT stop the others, except in the cases that end the run: a
+  verification asked by the audio server, and a folder that cannot be written.
+- **FR-011**: The links MUST be kept only in memory and MUST NOT be written to disk. The page drops them
+  once the run is accepted, and keeps them when the start is refused, so the user can try again. The
+  rest of the app drops them when the run ends.
+- **FR-012**: When the audio server asks for a verification, the app MUST stop the run and say so. It
+  MUST NOT try to solve, hide from or work around it.
 
 **Files**
 
 - **FR-013**: Files MUST go to `./downloads/<project name>/` at the repository root (or the folder
   that FR-024 picks), created when needed, and nothing MUST be written outside `./downloads`.
-- **FR-024**: Each project folder MUST hold a small file with the project's id, taken from its URL and
-  written before the first track, and with the file name given to each track. A run MUST reuse the folder that holds the id of its project, and
-  MUST take the next free `<project name> (N)` when the name belongs to another project.
+- **FR-024**: Each project folder MUST hold a small file with the project's id, taken from the list and
+  written before the first track, and with the file name given to each track. A run MUST reuse the
+  folder that holds the id of its project, and MUST take the next free `<project name> (N)` when the
+  name belongs to another project.
 - **FR-014**: A file MUST be named `<track title>.mp3`, and folder and file names MUST be valid on
   Windows.
-- **FR-015**: A track whose file already exists MUST be skipped without being downloaded. A track keeps
-  the file name it got in an earlier run, even when the project's order changed since then.
+- **FR-015**: A track whose file already exists MUST be skipped without being downloaded, with or
+  without a link. A track keeps the file name it got in an earlier run, even when the project's order
+  changed since then.
 - **FR-016**: A file MUST appear under its final name only once complete.
 
 **What the page shows**
 
 - **FR-017**: During a run the page MUST show the project's name, the count of finished tracks
-  ("4 de 12"), a progress bar and the list of tracks. Downloaded, skipped and failed tracks all
-  count as finished.
-- **FR-018**: Each track MUST show one state: "na fila", "baixando", "baixada", "já existia" or
-  "falhou". A failed track MUST also show its reason in Portuguese.
-- **FR-019**: At the end the page MUST show a summary with the downloaded, skipped and failed counts
-  and the full path of the folder.
+  ("4 de 12"), a progress bar and the list of tracks. Downloaded, skipped, failed and "sem link" tracks
+  all count as finished. The skipped ones, the ones without a
+  link and the ones not identified are settled when the run starts.
+- **FR-018**: Each track MUST show one state: "na fila", "baixando", "baixada", "já existia", "sem
+  link" or "falhou". A failed track MUST also show its reason in Portuguese.
+- **FR-019**: At the end the page MUST show a summary with the downloaded, skipped, failed and "sem
+  link" counts and the full path of the folder. When a track is without a link, it MUST also name those
+  tracks and say how to complete the project.
 - **FR-020**: The page MUST have a "Ver log" section, collapsed by default, with the time and text of
   each event of the current or last run, updated live.
 - **FR-021**: The page MUST show a change of state within 1 second, without a reload, and MUST show
   the current or last run again after a reload, until the app is closed or another run starts.
-- **FR-022**: Signed audio URLs, tokens and cookies MUST NOT appear on the page, in the log or in
-  error messages.
-- **FR-023**: Every text the user sees MUST be in Brazilian Portuguese.
+- **FR-022**: Links and their tokens MUST NOT appear on the page, in the log, in error messages or in
+  what the script prints. The only places that hold them are the clipboard, the request that starts the
+  run, and the memory that FR-011 allows.
+- **FR-023**: Every text the user sees MUST be in Brazilian Portuguese, the script's included.
 
 ### Page and Messages
 
@@ -225,72 +286,87 @@ One dark page, a single centered column (at most about 670 px), usable down to 3
 the theme that already exists in the app: near-black background, green as the primary color, red
 only for failures. From top to bottom:
 
-1. **Title and form**: "Untitled Downloader", then the field, with
-   `https://untitled.stream/library/project/...` as its placeholder, and the green button beside it
-   (below it on a narrow screen).
-2. **Error**: small red text right below the field, gone when the user submits again. It shows why a
-   URL was refused or a project could not open, browser start failures included.
-3. **Verification notice**: a highlighted yellow box above the progress, shown only while the app
-   waits. The same box says when the page lost contact with the app, and the last known state stays
-   visible below it.
-4. **Progress**: the project's name as a heading, the count at the right, the bar across the column.
-5. **Summary**: takes the place right below the bar when the run ends, with the three counts and the
+1. **Title and form**: "Untitled Downloader", then the field, with "Cole aqui a lista do projeto" as
+   its placeholder, and the green button beside it (below it on a narrow screen). With a list, the
+   field reads "TETO: 36 de 38 faixas com link". The button is disabled until there is a valid list.
+2. **Error**: small red text right below the field, gone when the user pastes again. It shows why a
+   list was refused or a run could not start.
+3. **"Como conseguir a lista"**: a section below the form, open when nothing ran yet and collapsed
+   otherwise, with numbered steps, the "Copiar script" button, which reads "Copiado" for a moment after
+   a click, and the warning about links.
+4. **Lost contact**: a highlighted yellow box above the progress, shown only while the page has no
+   contact with the app. The last known state stays visible below it.
+5. **Progress**: the project's name as a heading, the count at the right, the bar across the column.
+6. **Summary**: takes the place right below the bar when the run ends, with the four counts and the
    folder's path in monospaced text that can be selected. When the run ended early, the reason comes
-   first, in red.
-6. **Tracks**: one row per track, with its position, its title (cut with an ellipsis when long) and
+   first, in red. When tracks are without a link, their titles and what to do come last.
+7. **Tracks**: one row per track, with its position, its title (cut with an ellipsis when long) and
    its state at the right, as an icon and a word, never as color alone. "Na fila" is muted,
-   "baixando" is animated, "baixada" is green, "já existia" is neutral and "falhou" is red, with the
-   reason below the title.
-7. **"Ver log"**: closed at the bottom. Open, it is a monospaced box of limited height that scrolls
+   "baixando" is animated, "baixada" is green, "já existia" is neutral, "sem link" is yellow and
+   "falhou" is red, with the reason below the title.
+8. **"Ver log"**: closed at the bottom. Open, it is a monospaced box of limited height that scrolls
    and follows the newest entry. It is present in every state except "Nothing run yet".
 
 Messages appear only in these places, never as pop-up toasts.
 
 | State of the page | What it shows |
 | --- | --- |
-| Nothing run yet | Only the title and the form |
-| Opening the project | Form disabled, button reads "Baixando...", and "Abrindo o projeto..." where the progress will be |
-| Waiting for the user | The notice, with the progress so far below it |
-| Downloading | Progress, tracks and log, with the form disabled |
-| Finished | Summary, tracks and log, with the form enabled again and the URL still in it |
-| Could not open | The error below the field, the log, and the form enabled with the URL still in it |
+| Nothing run yet | The title, the form and the open steps |
+| Downloading | Progress, tracks and log, with the form disabled and the button reading "Baixando..." |
+| Finished | Summary, tracks and log, with the form enabled and the field empty, ready for another list |
+
+A refused list changes nothing else on the page: the error appears below the field, and the last run,
+if any, stays.
+
+| Steps in "Como conseguir a lista" |
+| --- |
+| 1. "Abra o projeto no seu navegador e recarregue a página." |
+| 2. "Abra o console (F12), cole o script e aperte Enter. Se o navegador bloquear a colagem, siga o aviso que ele mostrar no console." |
+| 3. "Toque as faixas que você quer baixar, sem recarregar a página." |
+| 4. "No console, digite listar() e aperte Enter. A lista vai para a área de transferência." |
+| 5. "Cole a lista no campo acima. Os links valem por cerca de 3 horas." |
+| Warning: "Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem: não a envie para ninguém." |
 
 | Situation | Message |
 | --- | --- |
-| Empty or invalid URL | "Cole o link de um projeto do untitled.stream, como https://untitled.stream/library/project/..." |
-| Project does not open | "Não foi possível abrir o projeto. Confira o link e se você tem acesso a ele." |
-| Project with no tracks | "Este projeto não tem faixas para baixar." |
+| Text that is not a list | "Isso não parece uma lista do projeto. Copie de novo com listar() e cole aqui." |
+| List with no tracks | "Este projeto não tem faixas para baixar." |
+| No track has a link | "Nenhuma faixa desta lista tem link. Toque as faixas no site e copie a lista de novo." |
 | Another run in progress | "Já existe um download em andamento. Espere ele terminar." |
-| Browser does not start | "Não foi possível abrir o navegador." |
-| Verification or login | "O site pediu uma verificação. Resolva na janela do Chromium que se abriu: o download continua sozinho depois." |
-| Summary, always with the three counts | "9 baixadas, 2 já existiam, 1 falhou". Only 1 takes the singular: "1 baixada, 1 já existia, 0 falharam" |
-| Audio not identified | "Não foi possível identificar o áudio desta faixa." |
+| Summary, always with the four counts | "8 baixadas, 2 já existiam, 1 falhou, 1 sem link". Only 1 takes the singular: "1 baixada, 1 já existia, 0 falharam, 0 sem link" |
+| Summary, with tracks without a link | "Faltam: Paypal (Remix), Auge. Para completar, recarregue o projeto no site, rode o script, toque as faixas sem link e cole a nova lista." |
+| Audio not identified, also when the link leads to another file or address | "Não foi possível identificar o áudio desta faixa." |
+| Link expired | "O link desta faixa venceu. Recarregue o projeto no site, rode o script, toque a faixa e cole a nova lista." |
 | Audio is not MP3 | "O áudio desta faixa não está em MP3." |
-| Audio cut off or refused | "O download desta faixa não foi concluído." |
-| Browser closed | "O navegador foi fechado antes do fim." |
+| Audio cut off, refused or redirected | "O download desta faixa não foi concluído." |
+| Verification asked by the audio server | "O site pediu uma verificação, e o download parou. Tente de novo mais tarde." |
 | Folder cannot be written | "Não foi possível salvar na pasta de downloads. Confira o espaço em disco e as permissões." |
 | Page lost contact | "Sem conexão com o aplicativo. Tentando de novo..." |
 
+| Printed by the script | Text |
+| --- | --- |
+| Script ready | "Pronto. Toque as faixas e depois digite listar()." |
+| List copied | "Lista copiada: 36 de 38 faixas com link." then, when there are any, "Faltam tocar:" with the titles of the tracks without a link, and "Sem áudio identificado:" with the titles of the ones that playing would not help |
+| Copy blocked | "Não consegui copiar a lista. Clique no console e digite listar() de novo." |
+| Page not recognized | "Não encontrei um projeto nesta página. Abra o projeto no untitled.stream, recarregue e tente de novo." |
+
 | Event in the log | Text |
 | --- | --- |
-| Run started | "Abrindo o projeto..." |
-| Project read | "Projeto <nome> aberto: 12 faixas." |
-| Verification asked | "O site pediu uma verificação. Esperando você resolver." |
-| Verification solved | "Verificação resolvida. Continuando..." |
+| Run started | "Projeto <nome>: 38 faixas, 36 com link." |
 | Track started | "Baixando: <faixa>" |
 | Track saved | "Baixada: <faixa>" |
 | Track skipped | "Já existia: <faixa>" |
+| Track without a link | "Sem link: <faixa>" |
 | Track failed | "Falhou: <faixa>. <motivo>" |
-| Run ended | The summary's text, after the reason when it ended early |
-| Project could not open | The message shown below the field |
+| Run ended | The summary's counts, after the reason when it ended early |
 
 ### Key Entities
 
-- **Download run**: one attempt to archive a project: its URL, state (opening, waiting for the user,
-  downloading, finished, could not open), project, tracks, log and summary. It lives only while the
-  app is open.
-- **Project**: an id (from its URL), a name and an ordered list of tracks. It maps to one folder,
-  recognized by the id.
+- **List**: what the script copies: the project's name and id, and its tracks in order, each with its
+  id, title, audio file name and link. It holds secrets and lives only until the run ends.
+- **Download run**: one attempt to archive a project: its state (downloading or finished), project,
+  tracks, log and summary. It lives only while the app is open.
+- **Project**: an id, a name and an ordered list of tracks. It maps to one folder, recognized by the id.
 - **Track**: a position, a title, a file name, a state and, when it failed, a reason.
 - **Log entry**: a time and a text in Portuguese, free of secrets.
 
@@ -298,32 +374,40 @@ Messages appear only in these places, never as pop-up toasts.
 
 ### Measurable Outcomes
 
-- **SC-001**: From the open page, the user starts archiving a project with one paste and one click.
+- **SC-001**: With the list in the clipboard and the page open, the user starts archiving a project with
+  one paste and one click.
 - **SC-002**: In every run, 100% of the saved files hold the audio of the track they are named
-  after, including in projects where the site fetches the next track in advance.
-- **SC-003**: After an interruption at any point, running the same URL once more completes the
-  project without downloading again any finished track.
+  after, including in projects where the player fetched the next track in advance.
+- **SC-003**: After an interruption at any point, submitting one list with valid links for the missing
+  tracks completes the project without downloading again any finished track.
 - **SC-004**: At any moment of a run, the page shows what is happening with a delay of at most
-  1 second, counted from when the app notices it. Noticing a verification may take up to 5 seconds.
-- **SC-005**: Every track of the project is accounted for in the summary: downloaded, skipped and
-  failed add up to the total.
-- **SC-006**: No signed URL, token or cookie is found in the page, the log or the error messages of
-  any run.
+  1 second.
+- **SC-005**: Every track of the list is accounted for in the summary: downloaded, skipped, failed and
+  without a link add up to the total.
+- **SC-006**: No link or token is found on the page, in the log, in the error messages, in what the
+  script prints or in any file of any run.
 
 ## Assumptions
 
 - The user archives only projects they can already open on untitled.stream, on Windows, with one
   person using the app at a time.
-- The site shows the project's name as the page's main heading and each track's title as a
-  third-level heading, creates a track's audio address only when the track is selected, fetches the
-  next one in advance, and serves the audio as MP3. If the site changes, the app has to be updated.
-  These facts were checked by hand on a real project on 2026-12-29 (see `research.md`).
+- The user runs the script in a desktop browser that shows its console, such as Chrome.
+- The project's page says which audio file belongs to each track, a track's link is created only when
+  the player loads it, a link is valid for about 3 hours, and the audio is served as MP3. A link has the
+  form `https://sb.untitled.stream/storage/v1/object/sign/private-transcoded-audio/<owner>/<file>.mp3?token=...`,
+  and its token carries the time when it expires. A verification is recognized by the
+  `cf-mitigated: challenge` header, seen on the project's page but never on the audio server. If the site
+  changes, the script or the app has to be updated. These facts were checked by hand on a real project
+  on 2026-12-29 (see `research.md`).
 - File names carry only the title, so the folder does not keep the project's order.
 - A project renamed on the site keeps the folder it already has, found by its id.
-- An existing file is taken as good by its name alone, without checking its content. To download a track again, the user deletes
-  its file.
-- A failed track is not tried again in the same run: the user submits the URL again.
-- There is no cancel button. Closing the browser window ends the run.
+- An existing file is taken as good by its name alone, without checking its content. To download a
+  track again, the user deletes its file.
+- A failed track is not tried again in the same run: the user submits a list again.
+- There is no cancel button. Closing the app ends the run.
 - A project that the user can play is downloaded even when its owner marked it as not downloadable.
-- Out of scope: history of past downloads, several projects at once, choosing tracks or the folder,
+- Out of scope: playing or selecting tracks for the user, opening the site from the app, a browser
+  extension, history of past downloads, several projects at once, choosing tracks or the folder,
   editing audio tags, and downloading cover art.
+- This revision follows version 2.0.0 of the constitution, which the owner approved on 2026-12-29. It
+  amended principles I, II, III, VI and VII, written for the automated browser.

@@ -1,32 +1,22 @@
 # Data Model: Project Download
 
 Everything lives in memory, except the files. The API holds one run at most: the current or the last.
+The list a run came from is described in [contracts/project-list.md](contracts/project-list.md).
 
 ## Run
 
 | Field | Type | Rules |
 | --- | --- | --- |
-| `url` | string | The normalized URL: `https://untitled.stream/library/project/<id>` |
-| `state` | `opening` \| `waiting` \| `downloading` \| `finished` \| `failed-to-open` | See below |
-| `project` | `{ name }` or null | Null until the tracks are read |
-| `folder` | string or null | Full path, set together with `project` |
-| `tracks` | Track[] | In the project's order, empty until read |
-| `counts` | `{ total, finished, downloaded, skipped, failed }` | `finished = downloaded + skipped + failed`; equals `total` when `finished` |
-| `error` | `{ id, message }` or null | Why it could not open, or why it ended early |
+| `state` | `downloading` \| `finished` | `finished` is final. Only from it, or with no run, can another one start |
+| `project` | `{ name }` | From the list |
+| `folder` | string | Full path |
+| `tracks` | Track[] | In the project's order |
+| `counts` | `{ total, finished, downloaded, skipped, failed, noLink }` | `finished = downloaded + skipped + failed + noLink`; equals `total` when `finished` |
+| `error` | `{ id, message }` or null | Why it ended early |
 | `log` | LogEntry[] | Append only |
 
-```text
-          ┌──────────► waiting ◄──────────┐
-          ▼               │               ▼
-start ► opening ──────────┼────────► downloading ──► finished
-          │               ▼
-          └────────► failed-to-open
-```
-
-- `waiting` returns to the state it came from. If the browser is closed while waiting, the run ends
-  as `failed-to-open` when the tracks were not read yet, and as `finished` otherwise.
-- `finished` and `failed-to-open` are final. Only from them, or with no run, can another one start.
-- When a run ends early, every track in `queued` or `downloading` becomes `failed` with its reason.
+A run exists only once its folder is ready. When it ends early, every track in `queued` or
+`downloading` becomes `failed` with its reason.
 
 ## Track
 
@@ -34,13 +24,22 @@ start ► opening ──────────┼────────► d
 | --- | --- | --- |
 | `position` | number | From 1 |
 | `title` | string | As on the site |
-| `state` | `queued` \| `downloading` \| `downloaded` \| `skipped` \| `failed` | |
+| `state` | `queued` \| `downloading` \| `downloaded` \| `skipped` \| `failed` \| `no-link` | |
 | `reason` | string or null | In Portuguese, only when `failed` |
 
-`queued` → `skipped`, or `queued` → `downloading` → `downloaded` or `failed`.
+When the run starts, each track takes the first state that fits:
 
-Kept inside the API and never sent to the page: the site's track id, the audio's file name on the
-site, the local file name, and the signed URL.
+1. `skipped`: its file exists.
+2. `failed` with `UNT-004`: the list gives it no file, an earlier track has the same file, or its link is
+   not a link to its own audio.
+3. `no-link`: it has no link.
+4. `queued`.
+
+Then `queued` → `downloading` → `downloaded` or `failed`. An expired link is noticed when the track's turn
+comes, before any request.
+
+Kept inside the API and never sent to the page: the project's id, the site's track id, the audio's file
+name on the site, the local file name, and the link. The links are dropped when the run ends.
 
 ## LogEntry
 
@@ -69,16 +68,18 @@ never free. An id file that is missing or unreadable means that the folder is no
 | Id | Where | Message |
 | --- | --- | --- |
 | `COM-001` | HTTP 403 | "Requisição recusada: ela não veio deste computador." |
-| `DWN-001` | HTTP 400 | "Cole o link de um projeto do untitled.stream, como https://untitled.stream/library/project/..." |
+| `DWN-001` | HTTP 400 | "Isso não parece uma lista do projeto. Copie de novo com listar() e cole aqui." |
 | `DWN-002` | HTTP 409 | "Já existe um download em andamento. Espere ele terminar." |
-| `DWN-003` | run | "Não foi possível salvar na pasta de downloads. Confira o espaço em disco e as permissões." |
-| `UNT-001` | run | "Não foi possível abrir o projeto. Confira o link e se você tem acesso a ele." |
-| `UNT-002` | run | "Este projeto não tem faixas para baixar." |
-| `UNT-003` | run | "Não foi possível abrir o navegador." |
+| `DWN-003` | HTTP 500, run | "Não foi possível salvar na pasta de downloads. Confira o espaço em disco e as permissões." |
+| `DWN-004` | HTTP 422 | "Nenhuma faixa desta lista tem link. Toque as faixas no site e copie a lista de novo." |
+| `UNT-002` | HTTP 422 | "Este projeto não tem faixas para baixar." |
 | `UNT-004` | track | "Não foi possível identificar o áudio desta faixa." |
-| `UNT-005` | run | "O navegador foi fechado antes do fim." |
 | `UNT-006` | track | "O download desta faixa não foi concluído." |
 | `UNT-007` | track | "O áudio desta faixa não está em MP3." |
+| `UNT-008` | track | "O link desta faixa venceu. Recarregue o projeto no site, rode o script, toque a faixa e cole a nova lista." |
+| `UNT-009` | run | "O site pediu uma verificação, e o download parou. Tente de novo mais tarde." |
 
-An unexpected exception becomes `UNT-001` before the tracks are read and `UNT-006` in a track. The
-raw exception is never logged, since its message can hold a signed URL.
+`UNT-001`, `UNT-003` and `UNT-005` belonged to the automated browser and are not reused.
+
+An unexpected exception in a track becomes `UNT-006`. The raw exception is never logged nor sent, since
+its message can hold a link: this includes the error of a body that is not valid JSON.

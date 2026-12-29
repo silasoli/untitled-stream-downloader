@@ -31,5 +31,5 @@
 
 ## Notes
 
-- The issue's technical choices (NestJS, Playwright, Server-Sent Events, request headers) are left
+- The issue's technical choices (NestJS, Server-Sent Events, the script) are left
   to the plan.
