@@ -259,6 +259,50 @@ describe('DownloadForm', () => {
     })
   })
 
+  describe('cancelling', () => {
+    const cancelButton = () => screen.queryByRole<HTMLButtonElement>('button', { name: 'Cancelar' })
+    const cancel = () => act(async () => void fireEvent.click(cancelButton()!))
+
+    it('should be offered only during a run', () => {
+      const { rerender } = render(<DownloadForm isRunning={false} hasRun />)
+      expect(cancelButton()).toBeNull()
+
+      rerender(<DownloadForm isRunning hasRun />)
+      expect(cancelButton()!.disabled).toBe(false)
+    })
+
+    it('should ask the API once, and wait for the answer', async () => {
+      let respond = (_: Response) => {}
+      request.mockReturnValueOnce(new Promise<Response>((resolve) => (respond = resolve)))
+      render(<DownloadForm isRunning hasRun />)
+      await cancel()
+
+      expect(request).toHaveBeenCalledExactlyOnceWith('/api/downloads', { method: 'DELETE' })
+      expect(cancelButton()!.disabled).toBe(true)
+      await act(async () => respond(new Response(null, { status: 204 })))
+      expect(alert()).toBeNull()
+    })
+
+    it('should leave the empty field ready for another list', async () => {
+      request.mockResolvedValueOnce(new Response(null, { status: 204 }))
+      const { rerender } = render(<DownloadForm isRunning hasRun />)
+      await cancel()
+      rerender(<DownloadForm isRunning={false} />)
+
+      expect(field().value).toBe('')
+      expect(field().disabled).toBe(false)
+      paste(textOf([LINK_1]))
+      expect(field().value).toBe('TETO: 1 de 1 faixa com link')
+    })
+
+    it('should say why it could not cancel', async () => {
+      request.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      render(<DownloadForm isRunning hasRun />)
+      await cancel()
+      expect(alert()).toMatch(/^Não foi possível falar com o aplicativo/)
+    })
+  })
+
   describe('clearing', () => {
     it('should be offered only when there is something to clear', () => {
       const { rerender } = render(<DownloadForm isRunning={false} />)

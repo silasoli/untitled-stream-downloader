@@ -88,14 +88,14 @@ export function DownloadForm({ isRunning, hasRun = false }: DownloadFormProps) {
         <Button type="submit" disabled={!selected.length || isBusy}>
           {isBusy ? 'Baixando...' : describeAction(selected.length, list?.tracks.length ?? 0)}
         </Button>
-        {(list || hasRun) && !isRunning && (
+        {(list || hasRun) && (
           <Button
             type="button"
             variant="outline"
             disabled={isStarting || isClearing}
             onClick={clear}
           >
-            Limpar
+            {isRunning ? 'Cancelar' : 'Limpar'}
           </Button>
         )}
       </div>
