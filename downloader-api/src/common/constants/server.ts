@@ -1,4 +1,4 @@
-// Loopback only: the app drives a browser with the user's session.
+// Loopback only: the app downloads and writes files for whoever can reach it.
 export const SERVER_HOST = '127.0.0.1';
 export const SERVER_PORT = 3000;
 

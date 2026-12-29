@@ -42,7 +42,7 @@ jobs:
       - run: test -f dist/main.js
 
   api_integration:
-    name: Test the API in Chromium
+    name: Test the API over HTTP
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -55,7 +55,6 @@ jobs:
           cache: npm
           cache-dependency-path: downloader-api/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: npm run test:int
 
   app:
