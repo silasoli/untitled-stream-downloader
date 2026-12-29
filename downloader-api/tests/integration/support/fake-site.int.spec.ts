@@ -263,6 +263,26 @@ describe('FakeSite', () => {
     });
   });
 
+  describe('lazy rows and missing page data', () => {
+    it('should show more rows on a scroll, and still sign them on a click', async () => {
+      await open({ rowsPerScroll: 2 });
+      expect(await page.locator(ROWS).count()).toBe(2);
+
+      await page.mouse.wheel(0, 2_000);
+      await page.locator(ROWS).nth(3).waitFor({ timeout: 3_000 });
+
+      await select(3);
+      await waitForSigned([site.tracks[3].file]);
+    });
+
+    it('should show the rows without the track list in the page data', async () => {
+      await open({ isDataMissing: true });
+
+      await expect(readPageTracks()).rejects.toThrow();
+      expect(await page.locator(ROWS).count()).toBe(site.tracks.length);
+    });
+  });
+
   describe('verification and login', () => {
     it('should ask for a verification at opening and show the project once cleared', async () => {
       const response = await open({ block: 'verification' });

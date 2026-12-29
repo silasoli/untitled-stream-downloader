@@ -32,6 +32,10 @@ export interface FakeSiteOptions {
   projectName?: string;
   tracks?: FakeTrack[];
   isMissing?: boolean;
+  /** Leaves the track list out of the page data. */
+  isDataMissing?: boolean;
+  /** Shows this many rows at first, and this many more on each scroll. */
+  rowsPerScroll?: number;
   block?: Block;
 }
 
@@ -68,6 +72,8 @@ export class FakeSite {
   readonly audioRequests: AudioRequest[] = [];
 
   private readonly isMissing: boolean;
+  private readonly isDataMissing: boolean;
+  private readonly rowsPerScroll?: number;
   private readonly server: Server;
   private currentBlock?: Block;
 
@@ -76,6 +82,8 @@ export class FakeSite {
     this.projectName = options.projectName ?? 'Fake Project';
     this.tracks = options.tracks ?? [1, 2, 3, 4].map((n) => fakeTrack(n));
     this.isMissing = options.isMissing ?? false;
+    this.isDataMissing = options.isDataMissing ?? false;
+    this.rowsPerScroll = options.rowsPerScroll;
     this.currentBlock = options.block;
     this.server = createServer((request, response) =>
       this.handle(request, response),
@@ -257,7 +265,7 @@ export class FakeSite {
     );
     const pageData = {
       state: {
-        loaderData: {
+        loaderData: !this.isDataMissing && {
           'routes/library.project.$projectSlug': {
             project: {
               project: { id: this.projectId, title: this.projectName },
@@ -297,6 +305,20 @@ export class FakeSite {
         await sign(files[index]);
         setTimeout(() => sign(files[index + 1]), ${PREFETCH_DELAY_MS});
       });
+    });
+  })();
+</script>${this.rowsPerScroll ? this.lazyRowsScript(this.rowsPerScroll) : ''}`;
+  }
+
+  private lazyRowsScript(rowsPerScroll: number): string {
+    return `<style>li { height: 400px }</style>
+<script>
+  (() => {
+    const list = document.querySelector('ul');
+    const hidden = [...list.children].slice(${rowsPerScroll});
+    hidden.forEach((row) => row.remove());
+    addEventListener('scroll', () => {
+      setTimeout(() => list.append(...hidden.splice(0, ${rowsPerScroll})), 50);
     });
   })();
 </script>`;
