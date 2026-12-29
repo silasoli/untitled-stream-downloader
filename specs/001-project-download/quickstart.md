@@ -25,7 +25,7 @@ the result here. Never paste a list, a link or a screenshot that shows one.
 | # | Check | Expected | Date and result |
 | --- | --- | --- | --- |
 | 1 | Page data, prefetch, link and format | As in [research.md](research.md), section 1 | 2026-12-29: ok, one project with 38 tracks, with a first version of the script and a temporary downloader |
-| 2 | Go from a project to another without a reload and look at the page data | A field, or the first address, tells that the data is of another project | |
+| 2 | Go from a project to another without a reload and look at the page data | A field, or the first address, tells that the data is of another project | 2026-12-29: ok. The data stays that of the first project, and its `project.slug` is the last part of that project's address |
 | 3 | "Copiar script", run it, play some tracks, `listar()` | The texts of the spec in the console, no link printed | |
 | 4 | Paste the list and download | Every file plays and is the track it is named after. Listen to the start of at least 5, two of them neighbors | |
 | 5 | Paste a list with some tracks not played, submit it, then play them, `listar()` and paste again | The first time, nothing is downloaded and the message names them. The second time, all are downloaded | |

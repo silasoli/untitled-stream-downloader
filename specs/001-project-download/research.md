@@ -38,9 +38,10 @@ Checked by hand on 2026-12-29, in one public project with 38 tracks. No signed U
 - **Rationale**: this is what was run by hand on the real site, and it linked 36 of 38 tracks right. It
   only reads, as FR-025 asks: no click, no request, no cookie.
 - **Page data after moving between projects without a reload**: `__remixContext` keeps the first page.
-  The id in the address has to match the data's own project id or slug; the exact field is confirmed by
-  hand before the script is written (quickstart, check 2). When no field allows it, the script compares
-  the address with the one of the page's first load (`performance.getEntriesByType("navigation")`).
+  Its `project.slug` is the last part of the first project's address, so the script asks for it to be the
+  same as in the current address (checked by hand on 2026-12-29, quickstart, check 2).
+- **What it prints**: only counts and titles. The site wraps `console.log`, so a printed text may leave
+  the browser.
 - **Alternatives considered**: a bookmarklet (the site's security policy may block it, and it has no
   console to print to); a `PerformanceObserver` (no limit to raise, but misses nothing more than this).
 
