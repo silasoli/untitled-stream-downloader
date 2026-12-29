@@ -94,7 +94,7 @@
 **Independent Test**: stop a run halfway, submit a list again and check that finished files were not requested again and no partial file was taken for a finished one
 
 - [X] T049 [US3] Skip a track whose file exists, with or without a link and before any other state, and count it as ready when the list is checked, in `downloader-api/src/downloads/services/project-folder.service.ts` and `downloader-api/src/downloads/services/download-runner.service.ts` and `downloader-api/src/downloads/services/downloads.service.ts` (data-model.md "Track", FR-015, FR-027)
-- [ ] T050 [US3] Prove the story in `downloader-api/tests/integration/downloads/complete-project.int.spec.ts`: scenarios 1 to 5 of US3, a leftover `.part`, a link that expires during the run, two tracks with the same title that changed places between lists, and a second project with the same name in its own folder (SC-003, FR-024)
+- [X] T050 [US3] Prove the story in `downloader-api/tests/integration/downloads/complete-project.int.spec.ts`: scenarios 1 to 5 of US3, a leftover `.part`, a link that expires during the run, two tracks with the same title that changed places between lists, and a second project with the same name in its own folder (SC-003, FR-024)
 
 **Checkpoint**: pasting again is enough to finish a project
 

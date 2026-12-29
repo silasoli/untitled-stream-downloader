@@ -16,9 +16,12 @@ const AUDIO_PREFIX =
 const REDIRECTED_PREFIX = '/redirected/';
 const LINK_LIFETIME_MS = 3 * 60 * 60 * 1000;
 const BODY_SIZE = 64 * 1024;
+/** How long a "slow" audio takes. */
+export const SLOW_MS = 2_200;
 
 export type Answer =
   | 'complete'
+  | 'slow'
   | 'cut'
   | 'stuck'
   | 'empty'
@@ -123,6 +126,9 @@ export class FakeAudioServer {
     switch (this.answers.get(file) ?? 'complete') {
       case 'complete':
         return this.sendAudio(response, audio);
+      case 'slow':
+        setTimeout(() => this.sendAudio(response, audio), SLOW_MS);
+        return;
       case 'cut':
         response.writeHead(200, { 'content-length': audio.length });
         response.write(audio.subarray(0, audio.length / 2), () =>
