@@ -17,5 +17,9 @@ export default defineConfig({
     port: 5173,
     proxy: { '/api': 'http://127.0.0.1:3000' },
   },
-  test: { environment: 'jsdom' },
+  test: {
+    environment: 'jsdom',
+    // The Stop hook runs every check at once, and a first render can take over 5 s.
+    testTimeout: 20_000,
+  },
 })
