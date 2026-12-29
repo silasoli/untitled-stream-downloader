@@ -50,7 +50,7 @@ describe('the page', () => {
   const openPage = async () => {
     const history = createMemoryHistory({ initialEntries: ['/'] })
     render(<RouterProvider router={createRouter({ routeTree, history })} />)
-    await screen.findByRole('heading', { level: 1, name: 'Untitled Downloader' })
+    await screen.findByRole('heading', { level: 1, name: 'Untitled stream download' })
   }
   const send = (run: Run | null) =>
     act(() => void stream.dispatchEvent(new MessageEvent('run', { data: JSON.stringify(run) })))
