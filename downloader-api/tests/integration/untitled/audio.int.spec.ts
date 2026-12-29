@@ -139,6 +139,31 @@ describe('AudioService', () => {
       },
     );
 
+    it.each([
+      ['comes with status 200', 200, () => undefined],
+      [
+        'has a body that cannot be discarded',
+        403,
+        () => {
+          throw new Error('broken');
+        },
+      ],
+    ])(
+      'should notice a verification that %s',
+      async (_, status, cancel: () => void) => {
+        const answer = new Response(new ReadableStream({ cancel }), {
+          status,
+          headers: { 'cf-mitigated': 'challenge' },
+        });
+        const request = jest.spyOn(global, 'fetch').mockResolvedValue(answer);
+
+        const error = await errorOf(download(server.linkTo(FILE)));
+        request.mockRestore();
+
+        expect(error.id).toBe('UNT-009');
+      },
+    );
+
     it('should give up on an audio that never ends', async () => {
       server.answer(FILE, 'stuck');
       audio = await createService({ limitMs: 200 });

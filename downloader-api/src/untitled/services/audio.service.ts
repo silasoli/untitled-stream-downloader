@@ -40,11 +40,13 @@ export class AudioService {
         redirect: 'error',
         signal: AbortSignal.timeout(this.options.limitMs),
       });
-      if (response.status !== 200) {
+      const isVerification =
+        response.headers.get('cf-mitigated') === 'challenge';
+      if (isVerification || response.status !== 200) {
         // A failure to discard the body must not hide the verification.
         await response.body?.cancel().catch(() => undefined);
         throw new AppError(
-          response.headers.get('cf-mitigated') === 'challenge'
+          isVerification
             ? UNTITLED_ERRORS.VERIFICATION_ASKED
             : UNTITLED_ERRORS.DOWNLOAD_INCOMPLETE,
         );
