@@ -102,9 +102,11 @@
 
 ## Phase 6: User Story 4 - Get the list from the site (Priority: P2)
 
-**Goal**: the page gives the steps and a script that only reads
+**Goal**: the page gives the steps and a script that makes the list
 
-**Independent Test**: run the script on a fake page data and a fake record of loads, and check the copied list, the printed text and that it made no request and no click
+**Changed after T052**: the owner replaced the script of T051 with their own, which clicks the tracks and prints the list. The spec, the constitution, the steps and the messages follow it. T051 and T052 below record what was built first
+
+**Independent Test**: run the script on a fake page data and a fake record of loads, and check the tracks it clicked and the list and texts it printed
 
 - [X] T051 [US4] Create the script in `downloader-app/src/lib/list-script.js`, tested as text in `downloader-app/src/lib/list-script.test.ts`: `listar()`, the list of contracts/project-list.md, the texts of the spec, the newest link of each file, a prefetched track, more than 250 loads, a page that is not a project or whose data is of another one, a blocked copy, no link printed, and no request, click, scroll or cookie read (research.md section 3, FR-025, FR-026, US4 scenarios 2 to 6). Before writing it, ask the user for check 2 of quickstart.md and record its result there
 - [X] T052 [US4] Build "Como conseguir a lista" in `downloader-app/src/routes/-components/list-steps.tsx` and `downloader-app/src/routes/index.tsx`: the steps, the warning, "Copiar script" and "Copiado", open when nothing ran yet and collapsed otherwise (item 3, FR-026, US4 scenario 1)

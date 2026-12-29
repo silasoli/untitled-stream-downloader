@@ -7,7 +7,7 @@ import { TestApp } from '../support/test-app';
 const NOT_A_LIST = {
   id: 'DWN-001',
   message:
-    'Isso não parece uma lista do projeto. Copie de novo com listar() e cole aqui.',
+    'Isso não parece uma lista do projeto. Copie do console a linha inteira que começa com { e cole aqui.',
 };
 const RUN_IN_PROGRESS = {
   id: 'DWN-002',
@@ -125,7 +125,7 @@ describe('/api/downloads', () => {
       expect(response.body).toEqual({
         id: 'DWN-004',
         message:
-          'Nenhuma faixa desta lista tem link. Toque as faixas no site e copie a lista de novo.',
+          'Nenhuma faixa desta lista tem link. Recarregue o projeto no site, rode o script de novo e cole a nova lista.',
       });
       expect(existsSync(app.downloads)).toBe(false);
     });

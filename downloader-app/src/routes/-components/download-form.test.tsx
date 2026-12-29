@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DownloadForm } from './download-form'
 
 const PLACEHOLDER = 'Cole aqui a lista do projeto'
-const NOT_A_LIST = 'Isso não parece uma lista do projeto. Copie de novo com listar() e cole aqui.'
-const MISSING = 'Falta 1 faixa: Fim. Toque essa faixa no site.'
+const NOT_A_LIST =
+  'Isso não parece uma lista do projeto. Copie do console a linha inteira que começa com { e cole aqui.'
+const MISSING = 'Falta 1 faixa: Fim. Rode o script de novo.'
 const SECRET = 'secret-token'
 
 const textOf = (urls: (string | null)[], overrides: object = {}) =>

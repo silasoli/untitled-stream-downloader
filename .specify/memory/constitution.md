@@ -19,22 +19,25 @@ its artists, when nobody else can use it.
 
 ### II. The User Opens the Site (NON-NEGOTIABLE)
 
-- The app MUST NOT open, request or automate the site's pages. The user opens the project and plays
-  the tracks in their own browser. The app requests only the audio links of the list it was given.
-- The script that the app offers only reads what the page and the browser already loaded. It MUST NOT
-  click, play, scroll, make requests or read cookies.
+- The app MUST NOT open or request the site's pages. The user opens the project in their own browser
+  and runs the script there. The app requests only the audio links of the list it was given.
+- The script that the app offers clicks the project's tracks one at a time, with a pause between them,
+  and reads the links that the player loads. It runs only when the user pastes it, can be stopped at
+  any moment, and MUST NOT make requests of its own or read cookies.
+- The page MUST warn that the script clicks for the user and that running it is their responsibility.
 - The app MUST NOT solve verifications, hide what it is (stealth plugins, forged fingerprints or
   headers) or copy cookies from a browser. When the site asks for a verification, it stops and says so.
 
-Rationale: the site refused an automated browser, and getting past a protection is the user's decision
-and action, never the app's.
+Rationale: the site refused an automated browser. Running the script in their own session is the user's
+decision and action, and nothing in it gets past a verification.
 
 ### III. Secrets Stay Out of Sight
 
 - Signed audio URLs, their `token`, cookies and `cf_clearance` MUST NOT appear in logs, on the
   page, in error messages, in files, in test fixtures, in issues or in commits.
-- A list of signed URLs passes only through the clipboard, the local request that starts a download
-  and memory, and it is dropped when the download ends. The page never shows it.
+- A list of signed URLs passes only through the console of the user's own browser, where the script
+  prints it, the clipboard, the local request that starts a download and memory. The app drops it when
+  the download ends, and its page never shows it.
 - The downloads are never committed.
 
 Rationale: a signed URL or a cookie works for whoever reads it.
@@ -88,7 +91,8 @@ Rationale: with one developer and no QA, the tests are what catches a regression
 
 ## Language
 
-Text the user sees, progress and error messages included, is in Brazilian Portuguese. Code, comments,
+Text the user sees, progress and error messages included, is in Brazilian Portuguese, except what the
+script prints in the console, which is in English. Code, comments,
 commits, specs and pull requests are in English. GitHub issues are in Brazilian Portuguese.
 
 ## Development Workflow
@@ -112,4 +116,4 @@ commits, specs and pull requests are in English. GitHub issues are in Brazilian 
 - Compliance: the plan's Constitution Check MUST pass. A violation is justified in the plan's
   Complexity Tracking table, or the plan changes.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
+**Version**: 3.0.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29

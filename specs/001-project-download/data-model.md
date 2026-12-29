@@ -70,16 +70,16 @@ never free. An id file that is missing or unreadable means that the folder is no
 | Id | Where | Message |
 | --- | --- | --- |
 | `COM-001` | HTTP 403 | "Requisição recusada: ela não veio deste computador." |
-| `DWN-001` | HTTP 400 | "Isso não parece uma lista do projeto. Copie de novo com listar() e cole aqui." |
+| `DWN-001` | HTTP 400 | "Isso não parece uma lista do projeto. Copie do console a linha inteira que começa com { e cole aqui." |
 | `DWN-002` | HTTP 409 | "Já existe um download em andamento. Espere ele terminar." |
 | `DWN-003` | HTTP 500, run | "Não foi possível salvar na pasta de downloads. Confira o espaço em disco e as permissões." |
-| `DWN-004` | HTTP 422 | "Nenhuma faixa desta lista tem link. Toque as faixas no site e copie a lista de novo." |
+| `DWN-004` | HTTP 422 | "Nenhuma faixa desta lista tem link. Recarregue o projeto no site, rode o script de novo e cole a nova lista." |
 | `DWN-005` | HTTP 422 | The "Incomplete list" text of the spec, with the titles of the missing tracks in the project's order |
 | `UNT-002` | HTTP 422 | "Este projeto não tem faixas para baixar." |
 | `UNT-004` | track | "Não foi possível identificar o áudio desta faixa." |
 | `UNT-006` | track | "O download desta faixa não foi concluído." |
 | `UNT-007` | track | "O áudio desta faixa não está em MP3." |
-| `UNT-008` | track | "O link desta faixa venceu. Recarregue o projeto no site, rode o script, toque a faixa e cole a nova lista." |
+| `UNT-008` | track | "O link desta faixa venceu. Recarregue o projeto no site, rode o script e cole a nova lista." |
 | `UNT-009` | run | "O site pediu uma verificação, e o download parou. Tente de novo mais tarde." |
 
 `UNT-001`, `UNT-003` and `UNT-005` belonged to the automated browser and are not reused.

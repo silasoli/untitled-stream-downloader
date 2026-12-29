@@ -1,7 +1,7 @@
 # Contract: Project List
 
-What the script copies, the page receives and `POST /api/downloads` takes. It holds signed links: it is
-never logged, shown, stored or committed.
+What the script prints in the user's console, the page receives and `POST /api/downloads` takes. It holds
+signed links: the app never logs, shows, stores or commits it.
 
 ```json
 {

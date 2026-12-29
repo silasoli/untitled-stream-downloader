@@ -21,8 +21,8 @@
 On the real site, Cloudflare refused the automated browser, even with the user solving the verification
 in its window. Hiding the automation is not an option, so the app no longer opens the site.
 
-- Q: How does the app learn the tracks and their links? → A: The user opens the project in their own browser, plays the tracks and runs a script that the app's page offers. The script copies a list, and the user pastes it on the page.
-- Q: Does the script play or select the tracks? → A: No. It only reads what the player already loaded.
+- Q: How does the app learn the tracks and their links? → A: The user opens the project in their own browser, runs a script that the app's page offers and copies the list that it prints. The user pastes it on the page.
+- Q: Does the script play or select the tracks? → A: Yes, changed by the owner later on the same day. It clicks the tracks one by one in the user's own browser. The page warns that running it is the user's responsibility. The first version only read what the player had loaded.
 - Q: What about a list made by someone else, for a project the user cannot open? → A: The app cannot tell who made a list. The steps on the page say to use only lists that the user copied, and that is the user's responsibility.
 - Q: What happens when tracks of the list have no link? → A: The app waits for the complete list. It names the tracks that are missing, joins the lists the user pastes, and downloads only when nothing is missing.
 - Q: After an interrupted run, do the tracks already saved need a link again? → A: No. A saved track counts as ready.
@@ -103,11 +103,11 @@ and one that fails, and check the page at each step and the final summary.
 
 ### User Story 3 - Complete a project (Priority: P2)
 
-A download was interrupted or some tracks failed. The user plays only what is missing, pastes a new list
-of the same project, and only what is missing is downloaded.
+A download was interrupted or some tracks failed. The user runs the script again, pastes the new list of
+the same project, and only what is missing is downloaded.
 
 **Why this priority**: links expire about 3 hours after the track is played and a run can be cut short,
-so playing what is missing and pasting again must be enough to finish.
+so running the script and pasting again must be enough to finish.
 
 **Independent Test**: stop a run halfway, submit a list again and check that finished files were not
 requested again and that no partial file was taken for a finished one.
@@ -131,34 +131,32 @@ requested again and that no partial file was taken for a finished one.
 ### User Story 4 - Get the list from the site (Priority: P2)
 
 The user does not have a list yet. The page explains the steps and gives a script to copy. The user
-runs it in the console of their own browser, on the project's page, plays the tracks, and copies the
-list with one short command.
+runs it in the console of their own browser, on the project's page. The script clicks the tracks one by
+one and prints the list, which the user copies.
 
 **Why this priority**: without the list nothing works, but a list can be made with a script kept
 elsewhere, so US1 has value before this.
 
 **Independent Test**: run the script on a local fake of the project's page, load some audio files the
-way the player does, and check the copied list, the text printed and that the script made no request
-and triggered no click.
+way the player does, and check the tracks it clicked and the list and texts it printed.
 
 **Acceptance Scenarios**:
 
 1. **Given** the page with no run, **When** the user looks at it, **Then** the steps of "Como conseguir
    a lista" are already visible, with a button that copies the script. After a run they are collapsed,
    and the user can open them again.
-2. **Given** the script was run on the project's page and 3 tracks were played, **When** the user asks
-   for the list, **Then** the clipboard holds every track in the project's order, with a link for each
-   track whose audio the player loaded, and the console shows how many have a link and which are
-   missing, without showing links.
-3. **Given** the player loaded the next track in advance, **When** the user asks for the list,
+2. **Given** the project's page, **When** the user runs the script, **Then** it clicks each track that
+   has no link yet, one at a time, and prints in one line a list with every track in the project's
+   order, with a link for each track whose audio the player loaded, then how many have a link and which
+   are missing.
+3. **Given** the player loaded the next track in advance, **When** the script prints the list,
    **Then** that audio is linked to its own track and not to the one that was played.
 4. **Given** a page that is not a project, or whose data the script does not recognize, **When** the
-   user runs the script, **Then** the console says so in Portuguese and nothing is copied.
-5. **Given** the user went from one project to another without reloading, **When** they run the script
-   or ask for the list, **Then** the data does not match the page's address, the console says that no
-   project was found and nothing is copied.
-6. **Given** a page where the browser loaded more than 250 resources after the script was run, **When**
-   the user asks for the list, **Then** every played track still has its link.
+   user runs the script, **Then** the console says so and no list is printed.
+5. **Given** the script is clicking the tracks, **When** the user types `__stopCollection()`, **Then**
+   it stops clicking and prints the list with the links it has so far.
+6. **Given** a page where the browser loads more than 250 resources after the script was run, **When**
+   the script prints the list, **Then** every track that was loaded still has its link.
 
 ### Edge Cases
 
@@ -195,13 +193,15 @@ and triggered no click.
 - A link expires during a long run, before its turn: the track is marked "falhou" with a reason that says
   how to get a new link, and no request is made for it.
 - The list holds the same track twice: refused, as a text that is not a list.
-- The player loaded the same track more than once: the list holds its newest link.
-- The browser does not let the script copy the list: the console says so, without showing the list.
+- The player loaded the same track more than once: the list holds its first link, so the steps ask for a
+  reload before running the script.
+- The user goes from one project to another without reloading, before or while the script runs: the page
+  still holds the first project's data. The script stops clicking, asks for a reload and prints no list.
 - The disk is full or the folder cannot be written: the run ends, the track in progress and the ones
   in the queue are marked "falhou", and the message says why.
 - The page loses contact with the app: it says so and shows the current state once contact is back.
-- The user reloads the project's page before copying the list: the browser forgets what was loaded, and
-  the steps on the page warn about it.
+- The user reloads the project's page while the script runs: it stops, and has to be pasted again. The
+  steps on the page warn about it.
 
 ## Requirements *(mandatory)*
 
@@ -237,14 +237,15 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
 
 **Getting the list**
 
-- **FR-025**: The script MUST only read what the project's page already holds and what the browser
-  already loaded. It may ask the browser to keep a longer record of what it loads. It MUST NOT click,
-  play, select or scroll, MUST NOT make any request, and MUST NOT read cookies or anything else of the
-  user's session.
-- **FR-026**: The page MUST have a "Como conseguir a lista" section with the steps and a button that
-  copies the script. The script MUST link each audio to its track by the audio's file name, never by
-  the order in which it was loaded, and MUST take the project's name, id and tracks from the same data,
-  which has to match the page's address.
+- **FR-025**: The script MUST click the project's tracks one at a time, with a pause between them, skip
+  the ones that already have a link, and stop when the user asks. It reads the page's data and the
+  links that the player loads, and may ask the browser to keep a longer record of what it loads. It MUST
+  NOT make requests of its own, and MUST NOT read cookies or anything else of the user's session.
+- **FR-026**: The page MUST have a "Como conseguir a lista" section with the steps, a button that
+  copies the script and, before the button, a highlighted warning that the script clicks for the user and
+  that running it is their responsibility. The script MUST link each audio to its track by the audio's
+  file name, never by the order in which it was loaded. It takes the project's name and tracks from the
+  page's data, and its id from the address, and MUST print no list when the two are of different projects.
 
 **Downloading**
 
@@ -295,10 +296,10 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
   each event of the current or last run, updated live.
 - **FR-021**: The page MUST show a change of state within 1 second, without a reload, and MUST show
   the current or last run again after a reload, until the app is closed or another run starts.
-- **FR-022**: Links and their tokens MUST NOT appear on the page, in the log, in error messages or in
-  what the script prints. The only places that hold them are the clipboard, the request that starts the
-  run, and the memory that FR-011 allows.
-- **FR-023**: Every text the user sees MUST be in Brazilian Portuguese, the script's included.
+- **FR-022**: Links and their tokens MUST NOT appear on the page, in the log or in error messages. The
+  only places that hold them are the list that the script prints in the user's own console, the
+  clipboard, the request that starts the run, and the memory that FR-011 allows.
+- **FR-023**: Every text the user sees MUST be in Brazilian Portuguese, except what the script prints.
 
 ### Page and Messages
 
@@ -313,8 +314,8 @@ only for failures. From top to bottom:
 2. **Error**: small red text right below the field, gone when the user pastes again. It shows why a
    list was refused or a run could not start, with the names of the missing tracks.
 3. **"Como conseguir a lista"**: a section below the form, open when nothing ran yet and collapsed
-   otherwise, with numbered steps, the "Copiar script" button, which reads "Copiado" for a moment after
-   a click, and the warning about links.
+   otherwise, with numbered steps, the yellow warning about the script, the "Copiar script" button, which
+   reads "Copiado" for a moment after a click, and the warning about links.
 4. **Lost contact**: a highlighted yellow box above the progress, shown only while the page has no
    contact with the app. The last known state stays visible below it.
 5. **Progress**: the project's name as a heading, the count at the right, the bar across the column.
@@ -343,21 +344,22 @@ if any, stays.
 | --- |
 | 1. "Abra o projeto no seu navegador e recarregue a página." |
 | 2. "Abra o console (F12), cole o script e aperte Enter. Se o navegador bloquear a colagem, siga o aviso que ele mostrar no console." |
-| 3. "Toque todas as faixas do projeto, sem recarregar a página." |
-| 4. "No console, digite listar() e aperte Enter. A lista vai para a área de transferência." |
+| 3. "Espere o script clicar em todas as faixas, sem recarregar nem sair da página. Para parar antes, digite __stopCollection() no console e aperte Enter." |
+| 4. "No fim, o console mostra a lista: uma linha que começa com {. Copie essa linha inteira. Se ela aparecer cortada, use o botão de copiar no fim dela." |
 | 5. "Cole a lista no campo acima. Os links valem por cerca de 3 horas." |
-| Warning: "Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem: não a envie para ninguém." |
+| Warning about the script: "O script clica nas faixas do site por você, e o uso dele é responsabilidade sua. Se o site pedir uma verificação, pare o script." |
+| Warning about links: "Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem: não a envie para ninguém." |
 
 | Situation | Message |
 | --- | --- |
-| Text that is not a list | "Isso não parece uma lista do projeto. Copie de novo com listar() e cole aqui." |
+| Text that is not a list | "Isso não parece uma lista do projeto. Copie do console a linha inteira que começa com { e cole aqui." |
 | List with no tracks | "Este projeto não tem faixas para baixar." |
-| No track has a link | "Nenhuma faixa desta lista tem link. Toque as faixas no site e copie a lista de novo." |
-| Incomplete list | "Faltam 2 faixas: Paypal (Remix), Auge. Toque essas faixas no site, digite listar() de novo e cole a nova lista. Se você fechou ou recarregou a página do projeto, ou se os links venceram, recarregue e rode o script antes." With 1, "Falta 1 faixa: Auge. Toque essa faixa...", the rest the same |
+| No track has a link | "Nenhuma faixa desta lista tem link. Recarregue o projeto no site, rode o script de novo e cole a nova lista." |
+| Incomplete list | "Faltam 2 faixas: Paypal (Remix), Auge. Rode o script de novo na página do projeto e cole a nova lista. Se os links venceram, recarregue a página antes." With 1, "Falta 1 faixa: Auge.", the rest the same |
 | Another run in progress | "Já existe um download em andamento. Espere ele terminar." |
 | Summary, always with the three counts | "9 baixadas, 2 já existiam, 1 falhou". Only 1 takes the singular: "1 baixada, 1 já existia, 0 falharam" |
 | Audio not identified, also when the link leads to another file or address | "Não foi possível identificar o áudio desta faixa." |
-| Link expired during the run | "O link desta faixa venceu. Recarregue o projeto no site, rode o script, toque a faixa e cole a nova lista." |
+| Link expired during the run | "O link desta faixa venceu. Recarregue o projeto no site, rode o script e cole a nova lista." |
 | Audio is not MP3 | "O áudio desta faixa não está em MP3." |
 | Audio cut off, refused or redirected | "O download desta faixa não foi concluído." |
 | Verification asked by the audio server | "O site pediu uma verificação, e o download parou. Tente de novo mais tarde." |
@@ -368,10 +370,12 @@ if any, stays.
 
 | Printed by the script | Text |
 | --- | --- |
-| Script ready | "Pronto. Toque as faixas e depois digite listar()." |
-| List copied | "Lista copiada: 36 de 38 faixas com link." then, when there are any, "Faltam tocar:" with the titles of the tracks without a link, and "Sem áudio identificado:" with the titles of the ones that playing would not help |
-| Copy blocked | "Não consegui copiar a lista. Clique no console e digite listar() de novo." |
-| Page not recognized | "Não encontrei um projeto nesta página. Abra o projeto no untitled.stream, recarregue e tente de novo." |
+| Before each round | "Attempt 1/2: processing 38 tracks." |
+| Each track clicked | "[1/38] <track>" |
+| End | The list in one line, "Missing tracks:" with the position and title of the ones without a link, when there are any, and "With link: 36 of 38" |
+| Stopped by the user | "Collection stop requested." |
+| Data of another project | "This page still holds the data of another project. Reload it and run the script again." |
+| Page not recognized | "Could not read project/tracks from __remixContext." |
 
 | Event in the log | Text |
 | --- | --- |
@@ -384,7 +388,7 @@ if any, stays.
 
 ### Key Entities
 
-- **List**: what the script copies: the project's name and id, and its tracks in order, each with its
+- **List**: what the script prints: the project's name and id, and its tracks in order, each with its
   id, title, audio file name and link. The page may join several into one. It holds secrets and lives
   only until the run ends.
 - **Download run**: one attempt to archive a project: its state (downloading or finished), project,
@@ -408,8 +412,8 @@ if any, stays.
 - **SC-005**: Every track of the list is accounted for in the summary: downloaded, skipped and failed
   add up to the total.
 - **SC-007**: No run starts while a track that could be identified is neither saved nor has a valid link.
-- **SC-006**: No link or token is found on the page, in the log, in the error messages, in what the
-  script prints or in any file of any run.
+- **SC-006**: No link or token is found on the page, in the log, in the error messages or in any file of
+  any run.
 
 ## Assumptions
 

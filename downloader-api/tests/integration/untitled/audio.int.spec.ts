@@ -107,7 +107,7 @@ describe('AudioService', () => {
       expect(error.getResponse()).toEqual({
         id: 'UNT-008',
         message:
-          'O link desta faixa venceu. Recarregue o projeto no site, rode o script, toque a faixa e cole a nova lista.',
+          'O link desta faixa venceu. Recarregue o projeto no site, rode o script e cole a nova lista.',
       });
       expect(server.requests).toEqual([]);
     });

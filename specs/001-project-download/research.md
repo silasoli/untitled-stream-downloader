@@ -29,6 +29,13 @@ Checked by hand on 2026-12-29, in one public project with 38 tracks. No signed U
 
 ## 3. The script
 
+**Replaced on 2026-12-29**: the owner put their own script in `list-script.js`. It clicks the tracks that
+have no link, one at a time, waits up to 8 seconds for each audio and 0.9 more before the next, goes
+through the missing ones once more, and prints the list in one line. `__stopCollection()` stops it.
+When the data's `project.slug` is not the end of the address, it stops and asks for a reload.
+Known limits: it keeps the first link of each file, not the newest; and it prints links, although the
+site wraps `console.log`. What follows describes the first script, which only read.
+
 - **Decision**: one plain JavaScript file, `downloader-app/src/lib/list-script.js`, that the page copies
   as text (`?raw` import of Vite). Run in the console, it checks the page, raises the limit of the
   resource record with `performance.setResourceTimingBufferSize(10000)`, without clearing it, and
@@ -95,8 +102,8 @@ Unchanged from the first version, and already built except for the stream:
   track and switches for a cut body, an empty one, a refusal, a body that is not MP3, a redirect and a
   verification. It records every request. The audio origin, the pause and the downloads folder are
   injected through Nest providers, never through environment variables.
-- The script is tested in the app's jsdom, as text run against a fake page data, a fake resource record
-  and a fake `copy()`, with `fetch`, `XMLHttpRequest` and `click` watched to prove that it uses none.
+- The script is tested as text, run against a fake page data, fake track buttons, a fake resource record,
+  a fake console and a fake clock.
 - No test needs a browser, so Playwright leaves the API and the CI.
 
 ## 9. The owner's download mark

@@ -30,14 +30,26 @@ describe('ListSteps', () => {
     expect(screen.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
       'Abra o projeto no seu navegador e recarregue a página.',
       'Abra o console (F12), cole o script e aperte Enter. Se o navegador bloquear a colagem, siga o aviso que ele mostrar no console.',
-      'Toque todas as faixas do projeto, sem recarregar a página.',
-      'No console, digite listar() e aperte Enter. A lista vai para a área de transferência.',
+      'Espere o script clicar em todas as faixas, sem recarregar nem sair da página. Para parar antes, digite __stopCollection() no console e aperte Enter.',
+      'No fim, o console mostra a lista: uma linha que começa com {. Copie essa linha inteira. Se ela aparecer cortada, use o botão de copiar no fim dela.',
       'Cole a lista no campo acima. Os links valem por cerca de 3 horas.',
     ])
     expect(
       screen.getByText(
         'Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem: não a envie para ninguém.',
       ),
+    ).toBeTruthy()
+  })
+
+  it('should warn that the script clicks for the user, before the button', () => {
+    render(<ListSteps hasRun={false} />)
+
+    const warning = screen.getByRole('note')
+    expect(warning.textContent).toBe(
+      'O script clica nas faixas do site por você, e o uso dele é responsabilidade sua. Se o site pedir uma verificação, pare o script.',
+    )
+    expect(
+      warning.compareDocumentPosition(button()) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
   })
 

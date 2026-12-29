@@ -1,88 +1,227 @@
-// Untitled Downloader. It only reads what this page already loaded, and copies
-// the list when you type listar(). It never plays a track nor makes a request.
 ;(() => {
-  const NO_PROJECT =
-    'Não encontrei um projeto nesta página. Abra o projeto no untitled.stream, recarregue e tente de novo.'
-  const AUDIO_LINK =
-    /^https:\/\/sb\.untitled\.stream\/storage\/v1\/object\/sign\/private-transcoded-audio\/[^/?#]+\/([^/?#]+)\?/
+  performance.setResourceTimingBufferSize(10000)
 
-  const fileOf = (address) => {
+  const state = {
+    abort: false,
+    linkCache: new Map(),
+  }
+
+  window.__stopCollection = () => {
+    state.abort = true
+    console.warn('Collection stop requested.')
+  }
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+  const normalizeKey = (u) => {
     try {
-      const file = decodeURIComponent(address.split(/[?#]/)[0].split('/').pop())
-      return /^[^/\\]+\.mp3$/i.test(file) ? file : null
+      const url = new URL(u, location.href)
+      const file = decodeURIComponent(url.pathname).split('/').pop()
+      return file ? file.toLowerCase() : null
     } catch {
       return null
     }
   }
 
-  const readProject = () => {
+  const recordEntry = (entry) => {
     try {
-      const { project, tracks } =
-        window.__remixContext.state.loaderData['routes/library.project.$projectSlug'].project
-      const id = location.pathname.match(/^\/library\/project\/([\w-]+)\/?$/)[1]
-      // The data stays that of the first page after moving to another project.
-      if (project.slug !== id) return null
-      const ids = new Set(tracks.map((track) => track.id))
-      if (ids.size !== tracks.length) return null
-      if (![...ids].every((trackId) => trackId && typeof trackId === 'string')) return null
-      return { id, name: typeof project.title === 'string' ? project.title : null, tracks }
-    } catch {
-      return null
-    }
+      const url = new URL(entry.name)
+      const isAudioHost = url.host.includes('untitled.stream')
+      const looksLikeAudio = /\.(mp3|m4a|aac|wav|ogg)(\?|$)/i.test(url.pathname + url.search)
+      if (isAudioHost && looksLikeAudio) {
+        const key = normalizeKey(entry.name)
+        if (key && !state.linkCache.has(key)) {
+          state.linkCache.set(key, entry.name)
+        }
+      }
+    } catch {}
   }
 
-  const readLinks = () => {
-    const links = new Map()
-    for (const { name } of performance.getEntriesByType('resource')) {
-      const file = AUDIO_LINK.test(name) && fileOf(name)
-      // In the order they were loaded, so the newest link wins.
-      if (file) links.set(file.toLowerCase(), name)
-    }
-    return links
+  if (!window.__untitledPerfObserver) {
+    try {
+      const obs = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) recordEntry(entry)
+      })
+      obs.observe({ type: 'resource', buffered: true })
+      window.__untitledPerfObserver = obs
+    } catch {}
   }
 
-  const listar = () => {
-    const project = readProject()
-    if (!project) return console.log(NO_PROJECT)
+  const syncFromPerformance = () => {
+    for (const r of performance.getEntriesByType('resource')) recordEntry(r)
+  }
 
-    const links = readLinks()
-    const files = new Set()
-    const toPlay = []
-    const unidentified = []
-    const tracks = project.tracks.map((track, index) => {
-      const position = index + 1
-      const title = typeof track.title === 'string' ? track.title : ''
-      const file = fileOf(track.audio_fallback_url)
-      const key = file?.toLowerCase()
-      const url = links.get(key) ?? null
-      const shownTitle = title.trim() || `Faixa ${position}`
-      if (!file || files.has(key)) unidentified.push(shownTitle)
-      else if (!url) toPlay.push(shownTitle)
-      files.add(key)
-      return { position, id: track.id, title, file, url }
+  const getProjectData = () => {
+    const loaderData = window.__remixContext?.state?.loaderData || {}
+    const routeKey =
+      Object.keys(loaderData).find(
+        (k) => k.includes('library.project') && loaderData[k]?.project,
+      ) || 'routes/library.project.$projectSlug'
+    return loaderData[routeKey]?.project ?? null
+  }
+
+  // After moving to another project without a reload, the site keeps the data of
+  // the first one, whose tracks would go under the new project's id.
+  const isOtherProject = () => {
+    const slug = getProjectData()?.project?.slug
+    return Boolean(slug) && slug !== location.pathname.split('/').pop()
+  }
+
+  const buildTracksReport = () => {
+    syncFromPerformance()
+    const projectData = getProjectData()
+    if (!projectData?.tracks) {
+      return { projectTitle: null, tracks: [], ready: [], missing: [] }
+    }
+
+    const { project, tracks } = projectData
+    const formatted = tracks.map((t, i) => {
+      const key = t.audio_fallback_url ? normalizeKey(t.audio_fallback_url) : null
+      const url = (key && state.linkCache.get(key)) || null
+      return {
+        position: i + 1,
+        id: t.id,
+        title: t.title,
+        file: key,
+        url,
+      }
     })
 
-    const list = { project: project.name, id: project.id, collectedAt: new Date(), tracks }
-    try {
-      copy(JSON.stringify(list, null, 2))
-    } catch {
-      return console.log(
-        'Não consegui copiar a lista. Clique no console e digite listar() de novo.',
-      )
+    return {
+      projectTitle: project?.title ?? null,
+      tracks: formatted,
+      ready: formatted.filter((t) => t.url),
+      missing: formatted.filter((t) => !t.url),
     }
-
-    // The site wraps console.log: only counts and titles, never a link.
-    const total = tracks.length
-    const linked = tracks.filter(({ url }) => url).length
-    const noun = total === 1 ? 'faixa' : 'faixas'
-    console.log(`Lista copiada: ${linked} de ${total} ${noun} com link.`)
-    if (toPlay.length) console.log(`Faltam tocar:\n${toPlay.join('\n')}`)
-    if (unidentified.length) console.log(`Sem áudio identificado:\n${unidentified.join('\n')}`)
   }
 
-  if (!readProject()) return console.log(NO_PROJECT)
-  // The browser keeps 250 loads by default, and a long page fills that.
-  performance.setResourceTimingBufferSize(10000)
-  window.listar = listar
-  console.log('Pronto. Toque as faixas e depois digite listar().')
+  const printJson = () => {
+    if (isOtherProject()) {
+      console.warn(
+        'This page still holds the data of another project. Reload it and run the script again.',
+      )
+      return { ready: 0, total: 0 }
+    }
+
+    const { projectTitle, tracks, ready, missing } = buildTracksReport()
+    if (!tracks.length) {
+      console.warn('Could not read project/tracks from __remixContext.')
+      return { ready: 0, total: 0 }
+    }
+
+    const payload = {
+      project: projectTitle,
+      id: location.pathname.split('/').pop(),
+      collectedAt: new Date().toISOString(),
+      tracks,
+    }
+
+    // JSON minificado em uma única linha (sem indentação e sem aspas escapadas)
+    console.log(JSON.stringify(payload))
+    if (missing.length) {
+      console.warn(
+        'Missing tracks:',
+        missing.map((t) => `${t.position}: ${t.title}`),
+      )
+    }
+    console.log(`With link: ${ready.length} of ${tracks.length}`)
+    return { ready: ready.length, total: tracks.length, missing: missing.length }
+  }
+
+  const waitForTrackKey = (key, prevCacheSize, timeoutMs = 8000) =>
+    new Promise((resolve) => {
+      const start = performance.now()
+      const check = () => {
+        syncFromPerformance()
+        const foundSpecific = key && state.linkCache.has(key)
+        const foundAnyNew = state.linkCache.size > prevCacheSize
+        if (foundSpecific || foundAnyNew || state.abort || performance.now() - start >= timeoutMs) {
+          resolve(Boolean(foundSpecific || foundAnyNew))
+          return
+        }
+        setTimeout(check, 200)
+      }
+      check()
+    })
+
+  const clickTracks = async ({
+    minDelayMs = 900,
+    timeoutPerTrackMs = 8000,
+    retriesForMissing = 1,
+    onlyMissing = true,
+  } = {}) => {
+    if (isOtherProject()) return printJson()
+
+    const projectData = getProjectData()
+    const tracksMeta = projectData?.tracks || []
+    let buttons = []
+
+    for (let attempt = 0; attempt <= retriesForMissing; attempt++) {
+      if (state.abort || isOtherProject()) break
+
+      buttons = Array.from(
+        document.querySelectorAll('button[data-testid="project-detail-track-button"]'),
+      )
+
+      const queue = buttons
+        .map((btn, idx) => {
+          const trackId = btn.getAttribute('data-project-track-id')
+          const meta = tracksMeta.find((t) => t.id === trackId)
+          const key = meta?.audio_fallback_url ? normalizeKey(meta.audio_fallback_url) : null
+          const hasLink = Boolean(key && state.linkCache.has(key))
+          const title = btn.querySelector('h3')?.textContent?.trim() || `Track ${idx + 1}`
+          return { btn, idx, key, hasLink, title }
+        })
+        .filter((item) => !(onlyMissing && item.hasLink))
+
+      if (!queue.length) break
+
+      console.log(
+        `Attempt ${attempt + 1}/${retriesForMissing + 1}: processing ${queue.length} tracks.`,
+      )
+
+      for (let i = 0; i < queue.length; i++) {
+        if (state.abort || isOtherProject()) break
+        const { btn, key, title } = queue[i]
+        const prevSize = state.linkCache.size
+
+        btn.scrollIntoView({ behavior: 'instant', block: 'center' })
+        btn.click()
+        console.log(`[${i + 1}/${queue.length}] ${title}`)
+
+        await waitForTrackKey(key, prevSize, timeoutPerTrackMs)
+        await sleep(minDelayMs)
+      }
+    }
+
+    // Safety check for the last track before printing
+    if (!buttons.length) {
+      buttons = Array.from(
+        document.querySelectorAll('button[data-testid="project-detail-track-button"]'),
+      )
+    }
+    const lastBtn = buttons[buttons.length - 1]
+    if (lastBtn && !state.abort && !isOtherProject()) {
+      const trackId = lastBtn.getAttribute('data-project-track-id')
+      const meta = tracksMeta.find((t) => t.id === trackId)
+      const key = meta?.audio_fallback_url ? normalizeKey(meta.audio_fallback_url) : null
+
+      if (key && !state.linkCache.has(key)) {
+        const prevSize = state.linkCache.size
+        lastBtn.scrollIntoView({ behavior: 'instant', block: 'center' })
+        lastBtn.click()
+        await waitForTrackKey(key, prevSize, 12000)
+      }
+    }
+
+    return printJson()
+  }
+
+  window.__untitledCollector = {
+    printJson,
+    clickTracks,
+    stop: window.__stopCollection,
+    cache: state.linkCache,
+  }
+  clickTracks({ onlyMissing: true })
 })()

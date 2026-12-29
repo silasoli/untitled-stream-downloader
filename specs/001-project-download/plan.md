@@ -6,8 +6,8 @@
 
 ## Summary
 
-The user runs a script in the console of their own browser, on the project's page, and plays the tracks.
-The script links each loaded audio to its track by file name and copies a list. The user pastes it on
+The user runs a script in the console of their own browser, on the project's page. The script clicks the
+tracks, links each loaded audio to its track by file name and prints a list. The user pastes it on
 the app's page, which joins the lists of the same project. Once no track is missing, the API downloads each track with Node's `fetch` into the project's folder, while
 the page follows the run over Server-Sent Events. The app never opens the site.
 
@@ -36,20 +36,23 @@ downloads; no link on the page, in the log, in errors or on disk; requests only 
 
 ## Constitution Check
 
-*It passes against version 2.0.0 of `.specify/memory/constitution.md`, drafted with this plan and approved
-by the owner on 2026-12-29.*
+*It passes against version 3.0.0 of `.specify/memory/constitution.md`. Version 2.0.0 was drafted with this
+plan. The owner changed principles II and III on 2026-12-29, when their own script, which clicks the
+tracks, took the place of the one of T051.*
 
 | Principle | How the design meets it |
 | --- | --- |
 | I. Personal and Local | Listens on `127.0.0.1`, refuses a foreign `Host` or `Origin`, one run at a time with a pause. The steps say to use only one's own lists |
-| II. The User Opens the Site | No page of the site is opened or requested. The script only reads. A verification ends the run |
-| III. Secrets Stay Out of Sight | Links live in the clipboard, the request and memory. The field never receives the pasted text. Raw exceptions are dropped. A test searches the stream, the errors, the output and the folder for the fake's token |
+| II. The User Opens the Site | No page of the site is opened or requested. The script clicks the tracks in the user's own browser, when they run it, and the page warns about it. A verification ends the run |
+| III. Secrets Stay Out of Sight | Links live in the user's console, the clipboard, the request and memory. The field never receives the pasted text. Raw exceptions are dropped. A test searches the stream, the errors, the output and the folder for the fake's token |
 | IV. The Right Audio or None | Match by file name in the script and again in the API; no match means `UNT-004` and nothing saved |
 | V. Resumable, Safe Files | `.part` and rename, names valid on Windows and unique, folder recognized by the project's id |
 | VI. Simple Stack | One module per domain, one runtime dependency less |
 | VII. Tested and Green | Tests before the code, fake audio server, script tested as text, manual checks in the quickstart |
 
 ### What changes in the constitution
+
+Version 3.0.0 then lets the script click the tracks (II) and print the list in the user's console (III).
 
 | Principle | 1.0.0 | 2.0.0 |
 | --- | --- | --- |

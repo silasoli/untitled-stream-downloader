@@ -26,7 +26,7 @@ export const UNTITLED_ERRORS = {
   LINK_EXPIRED: {
     id: 'UNT-008',
     message:
-      'O link desta faixa venceu. Recarregue o projeto no site, rode o script, toque a faixa e cole a nova lista.',
+      'O link desta faixa venceu. Recarregue o projeto no site, rode o script e cole a nova lista.',
     status: HttpStatus.BAD_GATEWAY,
   },
   VERIFICATION_ASKED: {

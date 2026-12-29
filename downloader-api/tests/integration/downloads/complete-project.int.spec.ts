@@ -12,7 +12,7 @@ import { SLOW_MS } from '../support/fake-audio-server';
 
 const ID_FILE = '.untitled-project.json';
 const LINK_EXPIRED =
-  'O link desta faixa venceu. Recarregue o projeto no site, rode o script, toque a faixa e cole a nova lista.';
+  'O link desta faixa venceu. Recarregue o projeto no site, rode o script e cole a nova lista.';
 
 type Tracks = Parameters<TestApp['listOf']>[0];
 

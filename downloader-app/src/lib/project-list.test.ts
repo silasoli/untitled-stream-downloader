@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { countLinks, readPastedList, type ProjectList } from './project-list'
 
-const NOT_A_LIST = 'Isso não parece uma lista do projeto. Copie de novo com listar() e cole aqui.'
+const NOT_A_LIST =
+  'Isso não parece uma lista do projeto. Copie do console a linha inteira que começa com { e cole aqui.'
 const NO_TRACKS = 'Este projeto não tem faixas para baixar.'
 const NO_LINKS =
-  'Nenhuma faixa desta lista tem link. Toque as faixas no site e copie a lista de novo.'
+  'Nenhuma faixa desta lista tem link. Recarregue o projeto no site, rode o script de novo e cole a nova lista.'
 
 const track = (position: number, overrides: object = {}) => ({
   position,

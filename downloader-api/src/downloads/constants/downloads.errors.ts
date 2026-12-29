@@ -5,7 +5,7 @@ export const DOWNLOADS_ERRORS = {
   NOT_A_LIST: {
     id: 'DWN-001',
     message:
-      'Isso não parece uma lista do projeto. Copie de novo com listar() e cole aqui.',
+      'Isso não parece uma lista do projeto. Copie do console a linha inteira que começa com { e cole aqui.',
     status: HttpStatus.BAD_REQUEST,
   },
   RUN_IN_PROGRESS: {
@@ -22,21 +22,19 @@ export const DOWNLOADS_ERRORS = {
   NO_LINKS: {
     id: 'DWN-004',
     message:
-      'Nenhuma faixa desta lista tem link. Toque as faixas no site e copie a lista de novo.',
+      'Nenhuma faixa desta lista tem link. Recarregue o projeto no site, rode o script de novo e cole a nova lista.',
     status: HttpStatus.UNPROCESSABLE_ENTITY,
   },
 } satisfies Record<string, ErrorEntry>;
 
 export function incompleteListError(titles: readonly string[]): ErrorEntry {
-  const [missing, these] =
-    titles.length === 1
-      ? ['Falta 1 faixa', 'essa faixa']
-      : [`Faltam ${titles.length} faixas`, 'essas faixas'];
+  const missing =
+    titles.length === 1 ? 'Falta 1 faixa' : `Faltam ${titles.length} faixas`;
   return {
     id: 'DWN-005',
     message:
-      `${missing}: ${titles.join(', ')}. Toque ${these} no site, digite listar() de novo e cole a nova lista. ` +
-      'Se você fechou ou recarregou a página do projeto, ou se os links venceram, recarregue e rode o script antes.',
+      `${missing}: ${titles.join(', ')}. Rode o script de novo na página do projeto e cole a nova lista. ` +
+      'Se os links venceram, recarregue a página antes.',
     status: HttpStatus.UNPROCESSABLE_ENTITY,
   };
 }
