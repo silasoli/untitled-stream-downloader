@@ -1,0 +1,146 @@
+import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
+import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Run, Track } from '@/lib/run'
+import { routeTree } from '@/routeTree.gen'
+
+const FOLDER = 'C:\\downloads\\TETO'
+const NOT_MP3 = 'O áudio desta faixa não está em MP3.'
+const VERIFICATION = 'O site pediu uma verificação, e o download parou. Tente de novo mais tarde.'
+
+let stream: EventTarget
+
+const track = (position: number, state: Track['state'], reason: string | null = null): Track => ({
+  position,
+  title: `Track ${position}`,
+  state,
+  reason,
+})
+
+const DOWNLOADING: Run = {
+  state: 'downloading',
+  project: { name: 'TETO' },
+  folder: FOLDER,
+  tracks: [
+    track(1, 'downloaded'),
+    track(2, 'failed', NOT_MP3),
+    track(3, 'downloading'),
+    track(4, 'queued'),
+  ],
+  counts: { total: 4, finished: 2, downloaded: 1, skipped: 0, failed: 1 },
+  error: null,
+  log: [{ time: '2026-12-29T15:00:00.000Z', text: 'Baixando: Track 3' }],
+}
+const FINISHED: Run = {
+  ...DOWNLOADING,
+  state: 'finished',
+  tracks: [
+    track(1, 'downloaded'),
+    track(2, 'failed', NOT_MP3),
+    track(3, 'downloaded'),
+    track(4, 'skipped'),
+  ],
+  counts: { total: 4, finished: 4, downloaded: 2, skipped: 1, failed: 1 },
+}
+const SUMMARY = '2 baixadas, 1 já existia, 1 falhou'
+
+describe('the page', () => {
+  const openPage = async () => {
+    const history = createMemoryHistory({ initialEntries: ['/'] })
+    render(<RouterProvider router={createRouter({ routeTree, history })} />)
+    await screen.findByRole('heading', { level: 1, name: 'Untitled Downloader' })
+  }
+  const send = (run: Run | null) =>
+    act(() => void stream.dispatchEvent(new MessageEvent('run', { data: JSON.stringify(run) })))
+  const field = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Lista do projeto' })
+  const button = () => screen.getByRole<HTMLButtonElement>('button', { name: /^Baix/ })
+  const expectNoRun = () => {
+    expect(screen.queryByRole('progressbar')).toBeNull()
+    expect(screen.queryByRole('list', { name: 'Faixas' })).toBeNull()
+    expect(screen.queryByText('Ver log')).toBeNull()
+    expect(screen.queryByText(FOLDER)).toBeNull()
+  }
+  const isBefore = (first: Element, second: Element) =>
+    !!(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+  beforeEach(() => {
+    stream = Object.assign(new EventTarget(), { close: () => undefined })
+    vi.stubGlobal('EventSource', function () {
+      return stream
+    })
+    vi.stubGlobal('scrollTo', () => undefined)
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('should show only the form when nothing ran yet', async () => {
+    await openPage()
+    send(null)
+
+    expect(field().disabled).toBe(false)
+    expect(button().textContent).toBe('Baixar projeto')
+    expectNoRun()
+  })
+
+  it('should show the progress, the tracks and the log during a run', async () => {
+    await openPage()
+    send(DOWNLOADING)
+
+    expect(field().disabled).toBe(true)
+    expect(button().disabled).toBe(true)
+    expect(button().textContent).toBe('Baixando...')
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('TETO')
+    expect(screen.getByText('2 de 4')).toBeTruthy()
+    for (const word of ['baixada', 'falhou', 'baixando', 'na fila', NOT_MP3]) {
+      expect(screen.getByText(word)).toBeTruthy()
+    }
+    expect(screen.getByText('Ver log').closest('details')!.open).toBe(false)
+    expect(screen.queryByText(FOLDER)).toBeNull()
+  })
+
+  it('should show the summary between the bar and the tracks at the end', async () => {
+    await openPage()
+    send(DOWNLOADING)
+    send(FINISHED)
+
+    expect(field().disabled).toBe(false)
+    expect(field().value).toBe('')
+    expect(button().textContent).toBe('Baixar projeto')
+    expect(screen.getByText('4 de 4')).toBeTruthy()
+    expect(screen.getByText(FOLDER)).toBeTruthy()
+    expect(screen.getByText('já existia')).toBeTruthy()
+    const summary = screen.getByText(SUMMARY)
+    const tracks = screen.getByRole('list', { name: 'Faixas' })
+    expect(isBefore(screen.getByRole('progressbar'), summary)).toBe(true)
+    expect(isBefore(summary, tracks)).toBe(true)
+    expect(isBefore(tracks, screen.getByText('Ver log'))).toBe(true)
+  })
+
+  it('should tell why a run ended early', async () => {
+    await openPage()
+    send({ ...FINISHED, error: { id: 'UNT-009', message: VERIFICATION } })
+    expect(screen.getByRole('alert').textContent).toBe(VERIFICATION)
+  })
+
+  it('should keep the last run when a list is refused', async () => {
+    await openPage()
+    send(FINISHED)
+    fireEvent(field(), createEvent.paste(field(), { clipboardData: { getData: () => 'other' } }))
+
+    expect(screen.getByRole('alert').textContent).toMatch(/^Isso não parece uma lista/)
+    expect(screen.getByText(SUMMARY)).toBeTruthy()
+    expect(screen.getByText('Ver log')).toBeTruthy()
+  })
+
+  it('should replace the last run with the next one', async () => {
+    await openPage()
+    send(FINISHED)
+    send({ ...DOWNLOADING, project: { name: 'Outro' } })
+
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Outro')
+    expect(screen.queryByText(SUMMARY)).toBeNull()
+  })
+})
