@@ -11,7 +11,7 @@ personal use.
 
 ## Setup
 
-Needs Node.js 22 or newer.
+Needs Node.js 22.15 or newer.
 
 ```bash
 npm run setup

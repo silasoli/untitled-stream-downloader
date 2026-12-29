@@ -81,6 +81,9 @@ site wraps `console.log`. What follows describes the first script, which only re
   with no `Origin` or `Referer` and no verification.
 - **Verification**: a response with `cf-mitigated: challenge` ends the run (FR-012). Never seen on the
   audio server.
+- **Certificates**: Node runs with `--use-system-ca`. On 2026-12-29 all 16 tracks of a real project failed
+  because Avast signs HTTPS connections with its own certificate, which only the system trusts. The
+  certificate is still checked.
 - **Errors**: an exception of `fetch` can hold the address, so it is dropped and becomes `UNT-006`.
 - **Rationale**: a rename in the same folder is atomic, so a final name always means a complete file
   (FR-016). A leftover `.part` is overwritten by the next run.

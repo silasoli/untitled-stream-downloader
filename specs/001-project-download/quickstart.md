@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-Node.js 22 or newer and `npm run setup`. No browser has to be installed.
+Node.js 22.15 or newer and `npm run setup`. No browser has to be installed.
 
 ## Automated checks
 
