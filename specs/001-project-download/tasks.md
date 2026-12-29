@@ -77,7 +77,7 @@
 
 - [X] T042 [P] [US2] Build the project's name, the "4 de 12" count and the bar in `downloader-app/src/routes/-components/run-progress.tsx` (FR-017, item 5 of "Page and Messages")
 - [X] T043 [P] [US2] Build the track list, with an icon and a word per state and the reason of a failure, in `downloader-app/src/routes/-components/track-list.tsx` (FR-018, item 7)
-- [ ] T044 [P] [US2] Build the summary, with the three counts in singular and plural, the folder's path and the reason of an early end, in `downloader-app/src/routes/-components/run-summary.tsx` (FR-019, item 6)
+- [X] T044 [P] [US2] Build the summary, with the three counts in singular and plural, the folder's path and the reason of an early end, in `downloader-app/src/routes/-components/run-summary.tsx` (FR-019, item 6)
 - [ ] T045 [P] [US2] Build "Ver log", collapsed, live and following the newest entry, in `downloader-app/src/routes/-components/run-log.tsx` (FR-020, item 8)
 - [ ] T046 [US2] Put the four parts on the page in `downloader-app/src/routes/index.tsx` as the spec's state table says, and test every state of that table and its Portuguese texts in `downloader-app/src/routes/index.test.tsx` (FR-023)
 - [ ] T047 [US2] Show the lost contact in `downloader-app/src/routes/-components/notice.tsx`, driven by `downloader-app/src/routes/useDownloadRun.ts`, with the last known state still visible until the stream is back (item 4)
