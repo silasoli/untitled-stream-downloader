@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { startDownload } from './api'
+import { clearRun, startDownload } from './api'
 import type { ProjectList } from './project-list'
 
 const LIST: ProjectList = {
@@ -19,6 +19,25 @@ const answer = (response: Response | Error) => {
 }
 
 afterEach(() => vi.unstubAllGlobals())
+
+describe('clearRun', () => {
+  it('should ask the API to forget the last run', async () => {
+    const request = answer(new Response(null, { status: 204 }))
+
+    await expect(clearRun()).resolves.toBeUndefined()
+    expect(request).toHaveBeenCalledExactlyOnceWith('/api/downloads', { method: 'DELETE' })
+  })
+
+  it('should fail with the message of the API', async () => {
+    answer(Response.json({ id: 'DWN-002', message: 'Já existe um download.' }, { status: 409 }))
+    await expect(clearRun()).rejects.toThrow(/^Já existe um download\.$/)
+  })
+
+  it('should say that it has no contact when the app is closed', async () => {
+    answer(new TypeError('Failed to fetch'))
+    await expect(clearRun()).rejects.toThrow(NO_CONTACT)
+  })
+})
 
 describe('startDownload', () => {
   it('should send the list and the chosen tracks in the body, never in the address', async () => {

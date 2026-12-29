@@ -28,13 +28,22 @@ become tracks of the Run, each with its position in the project.
 
 Anything but `202` leaves the current or last run as it was, and creates no run.
 
+## `DELETE /api/downloads`
+
+Forgets the last run, and sends `null` to every open page. No file is deleted.
+
+| Status | When | Body |
+| --- | --- | --- |
+| `204` | Done, or nothing to forget | None |
+| `409` | A run is in progress | `DWN-002` |
+
 ## `GET /api/downloads/events`
 
 `text/event-stream`, open until the page closes it. `data` is always JSON.
 
 | Event | Data | When |
 | --- | --- | --- |
-| `run` | The Run, or `null` when nothing ran since the app started | On connection, and after every change |
+| `run` | The Run, or `null` when nothing ran since the app started or the last run was cleared | On connection, and after every change |
 | `ping` | `{}` | Every 15 s, so a dead connection is noticed |
 
 ```text

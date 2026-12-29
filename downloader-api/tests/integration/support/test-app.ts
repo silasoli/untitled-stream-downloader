@@ -82,6 +82,13 @@ export class TestApp {
       .set('Origin', `http://${OWN_HOST}`);
   }
 
+  delete(): request.Test {
+    return request(this.server)
+      .delete('/api/downloads')
+      .set('Host', OWN_HOST)
+      .set('Origin', `http://${OWN_HOST}`);
+  }
+
   async openEvents(): Promise<EventStream> {
     const { port } = this.server.address() as AddressInfo;
     const stream = await EventStream.open(port);

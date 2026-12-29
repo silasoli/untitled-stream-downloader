@@ -60,6 +60,13 @@ export class RunStateService {
     );
   }
 
+  clear(): void {
+    if (this.current?.state === 'downloading') {
+      throw new Error('A run cannot be cleared while it is downloading');
+    }
+    this.runs.next(null);
+  }
+
   trackStarted(position: number): void {
     this.changeTrack(position, 'queued', 'downloading', LOG_TEXTS.downloading);
   }

@@ -308,8 +308,12 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
   and the full path of the folder.
 - **FR-020**: The page MUST have a "Ver log" section, collapsed by default, with the time and text of
   each event of the current or last run, updated live.
+- **FR-030**: The page MUST have a "Limpar" button while it keeps a list or shows a run that ended. It
+  drops the list, the choice of tracks and the error, and forgets the last run, so the page goes back to
+  how it opens. It MUST NOT delete any file, and is not there during a run.
 - **FR-021**: The page MUST show a change of state within 1 second, without a reload, and MUST show
-  the current or last run again after a reload, until the app is closed or another run starts.
+  the current or last run again after a reload, until the app is closed, another run starts
+  or the user clears it.
 - **FR-022**: Links and their tokens MUST NOT appear on the page, in the log or in error messages. The
   only places that hold them are the list that the script prints in the user's own console, the
   clipboard, the request that starts the run, and the memory that FR-011 allows.
@@ -324,7 +328,8 @@ only for failures. From top to bottom:
 1. **Title and form**: "Untitled stream download", then the field, with "Cole aqui a lista do projeto" as
    its placeholder, and the green button beside it (below it on a narrow screen). With a list, the
    field reads "TETO: 36 de 38 faixas com link". The button is disabled until there is a valid list. It
-   does not wait for all the links, since only the app knows which tracks are already saved.
+   does not wait for all the links, since only the app knows which tracks are already saved. "Limpar"
+   comes next to it, as FR-030 says.
 2. **Error**: small red text right below the field, gone when the user pastes again. It shows why a
    list was refused or a run could not start, with the names of the missing tracks.
    **Tracks to choose**: below the error, only while the page keeps a list. The first row has the

@@ -273,6 +273,36 @@ describe('/api/downloads', () => {
     });
   });
 
+  describe('DELETE', () => {
+    it('should forget the last run, on every page, and keep its files', async () => {
+      const events = await app.openEvents();
+      await app.post().send(app.listOf([{ file: 'a.mp3' }]));
+      const { folder } = await events.waitForEnd();
+      const response = await app.delete();
+
+      expect(response.status).toBe(204);
+      const late = await app.openEvents();
+      expect(await late.waitForRun(() => true)).toBeNull();
+      expect(events.runs.at(-1)).toBeNull();
+      expect(readdirSync(folder)).toContain('a.mp3');
+    });
+
+    it('should have nothing to do when nothing ran', async () => {
+      expect((await app.delete()).status).toBe(204);
+    });
+
+    it('should answer 409 with DWN-002 during a run, and not disturb it', async () => {
+      app.audio.answer('a.mp3', 'stuck');
+      await app.post().send(app.listOf([{ file: 'a.mp3' }]));
+      const response = await app.delete();
+
+      expect(response.status).toBe(409);
+      expect(response.body).toEqual(RUN_IN_PROGRESS);
+      const run = await (await app.openEvents()).waitForRun(() => true);
+      expect(run?.state).toBe('downloading');
+    });
+  });
+
   describe('GET /events', () => {
     it('should send null when nothing ran yet', async () => {
       const events = await app.openEvents();

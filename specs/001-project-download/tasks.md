@@ -123,6 +123,9 @@
 - [X] T058 [US1] Build the list of tracks to choose in `downloader-app/src/routes/-components/track-picker.tsx`: checkboxes, "Todas as faixas", the count and "sem link" (item 2, FR-029, US1 scenario 9)
 - [X] T059 [US1] Put it in `downloader-app/src/routes/-components/download-form.tsx` and send `selected`: the button's texts, the choice kept after a refusal and a list of the same project (FR-029, US1 scenarios 9 to 11). End `DWN-005` with the way out, in the spec, `downloader-api/src/downloads/constants/downloads.errors.ts` and its test: "Se preferir, desmarque essas faixas e baixe as outras.", or "essa faixa" with 1
 
+- [X] T060 Run the API with the system's certificates in `package.json` and `downloader-api/package.json`, since an antivirus that inspects HTTPS made every download fail (research.md section 6)
+- [X] T061 [US1] Add "Limpar" to the form and `DELETE /api/downloads` to the API, in `downloader-app/src/routes/-components/download-form.tsx` and `downloader-api/src/downloads/` (FR-030, contracts/downloads.md)
+
 **Checkpoint**: the user archives only what they chose
 
 ---

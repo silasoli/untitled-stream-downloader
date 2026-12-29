@@ -29,9 +29,7 @@ export class DownloadsService {
 
   /** Answers once the run has started, without waiting for its tracks. */
   async start(body: unknown): Promise<Run | null> {
-    if (this.isPreparing || this.state.current?.state === 'downloading') {
-      throw new AppError(DOWNLOADS_ERRORS.RUN_IN_PROGRESS);
-    }
+    this.refuseDuringRun();
     const list = readList(body);
 
     // Taken before the first await: two quick requests would both pass.
@@ -46,6 +44,18 @@ export class DownloadsService {
       return this.state.current;
     } finally {
       this.isPreparing = false;
+    }
+  }
+
+  /** Forgets the last run. Its files stay. */
+  clear(): void {
+    this.refuseDuringRun();
+    this.state.clear();
+  }
+
+  private refuseDuringRun(): void {
+    if (this.isPreparing || this.state.current?.state === 'downloading') {
+      throw new AppError(DOWNLOADS_ERRORS.RUN_IN_PROGRESS);
     }
   }
 }

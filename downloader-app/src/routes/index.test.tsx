@@ -162,6 +162,20 @@ describe('the page', () => {
     expect(screen.getByText(SUMMARY)).toBeTruthy()
   })
 
+  it('should go back to the start when the last run is cleared', async () => {
+    const request = vi.fn(async () => new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', request)
+    await openPage()
+    send(FINISHED)
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Limpar' })))
+    expect(request).toHaveBeenCalledTimes(1)
+
+    send(null)
+    expectNoRun()
+    expect(steps().open).toBe(true)
+    expect(screen.queryByRole('button', { name: 'Limpar' })).toBeNull()
+  })
+
   it('should replace the last run with the next one', async () => {
     await openPage()
     send(FINISHED)

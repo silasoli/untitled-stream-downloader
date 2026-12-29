@@ -11,6 +11,13 @@ export async function startDownload(list: ProjectList, selected: string[]): Prom
   throw new Error(messageOf(answer?.body) ?? NO_CONTACT)
 }
 
+/** Fails with a message ready to be shown. */
+export async function clearRun(): Promise<void> {
+  const response = await fetch('/api/downloads', { method: 'DELETE' }).catch(() => null)
+  if (response?.ok) return
+  throw new Error(messageOf(await response?.json().catch(() => null)) ?? NO_CONTACT)
+}
+
 async function post(path: string, body: unknown): Promise<{ ok: boolean; body: unknown } | null> {
   try {
     const response = await fetch(path, {

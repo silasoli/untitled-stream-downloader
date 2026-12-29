@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { countLinks, readPastedList, type ProjectList } from '@/lib/project-list'
+import { useClearRun } from '../useClearRun'
 import { useStartDownload } from '../useStartDownload'
 import { TrackPicker } from './track-picker'
 
@@ -11,20 +12,34 @@ const ERROR_ID = 'project-list-error'
 
 interface DownloadFormProps {
   isRunning: boolean
+  hasRun?: boolean
 }
 
-export function DownloadForm({ isRunning }: DownloadFormProps) {
+export function DownloadForm({ isRunning, hasRun = false }: DownloadFormProps) {
   const [list, setList] = useState<ProjectList | null>(null)
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set())
   const [readError, setReadError] = useState<string | null>(null)
-  const { start, isStarting, error: startError, clearError } = useStartDownload()
+  const { start, isStarting, error: startError, clearError: clearStartError } = useStartDownload()
+  const { clear: clearRun, isClearing, error: clearRunError, clearError } = useClearRun()
   const isBusy = isRunning || isStarting
-  const error = readError ?? startError
+  const error = readError ?? startError ?? clearRunError
   const selected = list?.tracks.filter(({ id }) => selectedIds.has(id)) ?? []
+
+  const clearErrors = () => {
+    setReadError(null)
+    clearStartError()
+    clearError()
+  }
+
+  const clear = async () => {
+    clearErrors()
+    setList(null)
+    if (hasRun) await clearRun()
+  }
 
   const read = (text: string) => {
     const result = readPastedList(text, list)
-    clearError()
+    clearErrors()
     setReadError('error' in result ? result.error : null)
     if ('list' in result) {
       setSelectedIds(chooseTracks(result.list, list, selectedIds))
@@ -35,7 +50,7 @@ export function DownloadForm({ isRunning }: DownloadFormProps) {
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (!list || !selected.length || isBusy) return
-    setReadError(null)
+    clearErrors()
     const isAccepted = await start(
       list,
       selected.map(({ id }) => id),
@@ -73,6 +88,16 @@ export function DownloadForm({ isRunning }: DownloadFormProps) {
         <Button type="submit" disabled={!selected.length || isBusy}>
           {isBusy ? 'Baixando...' : describeAction(selected.length, list?.tracks.length ?? 0)}
         </Button>
+        {(list || hasRun) && !isRunning && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isStarting || isClearing}
+            onClick={clear}
+          >
+            Limpar
+          </Button>
+        )}
       </div>
       {error && (
         <p id={ERROR_ID} role="alert" className="text-sm break-words text-destructive">

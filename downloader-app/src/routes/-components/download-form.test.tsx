@@ -36,7 +36,9 @@ describe('DownloadForm', () => {
   let request: ReturnType<typeof vi.fn>
 
   const field = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Lista do projeto' })
-  const button = () => screen.getByRole<HTMLButtonElement>('button')
+  const button = () => screen.getByRole<HTMLButtonElement>('button', { name: /^Baix/ })
+  const clearButton = () => screen.queryByRole<HTMLButtonElement>('button', { name: 'Limpar' })
+  const clear = () => act(async () => void fireEvent.click(clearButton()!))
   const alert = () => screen.queryByRole('alert')?.textContent ?? null
   const paste = (text: string) => {
     const event = createEvent.paste(field(), { clipboardData: { getData: () => text } })
@@ -254,6 +256,65 @@ describe('DownloadForm', () => {
       paste(textOf([LINK_1, LINK_2], { id: 'other' }))
 
       expect(chosen()).toEqual([true, true])
+    })
+  })
+
+  describe('clearing', () => {
+    it('should be offered only when there is something to clear', () => {
+      const { rerender } = render(<DownloadForm isRunning={false} />)
+      expect(clearButton()).toBeNull()
+
+      rerender(<DownloadForm isRunning={false} hasRun />)
+      expect(clearButton()).not.toBeNull()
+
+      rerender(<DownloadForm isRunning hasRun />)
+      expect(clearButton()).toBeNull()
+
+      rerender(<DownloadForm isRunning={false} />)
+      paste(textOf([LINK_1]))
+      expect(clearButton()).not.toBeNull()
+    })
+
+    it('should drop the list, the choice and the error, without a request', async () => {
+      render(<DownloadForm isRunning={false} />)
+      paste(textOf([LINK_1, LINK_2]))
+      toggle(/Track 1/)
+      paste('other')
+      await clear()
+
+      expect(field().value).toBe('')
+      expect(picker()).toBeNull()
+      expect(alert()).toBeNull()
+      expect(clearButton()).toBeNull()
+      expect(request).not.toHaveBeenCalled()
+
+      // No link of the list before is left to join.
+      paste(textOf([null, LINK_2]))
+      expect(field().value).toBe('TETO: 1 de 2 faixas com link')
+      expect(chosen()).toEqual([true, true])
+    })
+
+    it('should also forget the last run', async () => {
+      request.mockResolvedValueOnce(new Response(null, { status: 204 }))
+      render(<DownloadForm isRunning={false} hasRun />)
+      paste(textOf([LINK_1]))
+      await clear()
+
+      expect(request).toHaveBeenCalledExactlyOnceWith('/api/downloads', { method: 'DELETE' })
+      expect(field().value).toBe('')
+    })
+
+    it('should say why the last run could not be forgotten, until it can', async () => {
+      request.mockResolvedValueOnce(
+        Response.json({ id: 'DWN-002', message: 'Espere ele terminar.' }, { status: 409 }),
+      )
+      render(<DownloadForm isRunning={false} hasRun />)
+      await clear()
+      expect(alert()).toBe('Espere ele terminar.')
+
+      request.mockResolvedValueOnce(new Response(null, { status: 204 }))
+      await clear()
+      expect(alert()).toBeNull()
     })
   })
 

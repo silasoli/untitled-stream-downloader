@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   HttpCode,
   HttpStatus,
   MessageEvent,
@@ -21,6 +22,12 @@ export class DownloadsController {
   @HttpCode(HttpStatus.ACCEPTED)
   start(@Body() body: unknown): Promise<Run | null> {
     return this.downloadsService.start(body);
+  }
+
+  @Delete()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  clear(): void {
+    this.downloadsService.clear();
   }
 
   @Sse('events')
