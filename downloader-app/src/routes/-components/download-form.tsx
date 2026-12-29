@@ -1,0 +1,80 @@
+import { useState, type FormEvent } from 'react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { countLinks, readPastedList, type ProjectList } from '@/lib/project-list'
+import { useStartDownload } from '../useStartDownload'
+
+const FIELD_ID = 'project-list'
+const ERROR_ID = 'project-list-error'
+
+interface DownloadFormProps {
+  isRunning: boolean
+}
+
+export function DownloadForm({ isRunning }: DownloadFormProps) {
+  const [list, setList] = useState<ProjectList | null>(null)
+  const [readError, setReadError] = useState<string | null>(null)
+  const { start, isStarting, error: startError, clearError } = useStartDownload()
+  const isBusy = isRunning || isStarting
+  const error = readError ?? startError
+
+  const read = (text: string) => {
+    const result = readPastedList(text, list)
+    clearError()
+    setReadError('error' in result ? result.error : null)
+    if ('list' in result) setList(result.list)
+  }
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (!list || isBusy) return
+    setReadError(null)
+    if (await start(list)) setList(null)
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2">
+      <Label htmlFor={FIELD_ID} className="sr-only">
+        Lista do projeto
+      </Label>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        {/* The events are cancelled so that the text, full of links, never
+            enters the field, not even for a moment. */}
+        <Input
+          id={FIELD_ID}
+          value={list ? describe(list) : ''}
+          placeholder="Cole aqui a lista do projeto"
+          autoComplete="off"
+          spellCheck={false}
+          disabled={isBusy}
+          aria-invalid={error !== null}
+          aria-describedby={error ? ERROR_ID : undefined}
+          onChange={() => undefined}
+          onPaste={(event) => {
+            event.preventDefault()
+            read(event.clipboardData.getData('text'))
+          }}
+          onDrop={(event) => {
+            event.preventDefault()
+            read(event.dataTransfer.getData('text'))
+          }}
+        />
+        <Button type="submit" disabled={!list || isBusy}>
+          {isBusy ? 'Baixando...' : 'Baixar projeto'}
+        </Button>
+      </div>
+      {error && (
+        <p id={ERROR_ID} role="alert" className="text-sm break-words text-destructive">
+          {error}
+        </p>
+      )}
+    </form>
+  )
+}
+
+function describe(list: ProjectList): string {
+  const name = list.project?.trim() || 'Projeto sem nome'
+  const total = list.tracks.length
+  return `${name}: ${countLinks(list)} de ${total} ${total === 1 ? 'faixa' : 'faixas'} com link`
+}
