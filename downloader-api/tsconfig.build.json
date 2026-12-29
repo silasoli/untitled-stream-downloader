@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "removeComments": true,
+    "sourceMap": false
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": [
+    "node_modules",
+    "tests",
+    "dist",
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "**/*.int.spec.ts",
+    "**/*.unit.spec.ts"
+  ]
+}

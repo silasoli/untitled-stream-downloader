@@ -1,0 +1,14 @@
+{
+  "name": "untitled-stream-downloader",
+  "private": true,
+  "description": "Shortcuts for the two projects. It has no dependencies of its own.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "npm ci --prefix downloader-api && npm ci --prefix downloader-app",
+    "build": "npm run build --prefix downloader-api && npm run build --prefix downloader-app",
+    "start": "npm run build && node downloader-api/dist/main.js",
+    "test:hooks": "node --test \".claude/hooks/*.test.mjs\""
+  }
+}

@@ -1,0 +1,94 @@
+name: CI
+
+# A PR to main validates. A push to main (the merge) runs the same checks.
+# There is no deploy: the app only runs on the user's computer.
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: Check the API
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: downloader-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: downloader-api/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint:check
+      - run: npm run format:check
+      - run: npm run test:unit
+      - run: npm run build
+      # A build that lands in dist/src passes everything else and breaks start.
+      - run: test -f dist/main.js
+
+  api_integration:
+    name: Test the API in Chromium
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: downloader-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: downloader-api/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:int
+
+  app:
+    name: Check the App
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: downloader-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: downloader-app/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+
+  hooks:
+    name: Test the Hooks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: downloader-api/package-lock.json
+      # The format hook's tests need a project's Prettier.
+      - run: npm ci
+        working-directory: downloader-api
+      - run: npm run test:hooks

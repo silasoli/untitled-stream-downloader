@@ -1,0 +1,20 @@
+# Each project ignores its own output in its own .gitignore.
+
+# What the app writes: the archived audio and the browser session (cookies).
+/downloads/
+/.browser-profile/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Editor / OS
+.idea
+.vscode
+.DS_Store
+
+# Claude Code (personal, per-machine)
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
