@@ -1,19 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { LOG_TEXTS, summaryText } from '../constants/downloads.messages';
-import {
-  Run,
-  RunCounts,
-  RunError,
-  RunStatus,
-  Track,
-  TrackStatus,
-} from '../dto/run.dto';
+import { Run, RunCounts, RunError, Track, TrackStatus } from '../dto/run.dto';
 
-export interface ProjectRead {
-  name: string;
-  folder: string;
-  titles: readonly string[];
+/** A track as the run finds it: waiting for its turn, or already settled. */
+export type FirstTrack = { readonly title: string } & (
+  | { readonly state: 'queued' | 'skipped' | 'no-link' }
+  | { readonly state: 'failed'; readonly reason: string }
+);
+
+export interface RunStart {
+  readonly name: string;
+  readonly folder: string;
+  /** Given, not counted from the states: a skipped track may have a link too. */
+  readonly linked: number;
+  readonly tracks: readonly FirstTrack[];
 }
 
 /**
@@ -30,57 +31,28 @@ export class RunStateService {
     return this.runs.value;
   }
 
-  start(url: string): void {
-    const state = this.current?.state;
-    if (state && state !== 'finished' && state !== 'failed-to-open') {
-      throw new Error(`A run cannot start while another is ${state}`);
+  start({ name, folder, linked, tracks: firstTracks }: RunStart): void {
+    if (this.current?.state === 'downloading') {
+      throw new Error('A run cannot start while another is downloading');
     }
-    this.emit(
-      {
-        url,
-        state: 'opening',
-        project: null,
-        folder: null,
-        tracks: [],
-        counts: countTracks([]),
-        error: null,
-        log: [],
-      },
-      LOG_TEXTS.opening(),
-    );
-  }
-
-  projectRead({ name, folder, titles }: ProjectRead): void {
-    const run = this.runIn('opening');
-    const tracks = titles.map((title, index): Track => ({
+    const tracks = firstTracks.map((track, index): Track => ({
       position: index + 1,
-      title,
-      state: 'queued',
-      reason: null,
+      title: track.title,
+      state: track.state,
+      reason: track.state === 'failed' ? track.reason : null,
     }));
     this.emit(
       {
-        ...run,
         state: 'downloading',
         project: { name },
         folder,
         tracks,
         counts: countTracks(tracks),
+        error: null,
+        log: [],
       },
-      LOG_TEXTS.opened(name, tracks.length),
-    );
-  }
-
-  wait(): void {
-    const run = this.runIn('opening', 'downloading');
-    this.emit({ ...run, state: 'waiting' }, LOG_TEXTS.waiting());
-  }
-
-  resume(): void {
-    const run = this.runIn('waiting');
-    this.emit(
-      { ...run, state: run.project ? 'downloading' : 'opening' },
-      LOG_TEXTS.resumed(),
+      LOG_TEXTS.started(name, tracks.length, linked),
+      ...firstTracks.flatMap(settledText),
     );
   }
 
@@ -97,10 +69,6 @@ export class RunStateService {
     );
   }
 
-  trackSkipped(position: number): void {
-    this.changeTrack(position, 'queued', 'skipped', LOG_TEXTS.skipped);
-  }
-
   trackFailed(position: number, reason: string): void {
     this.changeTrack(
       position,
@@ -112,22 +80,15 @@ export class RunStateService {
   }
 
   finish(): void {
-    const run = this.runIn('downloading');
+    const run = this.runDownloading();
     if (run.counts.finished !== run.counts.total) {
       throw new Error('A run cannot finish with unfinished tracks');
     }
     this.emit({ ...run, state: 'finished' }, summaryText(run.counts));
   }
 
-  /** Before the tracks are read, the project could not open. */
   endEarly({ id, message }: RunError): void {
-    const run = this.runIn('opening', 'waiting', 'downloading');
-    const error = { id, message };
-    if (!run.project) {
-      this.emit({ ...run, state: 'failed-to-open', error }, message);
-      return;
-    }
-
+    const run = this.runDownloading();
     const left = run.tracks.filter(isUnfinished);
     const tracks = run.tracks.map((track): Track =>
       isUnfinished(track)
@@ -136,7 +97,7 @@ export class RunStateService {
     );
     const counts = countTracks(tracks);
     this.emit(
-      { ...run, state: 'finished', tracks, counts, error },
+      { ...run, state: 'finished', tracks, counts, error: { id, message } },
       ...left.map(({ title }) => LOG_TEXTS.failed(title, message)),
       `${message} ${summaryText(counts)}`,
     );
@@ -149,7 +110,7 @@ export class RunStateService {
     logText: (title: string) => string,
     reason: string | null = null,
   ): void {
-    const run = this.runIn('downloading');
+    const run = this.runDownloading();
     const track = run.tracks[position - 1];
     if (track?.state !== from) {
       throw new Error(
@@ -165,9 +126,9 @@ export class RunStateService {
     );
   }
 
-  private runIn(...allowed: RunStatus[]): Run {
+  private runDownloading(): Run {
     const run = this.current;
-    if (!run || !allowed.includes(run.state)) {
+    if (run?.state !== 'downloading') {
       throw new Error(`Change not allowed: the run is ${run?.state ?? 'none'}`);
     }
     return run;
@@ -177,6 +138,19 @@ export class RunStateService {
     const time = new Date().toISOString();
     const entries = texts.map((text) => ({ time, text }));
     this.runs.next({ ...run, log: [...run.log, ...entries] });
+  }
+}
+
+function settledText(track: FirstTrack): string[] {
+  switch (track.state) {
+    case 'queued':
+      return [];
+    case 'skipped':
+      return [LOG_TEXTS.skipped(track.title)];
+    case 'no-link':
+      return [LOG_TEXTS.noLink(track.title)];
+    case 'failed':
+      return [LOG_TEXTS.failed(track.title, track.reason)];
   }
 }
 
@@ -190,11 +164,13 @@ function countTracks(tracks: readonly Track[]): RunCounts {
   const downloaded = count('downloaded');
   const skipped = count('skipped');
   const failed = count('failed');
+  const noLink = count('no-link');
   return {
     total: tracks.length,
-    finished: downloaded + skipped + failed,
+    finished: downloaded + skipped + failed + noLink,
     downloaded,
     skipped,
     failed,
+    noLink,
   };
 }

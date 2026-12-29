@@ -1,8 +1,7 @@
-export type RunStatus =
-  'opening' | 'waiting' | 'downloading' | 'finished' | 'failed-to-open';
+export type RunStatus = 'downloading' | 'finished';
 
 export type TrackStatus =
-  'queued' | 'downloading' | 'downloaded' | 'skipped' | 'failed';
+  'queued' | 'downloading' | 'downloaded' | 'skipped' | 'failed' | 'no-link';
 
 export interface Track {
   readonly position: number;
@@ -17,6 +16,7 @@ export interface RunCounts {
   readonly downloaded: number;
   readonly skipped: number;
   readonly failed: number;
+  readonly noLink: number;
 }
 
 export interface RunError {
@@ -30,10 +30,9 @@ export interface LogEntry {
 }
 
 export interface Run {
-  readonly url: string;
   readonly state: RunStatus;
-  readonly project: { readonly name: string } | null;
-  readonly folder: string | null;
+  readonly project: { readonly name: string };
+  readonly folder: string;
   readonly tracks: readonly Track[];
   readonly counts: RunCounts;
   readonly error: RunError | null;

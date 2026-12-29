@@ -1,14 +1,27 @@
 import { Run } from '../../../../src/downloads/dto/run.dto';
-import { RunStateService } from '../../../../src/downloads/services/run-state.service';
+import {
+  FirstTrack,
+  RunStateService,
+} from '../../../../src/downloads/services/run-state.service';
 
-const URL = 'https://untitled.stream/library/project/abc123';
 const FOLDER = 'C:\\downloads\\Demo';
 const NOW = '2026-12-29T15:00:00.000Z';
-const CLOSED = {
-  id: 'UNT-005',
-  message: 'O navegador foi fechado antes do fim.',
+const BLOCKED = {
+  id: 'UNT-009',
+  message:
+    'O site pediu uma verificação, e o download parou. Tente de novo mais tarde.',
 };
 const REASON = 'O download desta faixa não foi concluído.';
+const UNKNOWN = 'Não foi possível identificar o áudio desta faixa.';
+
+const queued = (title: string): FirstTrack => ({ title, state: 'queued' });
+const skipped = (title: string): FirstTrack => ({ title, state: 'skipped' });
+const noLink = (title: string): FirstTrack => ({ title, state: 'no-link' });
+const failed = (title: string): FirstTrack => ({
+  title,
+  state: 'failed',
+  reason: UNKNOWN,
+});
 
 describe('RunStateService', () => {
   let state: RunStateService;
@@ -17,10 +30,13 @@ describe('RunStateService', () => {
   const run = () => state.current as Run;
   const texts = () => run().log.map(({ text }) => text);
   const trackStates = () => run().tracks.map((track) => track.state);
-  const open = (...titles: string[]) => {
-    state.start(URL);
-    state.projectRead({ name: 'Demo', folder: FOLDER, titles });
-  };
+  const start = (...tracks: FirstTrack[]) =>
+    state.start({
+      name: 'Demo',
+      folder: FOLDER,
+      linked: tracks.length,
+      tracks,
+    });
 
   beforeEach(() => {
     jest.useFakeTimers({ now: new Date(NOW) });
@@ -36,26 +52,11 @@ describe('RunStateService', () => {
     expect(emitted).toEqual([null]);
   });
 
-  describe('opening', () => {
-    it('should start with nothing but the URL and the first log entry', () => {
-      state.start(URL);
+  describe('starting', () => {
+    it('should have its folder and every track queued, in order', () => {
+      start(queued('Intro'), queued('Fim'));
 
       expect(run()).toEqual({
-        url: URL,
-        state: 'opening',
-        project: null,
-        folder: null,
-        tracks: [],
-        counts: { total: 0, finished: 0, downloaded: 0, skipped: 0, failed: 0 },
-        error: null,
-        log: [{ time: NOW, text: 'Abrindo o projeto...' }],
-      });
-    });
-
-    it('should queue every track, in order, once the project is read', () => {
-      open('Intro', 'Fim');
-
-      expect(run()).toMatchObject({
         state: 'downloading',
         project: { name: 'Demo' },
         folder: FOLDER,
@@ -63,245 +64,215 @@ describe('RunStateService', () => {
           { position: 1, title: 'Intro', state: 'queued', reason: null },
           { position: 2, title: 'Fim', state: 'queued', reason: null },
         ],
-        counts: { total: 2, finished: 0 },
+        counts: {
+          total: 2,
+          finished: 0,
+          downloaded: 0,
+          skipped: 0,
+          failed: 0,
+          noLink: 0,
+        },
+        error: null,
+        log: [{ time: NOW, text: 'Projeto Demo: 2 faixas, 2 com link.' }],
       });
-      expect(texts()).toEqual([
-        'Abrindo o projeto...',
-        'Projeto Demo aberto: 2 faixas.',
-      ]);
     });
 
-    it('should fail to open with only the id and the message', () => {
-      state.start(URL);
-      const error = { ...CLOSED, status: 500 };
-      state.endEarly(error);
+    it('should count and log the tracks that are already settled', () => {
+      state.start({
+        name: 'Demo',
+        folder: FOLDER,
+        linked: 2,
+        tracks: [skipped('A'), failed('B'), noLink('C'), queued('D')],
+      });
 
-      expect(run().state).toBe('failed-to-open');
-      expect(run().error).toEqual(CLOSED);
-      expect(texts()).toEqual(['Abrindo o projeto...', CLOSED.message]);
+      expect(run().tracks).toEqual([
+        { position: 1, title: 'A', state: 'skipped', reason: null },
+        { position: 2, title: 'B', state: 'failed', reason: UNKNOWN },
+        { position: 3, title: 'C', state: 'no-link', reason: null },
+        { position: 4, title: 'D', state: 'queued', reason: null },
+      ]);
+      expect(run().counts).toEqual({
+        total: 4,
+        finished: 3,
+        downloaded: 0,
+        skipped: 1,
+        failed: 1,
+        noLink: 1,
+      });
+      expect(texts()).toEqual([
+        'Projeto Demo: 4 faixas, 2 com link.',
+        'Já existia: A',
+        `Falhou: B. ${UNKNOWN}`,
+        'Sem link: C',
+      ]);
     });
   });
 
   describe('tracks', () => {
     it('should follow each track to its final state and count it', () => {
-      open('A', 'B', 'C');
+      start(queued('A'), queued('B'));
 
-      state.trackSkipped(1);
+      state.trackStarted(1);
+      expect(trackStates()).toEqual(['downloading', 'queued']);
+      expect(run().counts.finished).toBe(0);
+
+      state.trackDownloaded(1);
       state.trackStarted(2);
-      expect(trackStates()).toEqual(['skipped', 'downloading', 'queued']);
-      expect(run().counts.finished).toBe(1);
+      state.trackFailed(2, REASON);
 
-      state.trackDownloaded(2);
-      state.trackStarted(3);
-      state.trackFailed(3, REASON);
-
-      expect(trackStates()).toEqual(['skipped', 'downloaded', 'failed']);
-      expect(run().tracks.map(({ reason }) => reason)).toEqual([
-        null,
-        null,
-        REASON,
-      ]);
+      expect(trackStates()).toEqual(['downloaded', 'failed']);
+      expect(run().tracks.map(({ reason }) => reason)).toEqual([null, REASON]);
       expect(run().counts).toEqual({
-        total: 3,
-        finished: 3,
+        total: 2,
+        finished: 2,
         downloaded: 1,
-        skipped: 1,
+        skipped: 0,
         failed: 1,
+        noLink: 0,
       });
-      expect(texts().slice(2)).toEqual([
-        'Já existia: A',
+      expect(texts().slice(1)).toEqual([
+        'Baixando: A',
+        'Baixada: A',
         'Baixando: B',
-        'Baixada: B',
-        'Baixando: C',
-        `Falhou: C. ${REASON}`,
+        `Falhou: B. ${REASON}`,
       ]);
     });
 
     it('should tell apart two tracks with the same title', () => {
-      open('Intro', 'Intro');
-      state.trackSkipped(2);
-      expect(trackStates()).toEqual(['queued', 'skipped']);
+      start(queued('Intro'), queued('Intro'));
+      state.trackStarted(2);
+      expect(trackStates()).toEqual(['queued', 'downloading']);
     });
 
     it('should refuse a change that the track cannot make', () => {
-      open('A');
+      start(queued('A'));
       expect(() => state.trackDownloaded(1)).toThrow();
       expect(() => state.trackFailed(1, REASON)).toThrow();
       expect(() => state.trackStarted(2)).toThrow();
 
       state.trackStarted(1);
-      expect(() => state.trackSkipped(1)).toThrow();
       expect(() => state.trackStarted(1)).toThrow();
 
       state.trackDownloaded(1);
       expect(() => state.trackFailed(1, REASON)).toThrow();
     });
-  });
 
-  describe('waiting for the user', () => {
-    it('should go back to opening', () => {
-      state.start(URL);
-      state.wait();
-      expect(run().state).toBe('waiting');
-
-      state.resume();
-      expect(run().state).toBe('opening');
-      expect(texts().slice(1)).toEqual([
-        'O site pediu uma verificação. Esperando você resolver.',
-        'Verificação resolvida. Continuando...',
-      ]);
-    });
-
-    it('should go back to downloading, with the track still in progress', () => {
-      open('A');
-      state.trackStarted(1);
-      state.wait();
-      expect(trackStates()).toEqual(['downloading']);
-
-      state.resume();
-      expect(run().state).toBe('downloading');
-      expect(trackStates()).toEqual(['downloading']);
-    });
-
-    it('should fail to open when it ends before the tracks are read', () => {
-      state.start(URL);
-      state.wait();
-      state.endEarly(CLOSED);
-      expect(run().state).toBe('failed-to-open');
-    });
-
-    it('should finish when it ends after the tracks are read', () => {
-      open('A');
-      state.wait();
-      state.endEarly(CLOSED);
-      expect(run().state).toBe('finished');
-      expect(trackStates()).toEqual(['failed']);
+    it.each([
+      ['skipped', skipped('A')],
+      ['failed', failed('A')],
+      ['no-link', noLink('A')],
+    ])('should not start a track that began as %s', (_, track) => {
+      start(track);
+      expect(() => state.trackStarted(1)).toThrow();
     });
   });
 
   describe('ending', () => {
     it('should finish with the summary in the log', () => {
-      open('A');
-      state.trackSkipped(1);
+      start(skipped('A'), noLink('B'));
       state.finish();
 
       expect(run().state).toBe('finished');
       expect(run().error).toBeNull();
-      expect(texts().at(-1)).toBe('0 baixadas, 1 já existia, 0 falharam');
+      expect(run().counts.finished).toBe(run().counts.total);
+      expect(texts().at(-1)).toBe(
+        '0 baixadas, 1 já existia, 0 falharam, 1 sem link',
+      );
     });
 
     it('should not finish while a track is missing', () => {
-      open('A', 'B');
-      state.trackSkipped(1);
+      start(skipped('A'), queued('B'));
+      expect(() => state.finish()).toThrow();
+
+      state.trackStarted(2);
       expect(() => state.finish()).toThrow();
     });
 
     it('should fail what is left when it ends early', () => {
-      open('A', 'B', 'C');
-      state.trackSkipped(1);
+      start(skipped('A'), queued('B'), noLink('C'), queued('D'));
       state.trackStarted(2);
-      state.endEarly(CLOSED);
+      const error = { ...BLOCKED, status: 502 };
+      state.endEarly(error);
 
       expect(run().state).toBe('finished');
-      expect(run().error).toEqual(CLOSED);
+      expect(run().error).toEqual(BLOCKED);
       expect(run().tracks).toEqual([
         { position: 1, title: 'A', state: 'skipped', reason: null },
-        { position: 2, title: 'B', state: 'failed', reason: CLOSED.message },
-        { position: 3, title: 'C', state: 'failed', reason: CLOSED.message },
+        { position: 2, title: 'B', state: 'failed', reason: BLOCKED.message },
+        { position: 3, title: 'C', state: 'no-link', reason: null },
+        { position: 4, title: 'D', state: 'failed', reason: BLOCKED.message },
       ]);
-      expect(run().counts).toMatchObject({ total: 3, finished: 3, failed: 2 });
+      expect(run().counts).toEqual({
+        total: 4,
+        finished: 4,
+        downloaded: 0,
+        skipped: 1,
+        failed: 2,
+        noLink: 1,
+      });
       expect(texts().slice(-3)).toEqual([
-        `Falhou: B. ${CLOSED.message}`,
-        `Falhou: C. ${CLOSED.message}`,
-        `${CLOSED.message} 0 baixadas, 1 já existia, 2 falharam`,
+        `Falhou: B. ${BLOCKED.message}`,
+        `Falhou: D. ${BLOCKED.message}`,
+        `${BLOCKED.message} 0 baixadas, 1 já existia, 2 falharam, 1 sem link`,
       ]);
     });
   });
 
   describe('transitions of the run', () => {
-    const project = { name: 'Demo', folder: FOLDER, titles: ['A'] };
     const reach: Record<string, () => void> = {
       nothing: () => undefined,
-      opening: () => state.start(URL),
-      waiting: () => {
-        state.start(URL);
-        state.wait();
-      },
-      downloading: () => open('A'),
+      downloading: () => start(queued('A')),
       finished: () => {
-        open('A');
-        state.endEarly(CLOSED);
-      },
-      'failed-to-open': () => {
-        state.start(URL);
-        state.endEarly(CLOSED);
+        start(queued('A'));
+        state.endEarly(BLOCKED);
       },
     };
     const change: Record<string, () => void> = {
-      start: () => state.start(URL),
-      projectRead: () => state.projectRead(project),
-      wait: () => state.wait(),
-      resume: () => state.resume(),
+      start: () => start(queued('A')),
       trackStarted: () => state.trackStarted(1),
+      trackDownloaded: () => state.trackDownloaded(1),
+      trackFailed: () => state.trackFailed(1, REASON),
       finish: () => state.finish(),
-      endEarly: () => state.endEarly(CLOSED),
+      endEarly: () => state.endEarly(BLOCKED),
     };
-    const refused: [string, string[]][] = [
-      [
-        'nothing',
-        ['projectRead', 'wait', 'resume', 'trackStarted', 'finish', 'endEarly'],
-      ],
-      ['opening', ['start', 'resume', 'trackStarted', 'finish']],
-      ['waiting', ['start', 'projectRead', 'wait', 'trackStarted', 'finish']],
-      ['downloading', ['start', 'projectRead', 'resume']],
-      [
-        'finished',
-        ['projectRead', 'wait', 'resume', 'trackStarted', 'finish', 'endEarly'],
-      ],
-      [
-        'failed-to-open',
-        ['projectRead', 'wait', 'resume', 'trackStarted', 'finish', 'endEarly'],
-      ],
+    const afterStart = Object.keys(change).filter((name) => name !== 'start');
+    const refused = [
+      ...afterStart.map((name) => ['nothing', name]),
+      ['downloading', 'start'],
+      ...afterStart.map((name) => ['finished', name]),
     ];
 
-    it.each(
-      refused.flatMap(([from, names]) => names.map((name) => [from, name])),
-    )('should refuse, from %s, %s and change nothing', (from, name) => {
-      reach[from]();
-      const before = state.current;
-      const emissions = emitted.length;
-
-      expect(change[name]).toThrow();
-      expect(state.current).toBe(before);
-      expect(emitted).toHaveLength(emissions);
-    });
-
-    it.each(['finished', 'failed-to-open'])(
-      'should start a clean run after %s',
-      (from) => {
+    it.each(refused)(
+      'should refuse, from %s, %s and change nothing',
+      (from, name) => {
         reach[from]();
-        state.start(URL);
-        expect(run()).toMatchObject({
-          state: 'opening',
-          project: null,
-          folder: null,
-          tracks: [],
-          error: null,
-        });
-        expect(texts()).toEqual(['Abrindo o projeto...']);
+        const before = state.current;
+        const emissions = emitted.length;
+
+        expect(change[name]).toThrow();
+        expect(state.current).toBe(before);
+        expect(emitted).toHaveLength(emissions);
       },
     );
+
+    it('should start a clean run after a finished one', () => {
+      reach.finished();
+      start(queued('B'));
+
+      expect(run()).toMatchObject({ state: 'downloading', error: null });
+      expect(run().tracks.map(({ title }) => title)).toEqual(['B']);
+      expect(texts()).toEqual(['Projeto Demo: 1 faixa, 1 com link.']);
+    });
   });
 
   describe('changes$', () => {
     it('should emit the whole run once per change', () => {
-      open('A', 'B');
-      state.trackStarted(1);
-      state.endEarly(CLOSED);
+      start(skipped('A'), queued('B'), queued('C'));
+      state.trackStarted(2);
+      state.endEarly(BLOCKED);
 
       expect(emitted.map((value) => value?.state)).toEqual([
         undefined,
-        'opening',
         'downloading',
         'downloading',
         'finished',
@@ -310,16 +281,16 @@ describe('RunStateService', () => {
     });
 
     it('should not alter a run that was already emitted', () => {
-      open('A');
-      const queued = run();
-      const copy = structuredClone(queued);
+      start(queued('A'));
+      const first = run();
+      const copy = structuredClone(first);
       state.trackStarted(1);
       state.trackDownloaded(1);
-      expect(queued).toEqual(copy);
+      expect(first).toEqual(copy);
     });
 
     it('should give the current run at once to a late subscriber', () => {
-      open('A');
+      start(queued('A'));
       const late: (Run | null)[] = [];
       state.changes$.subscribe((value) => late.push(value));
       expect(late).toEqual([state.current]);
