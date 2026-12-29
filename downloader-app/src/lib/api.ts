@@ -5,8 +5,8 @@ const NO_CONTACT =
   'Não foi possível falar com o aplicativo. Confira se ele está aberto e tente de novo.'
 
 /** Fails with a message ready to be shown. */
-export async function startDownload(list: ProjectList): Promise<Run> {
-  const answer = await post('/api/downloads', list)
+export async function startDownload(list: ProjectList, selected: string[]): Promise<Run> {
+  const answer = await post('/api/downloads', { ...list, selected })
   if (answer?.ok && answer.body) return answer.body as Run
   throw new Error(messageOf(answer?.body) ?? NO_CONTACT)
 }

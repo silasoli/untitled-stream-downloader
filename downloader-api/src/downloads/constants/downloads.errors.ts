@@ -28,13 +28,15 @@ export const DOWNLOADS_ERRORS = {
 } satisfies Record<string, ErrorEntry>;
 
 export function incompleteListError(titles: readonly string[]): ErrorEntry {
-  const missing =
-    titles.length === 1 ? 'Falta 1 faixa' : `Faltam ${titles.length} faixas`;
+  const [missing, these] =
+    titles.length === 1
+      ? ['Falta 1 faixa', 'essa faixa']
+      : [`Faltam ${titles.length} faixas`, 'essas faixas'];
   return {
     id: 'DWN-005',
     message:
       `${missing}: ${titles.join(', ')}. Rode o script de novo na página do projeto e cole a nova lista. ` +
-      'Se os links venceram, recarregue a página antes.',
+      `Se os links venceram, recarregue a página antes. Se preferir, desmarque ${these} e baixe as outras.`,
     status: HttpStatus.UNPROCESSABLE_ENTITY,
   };
 }

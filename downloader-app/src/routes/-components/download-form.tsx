@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { countLinks, readPastedList, type ProjectList } from '@/lib/project-list'
 import { useStartDownload } from '../useStartDownload'
+import { TrackPicker } from './track-picker'
 
 const FIELD_ID = 'project-list'
 const ERROR_ID = 'project-list-error'
@@ -14,23 +15,32 @@ interface DownloadFormProps {
 
 export function DownloadForm({ isRunning }: DownloadFormProps) {
   const [list, setList] = useState<ProjectList | null>(null)
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set())
   const [readError, setReadError] = useState<string | null>(null)
   const { start, isStarting, error: startError, clearError } = useStartDownload()
   const isBusy = isRunning || isStarting
   const error = readError ?? startError
+  const selected = list?.tracks.filter(({ id }) => selectedIds.has(id)) ?? []
 
   const read = (text: string) => {
     const result = readPastedList(text, list)
     clearError()
     setReadError('error' in result ? result.error : null)
-    if ('list' in result) setList(result.list)
+    if ('list' in result) {
+      setSelectedIds(chooseTracks(result.list, list, selectedIds))
+      setList(result.list)
+    }
   }
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    if (!list || isBusy) return
+    if (!list || !selected.length || isBusy) return
     setReadError(null)
-    if (await start(list)) setList(null)
+    const isAccepted = await start(
+      list,
+      selected.map(({ id }) => id),
+    )
+    if (isAccepted) setList(null)
   }
 
   return (
@@ -60,8 +70,8 @@ export function DownloadForm({ isRunning }: DownloadFormProps) {
             read(event.dataTransfer.getData('text'))
           }}
         />
-        <Button type="submit" disabled={!list || isBusy}>
-          {isBusy ? 'Baixando...' : 'Baixar projeto'}
+        <Button type="submit" disabled={!selected.length || isBusy}>
+          {isBusy ? 'Baixando...' : describeAction(selected.length, list?.tracks.length ?? 0)}
         </Button>
       </div>
       {error && (
@@ -69,8 +79,32 @@ export function DownloadForm({ isRunning }: DownloadFormProps) {
           {error}
         </p>
       )}
+      {list && (
+        <TrackPicker
+          tracks={list.tracks}
+          selectedIds={selectedIds}
+          onChange={setSelectedIds}
+          disabled={isBusy}
+        />
+      )}
     </form>
   )
+}
+
+/** All of them, except the ones left out of a list of the same project. */
+function chooseTracks(
+  { id: projectId, tracks }: ProjectList,
+  previous: ProjectList | null,
+  selectedIds: ReadonlySet<string>,
+): ReadonlySet<string> {
+  const known = previous?.id === projectId ? previous.tracks : []
+  const leftOut = new Set(known.map(({ id }) => id).filter((id) => !selectedIds.has(id)))
+  return new Set(tracks.map(({ id }) => id).filter((id) => !leftOut.has(id)))
+}
+
+function describeAction(count: number, total: number): string {
+  if (count === total) return 'Baixar projeto'
+  return count === 1 ? 'Baixar 1 faixa' : `Baixar ${count} faixas`
 }
 
 function describe(list: ProjectList): string {

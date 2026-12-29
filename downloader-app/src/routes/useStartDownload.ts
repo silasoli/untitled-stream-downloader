@@ -11,11 +11,11 @@ export function useStartDownload() {
   const [error, setError] = useState<string | null>(null)
 
   /** Tells whether the run was accepted. */
-  const start = async (list: ProjectList): Promise<boolean> => {
+  const start = async (list: ProjectList, selected: string[]): Promise<boolean> => {
     setIsStarting(true)
     setError(null)
     try {
-      await startDownload(list)
+      await startDownload(list, selected)
       return true
     } catch (reason) {
       setError((reason as Error).message)

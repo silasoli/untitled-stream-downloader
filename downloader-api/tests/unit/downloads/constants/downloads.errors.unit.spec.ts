@@ -7,14 +7,14 @@ describe('incompleteListError', () => {
   it('should name every missing track, in order', () => {
     expect(incompleteListError(['Paypal (Remix)', 'Auge'])).toEqual({
       id: 'DWN-005',
-      message: `Faltam 2 faixas: Paypal (Remix), Auge. ${END}`,
+      message: `Faltam 2 faixas: Paypal (Remix), Auge. ${END} Se preferir, desmarque essas faixas e baixe as outras.`,
       status: 422,
     });
   });
 
   it('should tell a single track in the singular', () => {
     expect(incompleteListError(['Auge']).message).toBe(
-      `Falta 1 faixa: Auge. ${END}`,
+      `Falta 1 faixa: Auge. ${END} Se preferir, desmarque essa faixa e baixe as outras.`,
     );
   });
 });

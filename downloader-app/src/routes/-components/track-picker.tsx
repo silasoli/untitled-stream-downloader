@@ -20,7 +20,7 @@ export function TrackPicker({ tracks, selectedIds, onChange, disabled }: TrackPi
   }
 
   return (
-    <fieldset disabled={disabled} className="rounded-lg border text-sm disabled:opacity-50">
+    <fieldset disabled={disabled} className="min-w-0 rounded-lg border text-sm disabled:opacity-50">
       <legend className="sr-only">Escolha as faixas</legend>
       <div className="flex items-center justify-between gap-3 border-b px-3 py-2">
         <label className="flex cursor-pointer items-center gap-3 font-medium">

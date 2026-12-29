@@ -1,4 +1,12 @@
-import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DownloadForm } from './download-form'
 
@@ -38,6 +46,16 @@ describe('DownloadForm', () => {
   const submit = () => act(async () => void fireEvent.click(button()))
   const sentUrls = (call: number) =>
     JSON.parse(request.mock.calls[call][1].body).tracks.map((track: { url: string }) => track.url)
+
+  const sentIds = (call: number) => JSON.parse(request.mock.calls[call][1].body).selected
+  const picker = () => screen.queryByRole('group', { name: 'Escolha as faixas' })
+  const toggle = (name: RegExp | string) =>
+    fireEvent.click(within(picker()!).getByRole('checkbox', { name }))
+  const chosen = () =>
+    within(picker()!)
+      .getAllByRole<HTMLInputElement>('checkbox')
+      .slice(1)
+      .map(({ checked }) => checked)
 
   beforeEach(() => {
     request = vi.fn(async () => Response.json({ state: 'downloading' }, { status: 202 }))
@@ -162,6 +180,83 @@ describe('DownloadForm', () => {
     expect(sentUrls(0)).toEqual([null, LINK_2])
   })
 
+  describe('choosing the tracks', () => {
+    it('should list them only while there is a list, all chosen', async () => {
+      render(<DownloadForm isRunning={false} />)
+      expect(picker()).toBeNull()
+
+      paste(textOf([LINK_1, LINK_2]))
+      expect(chosen()).toEqual([true, true])
+      expect(button().textContent).toBe('Baixar projeto')
+      expect(request).not.toHaveBeenCalled()
+
+      await submit()
+      expect(sentIds(0)).toEqual(['trck_1', 'trck_2'])
+      expect(picker()).toBeNull()
+    })
+
+    it('should send the chosen ones with the whole list, in its order', async () => {
+      render(<DownloadForm isRunning={false} />)
+      paste(textOf([LINK_1, null, LINK_2]))
+      toggle(/Track 1/)
+      toggle(/Track 2/)
+      expect(button().textContent).toBe('Baixar 1 faixa')
+
+      toggle(/Track 1/)
+      expect(button().textContent).toBe('Baixar 2 faixas')
+
+      await submit()
+      expect(sentIds(0)).toEqual(['trck_1', 'trck_3'])
+      expect(sentUrls(0)).toEqual([LINK_1, null, LINK_2])
+    })
+
+    it('should not start with none chosen', async () => {
+      render(<DownloadForm isRunning={false} />)
+      paste(textOf([LINK_1, LINK_2]))
+      toggle('Todas as faixas')
+
+      expect(button().disabled).toBe(true)
+      await act(async () => void fireEvent.submit(field().form!))
+      expect(request).not.toHaveBeenCalled()
+    })
+
+    it('should keep the choice and the reason after a refusal', async () => {
+      request.mockResolvedValueOnce(
+        Response.json({ id: 'DWN-005', message: MISSING }, { status: 422 }),
+      )
+      render(<DownloadForm isRunning={false} />)
+      paste(textOf([LINK_1, null, LINK_2]))
+      toggle(/Track 1/)
+      await submit()
+      expect(chosen()).toEqual([false, true, true])
+
+      // Still there while the user looks for the track it names.
+      toggle(/Track 2/)
+      expect(alert()).toBe(MISSING)
+
+      await submit()
+      expect(sentIds(1)).toEqual(['trck_3'])
+    })
+
+    it('should keep the choice in a new list of the project, with its new tracks chosen', () => {
+      render(<DownloadForm isRunning={false} />)
+      paste(textOf([LINK_1, null]))
+      toggle(/Track 1/)
+      paste(textOf([LINK_1, LINK_2, null]))
+
+      expect(chosen()).toEqual([false, true, true])
+    })
+
+    it('should choose all the tracks of another project', () => {
+      render(<DownloadForm isRunning={false} />)
+      paste(textOf([LINK_1, LINK_2]))
+      toggle(/Track 1/)
+      paste(textOf([LINK_1, LINK_2], { id: 'other' }))
+
+      expect(chosen()).toEqual([true, true])
+    })
+  })
+
   it('should be busy while the request is on its way, and send it once', async () => {
     let respond = (_: Response) => {}
     request.mockReturnValueOnce(new Promise<Response>((resolve) => (respond = resolve)))
@@ -172,6 +267,7 @@ describe('DownloadForm', () => {
     expect(button().textContent).toBe('Baixando...')
     expect(button().disabled).toBe(true)
     expect(field().disabled).toBe(true)
+    expect(picker()!.matches(':disabled')).toBe(true)
     await act(async () => void fireEvent.submit(field().form!))
     expect(request).toHaveBeenCalledTimes(1)
 

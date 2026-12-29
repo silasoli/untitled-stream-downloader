@@ -374,7 +374,7 @@ if any, stays.
 | Text that is not a list | "Isso não parece uma lista do projeto. Copie do console a linha inteira que começa com { e cole aqui." |
 | List with no tracks | "Este projeto não tem faixas para baixar." |
 | No track has a link | "Nenhuma faixa desta lista tem link. Recarregue o projeto no site, rode o script de novo e cole a nova lista." |
-| Incomplete list | "Faltam 2 faixas: Paypal (Remix), Auge. Rode o script de novo na página do projeto e cole a nova lista. Se os links venceram, recarregue a página antes." With 1, "Falta 1 faixa: Auge.", the rest the same |
+| Incomplete list | "Faltam 2 faixas: Paypal (Remix), Auge. Rode o script de novo na página do projeto e cole a nova lista. Se os links venceram, recarregue a página antes. Se preferir, desmarque essas faixas e baixe as outras." With 1, "Falta 1 faixa: Auge." and "essa faixa", the rest the same |
 | Another run in progress | "Já existe um download em andamento. Espere ele terminar." |
 | Summary, always with the three counts | "9 baixadas, 2 já existiam, 1 falhou". Only 1 takes the singular: "1 baixada, 1 já existia, 0 falharam" |
 | Audio not identified, also when the link leads to another file or address | "Não foi possível identificar o áudio desta faixa." |

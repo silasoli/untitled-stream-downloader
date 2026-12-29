@@ -21,20 +21,20 @@ const answer = (response: Response | Error) => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('startDownload', () => {
-  it('should send the list in the body, never in the address', async () => {
+  it('should send the list and the chosen tracks in the body, never in the address', async () => {
     const request = answer(Response.json({ state: 'downloading' }, { status: 202 }))
 
-    await expect(startDownload(LIST)).resolves.toEqual({ state: 'downloading' })
+    await expect(startDownload(LIST, ['trck_1'])).resolves.toEqual({ state: 'downloading' })
     expect(request).toHaveBeenCalledExactlyOnceWith('/api/downloads', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(LIST),
+      body: JSON.stringify({ ...LIST, selected: ['trck_1'] }),
     })
   })
 
   it('should fail with the message of the API', async () => {
     answer(Response.json({ id: 'DWN-005', message: 'Falta 1 faixa: Auge.' }, { status: 422 }))
-    await expect(startDownload(LIST)).rejects.toThrow(/^Falta 1 faixa: Auge\.$/)
+    await expect(startDownload(LIST, ['trck_1'])).rejects.toThrow(/^Falta 1 faixa: Auge\.$/)
   })
 
   it.each([
@@ -45,7 +45,7 @@ describe('startDownload', () => {
     ['the run cannot be read', new Response('', { status: 202 })],
   ])('should say that it has no contact when %s', async (_, response) => {
     answer(response)
-    const error = await startDownload(LIST).catch((reason: unknown) => reason)
+    const error = await startDownload(LIST, ['trck_1']).catch((reason: unknown) => reason)
 
     expect(error).toBeInstanceOf(Error)
     expect((error as Error).message).toBe(NO_CONTACT)
