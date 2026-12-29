@@ -56,6 +56,7 @@ describe('the page', () => {
     act(() => void stream.dispatchEvent(new MessageEvent('run', { data: JSON.stringify(run) })))
   const field = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Lista do projeto' })
   const button = () => screen.getByRole<HTMLButtonElement>('button', { name: /^Baix/ })
+  const steps = () => screen.getByText('Como conseguir a lista').closest('details')!
   const expectNoRun = () => {
     expect(screen.queryByRole('progressbar')).toBeNull()
     expect(screen.queryByRole('list', { name: 'Faixas' })).toBeNull()
@@ -82,12 +83,14 @@ describe('the page', () => {
     vi.unstubAllGlobals()
   })
 
-  it('should show only the form when nothing ran yet', async () => {
+  it('should show only the form and the open steps when nothing ran yet', async () => {
     await openPage()
     send(null)
 
     expect(field().disabled).toBe(false)
     expect(button().textContent).toBe('Baixar projeto')
+    expect(steps().open).toBe(true)
+    expect(isBefore(field(), steps())).toBe(true)
     expectNoRun()
   })
 
@@ -103,6 +106,8 @@ describe('the page', () => {
     for (const word of ['baixada', 'falhou', 'baixando', 'na fila', NOT_MP3]) {
       expect(screen.getByText(word)).toBeTruthy()
     }
+    expect(steps().open).toBe(false)
+    expect(isBefore(steps(), screen.getByRole('progressbar'))).toBe(true)
     expect(screen.getByText('Ver log').closest('details')!.open).toBe(false)
     expect(screen.queryByText(FOLDER)).toBeNull()
   })

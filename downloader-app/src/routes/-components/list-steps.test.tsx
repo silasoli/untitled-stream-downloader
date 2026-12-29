@@ -1,0 +1,91 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import script from '@/lib/list-script.js?raw'
+import { ListSteps } from './list-steps'
+
+const NOT_COPIED = 'Não foi possível copiar o script. Tente de novo.'
+
+describe('ListSteps', () => {
+  let writeText: ReturnType<typeof vi.fn>
+
+  const details = () => screen.getByText('Como conseguir a lista').closest('details')!
+  const button = () => screen.getByRole('button', { hidden: true })
+  const click = () => act(async () => void fireEvent.click(button()))
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    writeText = vi.fn(async () => undefined)
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('should show the steps in order, and the warning', () => {
+    render(<ListSteps hasRun={false} />)
+
+    expect(screen.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+      'Abra o projeto no seu navegador e recarregue a página.',
+      'Abra o console (F12), cole o script e aperte Enter. Se o navegador bloquear a colagem, siga o aviso que ele mostrar no console.',
+      'Toque todas as faixas do projeto, sem recarregar a página.',
+      'No console, digite listar() e aperte Enter. A lista vai para a área de transferência.',
+      'Cole a lista no campo acima. Os links valem por cerca de 3 horas.',
+    ])
+    expect(
+      screen.getByText(
+        'Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem: não a envie para ninguém.',
+      ),
+    ).toBeTruthy()
+  })
+
+  it('should be open until something runs, and collapsed after', () => {
+    const { rerender } = render(<ListSteps hasRun={false} />)
+    expect(details().open).toBe(true)
+
+    rerender(<ListSteps hasRun />)
+    expect(details().open).toBe(false)
+  })
+
+  it('should stay as the user left it while the run changes', () => {
+    const { rerender } = render(<ListSteps hasRun />)
+    details().open = true
+    rerender(<ListSteps hasRun />)
+    expect(details().open).toBe(true)
+  })
+
+  it('should copy the script, and say so for a moment', async () => {
+    render(<ListSteps hasRun={false} />)
+    expect(button().textContent).toBe('Copiar script')
+
+    await click()
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(script)
+    expect(button().textContent).toBe('Copiado')
+
+    act(() => void vi.advanceTimersByTime(2_000))
+    expect(button().textContent).toBe('Copiar script')
+  })
+
+  it('should count the moment again after another click', async () => {
+    render(<ListSteps hasRun={false} />)
+    await click()
+    act(() => void vi.advanceTimersByTime(1_500))
+    await click()
+    act(() => void vi.advanceTimersByTime(1_500))
+    expect(button().textContent).toBe('Copiado')
+  })
+
+  it('should say that it could not copy, until it can', async () => {
+    writeText.mockRejectedValueOnce(new Error('denied'))
+    render(<ListSteps hasRun={false} />)
+    await click()
+    expect(screen.getByRole('alert').textContent).toBe(NOT_COPIED)
+    expect(button().textContent).toBe('Copiar script')
+
+    await click()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(button().textContent).toBe('Copiado')
+  })
+})

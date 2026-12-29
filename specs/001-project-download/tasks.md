@@ -107,7 +107,7 @@
 **Independent Test**: run the script on a fake page data and a fake record of loads, and check the copied list, the printed text and that it made no request and no click
 
 - [X] T051 [US4] Create the script in `downloader-app/src/lib/list-script.js`, tested as text in `downloader-app/src/lib/list-script.test.ts`: `listar()`, the list of contracts/project-list.md, the texts of the spec, the newest link of each file, a prefetched track, more than 250 loads, a page that is not a project or whose data is of another one, a blocked copy, no link printed, and no request, click, scroll or cookie read (research.md section 3, FR-025, FR-026, US4 scenarios 2 to 6). Before writing it, ask the user for check 2 of quickstart.md and record its result there
-- [ ] T052 [US4] Build "Como conseguir a lista" in `downloader-app/src/routes/-components/list-steps.tsx` and `downloader-app/src/routes/index.tsx`: the steps, the warning, "Copiar script" and "Copiado", open when nothing ran yet and collapsed otherwise (item 3, FR-026, US4 scenario 1)
+- [X] T052 [US4] Build "Como conseguir a lista" in `downloader-app/src/routes/-components/list-steps.tsx` and `downloader-app/src/routes/index.tsx`: the steps, the warning, "Copiar script" and "Copiado", open when nothing ran yet and collapsed otherwise (item 3, FR-026, US4 scenario 1)
 
 **Checkpoint**: the user goes from the site to the files with what the page offers
 

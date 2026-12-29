@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { DownloadForm } from './-components/download-form'
+import { ListSteps } from './-components/list-steps'
 import { OfflineNotice } from './-components/notice'
 import { RunLog } from './-components/run-log'
 import { RunProgress } from './-components/run-progress'
@@ -16,6 +17,7 @@ function HomeComponent() {
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-16">
       <h1 className="text-3xl font-bold">Untitled Downloader</h1>
       <DownloadForm isRunning={run?.state === 'downloading'} />
+      <ListSteps hasRun={run !== null} />
       {isOffline && <OfflineNotice />}
       {run && (
         <>
