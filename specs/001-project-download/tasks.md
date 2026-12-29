@@ -120,8 +120,8 @@
 **Goal**: the user sees the tracks and chooses which ones to download
 
 - [X] T057 [US1] Accept `selected` in `POST /api/downloads` and run only the chosen tracks, in `downloader-api/src/untitled/utils/project-list.ts` and `downloader-api/src/downloads/services/`: positions with gaps, names from the whole list, missing links asked only for the chosen ones (contracts/downloads.md, data-model.md `Run.tracks` and `Track.position`, FR-027, FR-029, US1 scenarios 10 to 12)
-- [ ] T058 [US1] Build the list of tracks to choose in `downloader-app/src/routes/-components/track-picker.tsx`: checkboxes, "Todas as faixas", the count and "sem link" (item 2, FR-029, US1 scenario 9)
-- [ ] T059 [US1] Put it in `downloader-app/src/routes/-components/download-form.tsx` and send `selected`: the button's texts, the choice kept after a refusal and a list of the same project (FR-029, US1 scenarios 9 to 11)
+- [X] T058 [US1] Build the list of tracks to choose in `downloader-app/src/routes/-components/track-picker.tsx`: checkboxes, "Todas as faixas", the count and "sem link" (item 2, FR-029, US1 scenario 9)
+- [ ] T059 [US1] Put it in `downloader-app/src/routes/-components/download-form.tsx` and send `selected`: the button's texts, the choice kept after a refusal and a list of the same project (FR-029, US1 scenarios 9 to 11). End `DWN-005` with the way out, in the spec, `downloader-api/src/downloads/constants/downloads.errors.ts` and its test: "Se preferir, desmarque essas faixas e baixe as outras.", or "essa faixa" with 1
 
 **Checkpoint**: the user archives only what they chose
 
