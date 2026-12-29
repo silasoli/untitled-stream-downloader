@@ -20,6 +20,7 @@ const BODY_SIZE = 64 * 1024;
 export type Answer =
   | 'complete'
   | 'cut'
+  | 'stuck'
   | 'empty'
   | 'refused'
   | 'not-mp3'
@@ -127,6 +128,10 @@ export class FakeAudioServer {
         response.write(audio.subarray(0, audio.length / 2), () =>
           response.destroy(),
         );
+        return;
+      case 'stuck':
+        response.writeHead(200, { 'content-length': audio.length });
+        response.write(audio.subarray(0, audio.length / 2));
         return;
       case 'empty':
         return this.sendAudio(response, Buffer.alloc(0));

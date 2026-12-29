@@ -94,6 +94,17 @@ describe('FakeAudioServer', () => {
       await expect(response.arrayBuffer()).rejects.toThrow();
     });
 
+    it('should send half of the body and then nothing', async () => {
+      server.answer('a1.mp3', 'stuck');
+
+      const response = await fetch(server.linkTo('a1.mp3'), {
+        signal: AbortSignal.timeout(200),
+      });
+
+      expect(response.status).toBe(200);
+      await expect(response.arrayBuffer()).rejects.toThrow('timeout');
+    });
+
     it('should send an empty body', async () => {
       server.answer('a1.mp3', 'empty');
 

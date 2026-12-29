@@ -1,32 +1,17 @@
 import { HttpStatus } from '@nestjs/common';
 import { ErrorEntry } from '../../common/errors/app.error';
 
+// UNT-001, UNT-003 and UNT-005 belonged to the first version: never reused.
 export const UNTITLED_ERRORS = {
-  PROJECT_NOT_OPENED: {
-    id: 'UNT-001',
-    message:
-      'Não foi possível abrir o projeto. Confira o link e se você tem acesso a ele.',
-    status: HttpStatus.BAD_GATEWAY,
-  },
   NO_TRACKS: {
     id: 'UNT-002',
     message: 'Este projeto não tem faixas para baixar.',
     status: HttpStatus.UNPROCESSABLE_ENTITY,
   },
-  BROWSER_NOT_STARTED: {
-    id: 'UNT-003',
-    message: 'Não foi possível abrir o navegador.',
-    status: HttpStatus.INTERNAL_SERVER_ERROR,
-  },
   AUDIO_NOT_IDENTIFIED: {
     id: 'UNT-004',
     message: 'Não foi possível identificar o áudio desta faixa.',
     status: HttpStatus.BAD_GATEWAY,
-  },
-  BROWSER_CLOSED: {
-    id: 'UNT-005',
-    message: 'O navegador foi fechado antes do fim.',
-    status: HttpStatus.INTERNAL_SERVER_ERROR,
   },
   DOWNLOAD_INCOMPLETE: {
     id: 'UNT-006',
@@ -36,6 +21,18 @@ export const UNTITLED_ERRORS = {
   NOT_MP3: {
     id: 'UNT-007',
     message: 'O áudio desta faixa não está em MP3.',
+    status: HttpStatus.BAD_GATEWAY,
+  },
+  LINK_EXPIRED: {
+    id: 'UNT-008',
+    message:
+      'O link desta faixa venceu. Recarregue o projeto no site, rode o script, toque a faixa e cole a nova lista.',
+    status: HttpStatus.BAD_GATEWAY,
+  },
+  VERIFICATION_ASKED: {
+    id: 'UNT-009',
+    message:
+      'O site pediu uma verificação, e o download parou. Tente de novo mais tarde.',
     status: HttpStatus.BAD_GATEWAY,
   },
 } satisfies Record<string, ErrorEntry>;
