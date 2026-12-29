@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { Dirent } from 'node:fs';
 import {
   mkdir,
   readFile,
@@ -23,6 +24,11 @@ export interface ProjectToSave {
   readonly tracks: readonly { readonly id: string; readonly title: string }[];
 }
 
+interface NamedTracks {
+  names: Map<string, string>;
+  savedIds: Set<string>;
+}
+
 interface FoundFolder {
   path: string;
   savedNames: Map<string, string>;
@@ -31,6 +37,8 @@ interface FoundFolder {
 export class ProjectFolder {
   constructor(
     readonly path: string,
+    /** Of the tracks whose file was already there. */
+    readonly savedIds: ReadonlySet<string>,
     private readonly names: ReadonlyMap<string, string>,
   ) {}
 
@@ -47,18 +55,23 @@ export class ProjectFolderService {
     @Inject(DOWNLOADS_OPTIONS) private readonly options: DownloadsOptions,
   ) {}
 
+  /** Ids of the tracks that have a file. It only reads. */
+  findSaved(project: ProjectToSave): Promise<ReadonlySet<string>> {
+    return orNotWritable(async () => {
+      const found = await this.find(project.id);
+      return (await this.nameAll(project, found)).savedIds;
+    });
+  }
+
   /** Finds or creates the project's folder, with the name of every track. */
-  prepare({ id, name, tracks }: ProjectToSave): Promise<ProjectFolder> {
+  prepare(project: ProjectToSave): Promise<ProjectFolder> {
     return orNotWritable(async () => {
       await mkdir(this.options.folder, { recursive: true });
-      const found = await this.find(id);
-      const names = nameTracks(
-        tracks.map((track, index) => ({ ...track, position: index + 1 })),
-        found?.savedNames,
-      );
-      const path = found?.path ?? (await this.create(name));
+      const found = await this.find(project.id);
+      const { names, savedIds } = await this.nameAll(project, found);
+      const path = found?.path ?? (await this.create(project.name));
       try {
-        const content = { id, tracks: Object.fromEntries(names) };
+        const content = { id: project.id, tracks: Object.fromEntries(names) };
         await replaceFile(
           join(path, ID_FILE),
           JSON.stringify(content, null, 2),
@@ -68,12 +81,27 @@ export class ProjectFolderService {
         if (!found) await rmdir(path).catch(() => undefined);
         throw error;
       }
-      return new ProjectFolder(path, names);
+      return new ProjectFolder(path, savedIds, names);
     });
   }
 
+  private async nameAll(
+    { tracks }: ProjectToSave,
+    found: FoundFolder | null,
+  ): Promise<NamedTracks> {
+    const names = nameTracks(
+      tracks.map((track, index) => ({ ...track, position: index + 1 })),
+      found?.savedNames,
+    );
+    const files = found ? await fileNames(found.path) : new Set<string>();
+    const saved = tracks.filter(({ id }) =>
+      files.has(names.get(id)!.toLowerCase()),
+    );
+    return { names, savedIds: new Set(saved.map(({ id }) => id)) };
+  }
+
   private async find(id: string): Promise<FoundFolder | null> {
-    const entries = await readdir(this.options.folder, { withFileTypes: true });
+    const entries = await readEntries(this.options.folder);
     for (const entry of entries) {
       // False for a link too, which could lead out of the downloads.
       if (!entry.isDirectory()) continue;
@@ -95,6 +123,22 @@ export class ProjectFolderService {
       }
     }
   }
+}
+
+/** Nothing when the folder does not exist yet. */
+async function readEntries(folder: string): Promise<Dirent[]> {
+  try {
+    return await readdir(folder, { withFileTypes: true });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
+/** In lower case, as Windows does not tell names apart by case. */
+async function fileNames(folder: string): Promise<Set<string>> {
+  const files = (await readEntries(folder)).filter((entry) => entry.isFile());
+  return new Set(files.map(({ name }) => name.toLowerCase()));
 }
 
 async function readIdFile(

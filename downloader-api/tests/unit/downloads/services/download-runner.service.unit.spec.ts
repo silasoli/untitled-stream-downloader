@@ -38,6 +38,7 @@ describe('DownloadRunnerService', () => {
   /** What the download of each file does, when it is not to work. */
   let failures: Map<string, unknown>;
   let save: jest.Mock<Promise<void>, [string, Buffer]>;
+  let savedIds: Set<string>;
 
   // An address starts with "own:" when it is the track's, as the site's rules
   // are not the runner's business.
@@ -66,6 +67,7 @@ describe('DownloadRunnerService', () => {
   const start = (tracks: ListedTrack[], name = 'Demo') =>
     runner.run({ id: 'abc123', name, tracks }, {
       path: FOLDER,
+      savedIds,
       save,
     } as unknown as ProjectFolder);
   const runAll = async (tracks: ListedTrack[], name?: string) => {
@@ -78,6 +80,7 @@ describe('DownloadRunnerService', () => {
     jest.useFakeTimers();
     events = [];
     failures = new Map();
+    savedIds = new Set();
     save = jest.fn<Promise<void>, [string, Buffer]>((id) => {
       events.push(`save ${id}`);
       return Promise.resolve();
@@ -125,6 +128,33 @@ describe('DownloadRunnerService', () => {
       expect(events).toEqual(['request a.mp3', 'save a']);
     });
 
+    it('should be "skipped" for a saved track, whatever the list says of it', async () => {
+      savedIds = new Set(['a', 'b', 'c', 'd']);
+      await runAll([
+        track('a'),
+        track('b', { url: null }),
+        track('c', { file: null, url: null }),
+        track('d', { url: 'https://evil.example' }),
+        track('e'),
+      ]);
+
+      expect(firstShown().tracks.map((item) => item.state)).toEqual([
+        ...Array<string>(4).fill('skipped'),
+        'queued',
+      ]);
+      expect(firstShown().counts).toMatchObject({ finished: 4, skipped: 4 });
+      expect(events).toEqual(['request e.mp3', 'save e']);
+      expect(reasons()).toEqual(Array(5).fill(null));
+    });
+
+    it('should not save again the audio of a saved track', async () => {
+      savedIds = new Set(['a']);
+      await runAll([track('a'), track('b', { file: 'A.mp3' })]);
+
+      expect(states()).toEqual(['skipped', 'failed']);
+      expect(events).toEqual([]);
+    });
+
     it('should queue an expired link until its turn', async () => {
       const done = start([track('a', { url: 'own:expired' })]);
       expect(firstShown().tracks[0].state).toBe('queued');
@@ -142,7 +172,7 @@ describe('DownloadRunnerService', () => {
 
   describe('the missing tracks', () => {
     const missing = (...tracks: ListedTrack[]) =>
-      runner.missingTracks({ id: 'abc123', name: 'Demo', tracks });
+      runner.missingTracks({ id: 'abc123', name: 'Demo', tracks }, savedIds);
 
     it('should be the ones with no link or an expired one, in order', () => {
       expect(
@@ -165,6 +195,17 @@ describe('DownloadRunnerService', () => {
           track('d', { url: 'https://evil.example' }),
         ),
       ).toEqual([]);
+    });
+
+    it('should leave out the saved ones', () => {
+      savedIds = new Set(['a', 'b']);
+      expect(
+        missing(
+          track('a', { url: null }),
+          track('b', { url: 'own:expired' }),
+          track('c', { url: null }),
+        ),
+      ).toEqual(['Track c']);
     });
 
     it('should tell a track with no title by its position', () => {

@@ -33,12 +33,14 @@ export class DownloadsService {
       throw new AppError(DOWNLOADS_ERRORS.RUN_IN_PROGRESS);
     }
     const list = readList(body);
-    const missing = this.runner.missingTracks(list);
-    if (missing.length) throw new AppError(incompleteListError(missing));
 
     // Taken before the first await: two quick requests would both pass.
     this.isPreparing = true;
     try {
+      const savedIds = await this.folders.findSaved(list);
+      const missing = this.runner.missingTracks(list, savedIds);
+      if (missing.length) throw new AppError(incompleteListError(missing));
+
       const folder = await this.folders.prepare(list);
       void this.runner.run(list, folder);
       return this.state.current;

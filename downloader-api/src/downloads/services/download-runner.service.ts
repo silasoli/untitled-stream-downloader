@@ -27,8 +27,11 @@ export class DownloadRunnerService {
    * Titles of the tracks that still need a link. One that cannot be identified
    * is not among them: playing it again would not help.
    */
-  missingTracks({ tracks }: ProjectList): string[] {
-    const firstTracks = this.settle(tracks);
+  missingTracks(
+    { tracks }: ProjectList,
+    savedIds: ReadonlySet<string>,
+  ): string[] {
+    const firstTracks = this.settle(tracks, savedIds);
     return tracks.flatMap((track, index) => {
       const isReady =
         firstTracks[index].state !== 'queued' ||
@@ -42,7 +45,7 @@ export class DownloadRunnerService {
    * never kept in the service, so its links are gone when the run ends.
    */
   async run(list: ProjectList, folder: ProjectFolder): Promise<void> {
-    const firstTracks = this.settle(list.tracks);
+    const firstTracks = this.settle(list.tracks, folder.savedIds);
     this.state.start({
       name: list.name.trim() || UNNAMED_PROJECT,
       folder: folder.path,
@@ -76,7 +79,10 @@ export class DownloadRunnerService {
     this.state.finish();
   }
 
-  private settle(tracks: readonly ListedTrack[]): FirstTrack[] {
+  private settle(
+    tracks: readonly ListedTrack[],
+    savedIds: ReadonlySet<string>,
+  ): FirstTrack[] {
     const files = new Set<string>();
     return tracks.map((track): FirstTrack => {
       const { title, url } = track;
@@ -87,6 +93,7 @@ export class DownloadRunnerService {
         (url === null || this.audio.hasOwnLink(track));
       if (file !== undefined) files.add(file);
 
+      if (savedIds.has(track.id)) return { title, state: 'skipped' };
       if (!isIdentified) {
         const reason = UNTITLED_ERRORS.AUDIO_NOT_IDENTIFIED.message;
         return { title, state: 'failed', reason };

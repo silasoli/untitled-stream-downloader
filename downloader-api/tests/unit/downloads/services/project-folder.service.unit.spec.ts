@@ -241,6 +241,84 @@ describe('ProjectFolderService', () => {
     });
   });
 
+  describe('finding the saved tracks', () => {
+    const savedOf = async (overrides?: object) => [
+      ...(await service.findSaved(project(overrides))),
+    ];
+
+    it('should find none, and create nothing, before the first run', async () => {
+      expect(await savedOf()).toEqual([]);
+      expect(existsSync(downloads)).toBe(false);
+
+      mkdirSync(downloads);
+      expect(await savedOf()).toEqual([]);
+      expect(readdirSync(downloads)).toEqual([]);
+    });
+
+    it('should find the tracks whose file exists, by their id', async () => {
+      const folder = await service.prepare(project());
+      await folder.save('t2', AUDIO);
+
+      expect(await savedOf()).toEqual(['t2']);
+      expect([...(await service.prepare(project())).savedIds]).toEqual(['t2']);
+    });
+
+    it('should use the name of the earlier run, in any order and title', async () => {
+      const folder = await service.prepare(
+        project({
+          tracks: [
+            { id: 't1', title: 'Intro' },
+            { id: 't2', title: 'Intro' },
+          ],
+        }),
+      );
+      await folder.save('t2', AUDIO);
+
+      const tracks = [
+        { id: 't2', title: 'Renamed' },
+        { id: 't1', title: 'Intro' },
+      ];
+      expect(await savedOf({ tracks })).toEqual(['t2']);
+    });
+
+    it('should not write in the folder', async () => {
+      await service.prepare(project());
+      const before = idFileOf('Demo');
+      await savedOf({ tracks: [{ id: 't3', title: 'New' }] });
+
+      expect(idFileOf('Demo')).toEqual(before);
+    });
+
+    it('should not take a partial file nor a folder for a saved track', async () => {
+      const { path } = await service.prepare(project());
+      writeFileSync(join(path, 'Intro.mp3.part'), AUDIO);
+      mkdirSync(join(path, 'Fim.mp3'));
+
+      expect(await savedOf()).toEqual([]);
+    });
+
+    it('should tell names apart like Windows does', async () => {
+      const { path } = await service.prepare(project());
+      writeFileSync(join(path, 'INTRO.MP3'), AUDIO);
+
+      expect(await savedOf()).toEqual(['t1']);
+    });
+
+    it('should not find the files of another project', async () => {
+      const folder = await service.prepare(project());
+      await folder.save('t1', AUDIO);
+
+      expect(await savedOf({ id: 'other' })).toEqual([]);
+    });
+
+    it('should say so when the downloads cannot be read', async () => {
+      writeFileSync(downloads, 'a file in its place');
+      expect(await responseOf(service.findSaved(project()))).toEqual(
+        NOT_WRITABLE,
+      );
+    });
+  });
+
   describe('when it cannot write', () => {
     it('should say so when the downloads folder cannot be created', async () => {
       writeFileSync(downloads, 'a file in its place');

@@ -158,6 +158,26 @@ describe('/api/downloads', () => {
       expect((await app.post().send(app.listOf(complete))).status).toBe(202);
     });
 
+    it('should not wait for a track that is already saved, nor download it', async () => {
+      const events = await app.openEvents();
+      await app.post().send(app.listOf([{ file: 'a.mp3' }]));
+      await events.waitForEnd();
+      const list = app.listOf([
+        { file: 'a.mp3', url: null },
+        { file: 'b.mp3' },
+      ]);
+
+      expect((await app.post().send(list)).status).toBe(202);
+      const last = await events.waitForRun(
+        (run) => run?.state === 'finished' && run.counts.total === 2,
+      );
+      expect(last?.counts).toMatchObject({ downloaded: 1, skipped: 1 });
+      expect(app.audio.requests.map(({ file }) => file)).toEqual([
+        'a.mp3',
+        'b.mp3',
+      ]);
+    });
+
     it('should not wait for a track that cannot be identified', async () => {
       const list = app.listOf([
         { file: 'a.mp3' },
