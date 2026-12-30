@@ -130,13 +130,15 @@
     return { ready: ready.length, total: tracks.length, missing: missing.length }
   }
 
-  const waitForTrackKey = (key, prevCacheSize, timeoutMs = 8000) =>
+  // The browser records an audio only once it has loaded. A new link may be the
+  // next track's, loaded in advance, so it counts only when the key is unknown.
+  const waitForTrackKey = (key, prevCacheSize, timeoutMs = 20000) =>
     new Promise((resolve) => {
       const start = performance.now()
       const check = () => {
         syncFromPerformance()
         const foundSpecific = key && state.linkCache.has(key)
-        const foundAnyNew = state.linkCache.size > prevCacheSize
+        const foundAnyNew = !key && state.linkCache.size > prevCacheSize
         if (foundSpecific || foundAnyNew || state.abort || performance.now() - start >= timeoutMs) {
           resolve(Boolean(foundSpecific || foundAnyNew))
           return
@@ -148,7 +150,7 @@
 
   const clickTracks = async ({
     minDelayMs = 900,
-    timeoutPerTrackMs = 8000,
+    timeoutPerTrackMs = 20000,
     retriesForMissing = 1,
     onlyMissing = true,
   } = {}) => {
@@ -212,7 +214,7 @@
         const prevSize = state.linkCache.size
         lastBtn.scrollIntoView({ behavior: 'instant', block: 'center' })
         lastBtn.click()
-        await waitForTrackKey(key, prevSize, 12000)
+        await waitForTrackKey(key, prevSize)
       }
     }
 

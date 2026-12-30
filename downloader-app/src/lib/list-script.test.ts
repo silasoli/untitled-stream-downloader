@@ -40,6 +40,9 @@ class FakePage {
   limit = 250
   /** Loads the clicked track and the next one, as the site's player does. */
   plays = false
+  /** How long an audio takes to load, by file. The others load at once. */
+  slow: Record<string, number> = {}
+  private readonly arrivals: Array<{ at: number; address: string }> = []
   now = 0
   readonly clickedAt: number[] = []
   readonly forbidden: string[] = []
@@ -93,8 +96,20 @@ class FakePage {
   private play(id: string) {
     const index = this.data.tracks.findIndex((track: { id: string }) => track.id === id)
     for (const track of this.data.tracks.slice(index, index + 2)) {
-      const address = linkTo(track.audio_fallback_url.split('/').pop())
-      if (!this.loads.includes(address)) this.load(address)
+      const file = track.audio_fallback_url.split('/').pop()
+      const address = linkTo(file)
+      const isKnown =
+        this.loads.includes(address) || this.arrivals.some((it) => it.address === address)
+      if (!isKnown) this.arrivals.push({ at: this.now + (this.slow[file] ?? 0), address })
+    }
+    this.receive()
+  }
+
+  /** The browser records an audio only once it has loaded. */
+  private receive() {
+    for (const arrival of this.arrivals.filter(({ at }) => at <= this.now)) {
+      this.arrivals.splice(this.arrivals.indexOf(arrival), 1)
+      this.load(arrival.address)
     }
   }
 
@@ -187,6 +202,7 @@ class FakePage {
         const next = this.timers.shift()
         if (!next) break
         this.now += Math.max(next.delay, 200)
+        this.receive()
         next.fn()
       }
       await Promise.resolve()
@@ -263,6 +279,33 @@ describe('the collector script that clicks tracks and prints minified JSON', () 
       ])
       expect(page.printed.at(-1)).toBe('With link: 3 of 3')
       expect(page.warned).toEqual([])
+    })
+
+    it.each([1, 2, 3])(
+      'should wait for the audio of track %i when it is slow, in a single run',
+      async (number) => {
+        page.slow = { [`a${number}.mp3`]: 12_000 }
+        await page.run()
+
+        expect(linksOf(page.printedPayload)).not.toContain(null)
+        expect(page.printed.at(-1)).toBe('With link: 3 of 3')
+      },
+    )
+
+    it('should not go to the next track before the clicked one has loaded', async () => {
+      page.slow = { 'a1.mp3': 5_000 }
+      await page.run()
+
+      expect(page.clicks).toEqual(['trck_1', 'trck_2', 'trck_3'])
+      expect(page.clickedAt[1] - page.clickedAt[0]).toBeGreaterThanOrEqual(5_000)
+    })
+
+    it('should not wait forever for an audio that never loads', async () => {
+      page.slow = { 'a2.mp3': Infinity }
+      await page.run()
+
+      expect(linksOf(page.printedPayload)).toEqual([linkTo('a1.mp3'), null, linkTo('a3.mp3')])
+      expect(page.now).toBeLessThan(120_000)
     })
 
     it('should pause between two clicks', async () => {

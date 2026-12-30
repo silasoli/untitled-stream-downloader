@@ -280,7 +280,8 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
 **Getting the list**
 
 - **FR-025**: The script MUST click the project's tracks one at a time, with a pause between them, skip
-  the ones that already have a link, and stop when the user asks. It reads the page's data and the
+  the ones that already have a link, and stop when the user asks. After a click it MUST wait for the audio of
+  that track, up to 20 seconds, before it goes on. It reads the page's data and the
   links that the player loads, and may ask the browser to keep a longer record of what it loads. It MUST
   NOT make requests of its own, and MUST NOT read cookies or anything else of the user's session.
 - **FR-026**: The page MUST have a "Como conseguir a lista" section with the steps, a button that
