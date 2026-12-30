@@ -39,7 +39,8 @@ terminal. Next time, only `npm start` is needed.
 
 ## Download a project
 
-1. **Get the list.** Open the project in your own browser and reload the page.
+1. **Get the list.** Open the project in your own browser, reload the page and
+   click the project's cover to open it.
    In the app, "Como conseguir a lista" has the steps and the "Copiar script"
    button. Paste the script in the console (`F12`) of the project's page. It
    clicks the tracks one by one and, at the end, prints one line that starts

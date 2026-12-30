@@ -1,13 +1,37 @@
 import { Check, Copy, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useCopyScript } from '../useCopyScript'
+import {
+  ConsolePicture,
+  CopyPicture,
+  CoverPicture,
+  PastePicture,
+  ReloadPicture,
+  TracksPicture,
+} from './step-pictures'
 
 const STEPS = [
-  'Abra o projeto no seu navegador e recarregue a página.',
-  'Abra o console (F12), cole o script e aperte Enter. Se o navegador bloquear a colagem, siga o aviso que ele mostrar no console.',
-  'Espere o script clicar em todas as faixas, sem recarregar nem sair da página. Para parar antes, digite __stopCollection() no console e aperte Enter.',
-  'No fim, o console mostra a lista: uma linha que começa com {. Copie essa linha inteira. Se ela aparecer cortada, use o botão de copiar no fim dela.',
-  'Cole a lista no campo acima. Os links valem por cerca de 3 horas.',
+  { text: 'Abra o projeto no seu navegador e recarregue a página.', Picture: ReloadPicture },
+  {
+    text: 'Clique na capa do projeto, onde diz “click anywhere to open”, e espere a lista de faixas aparecer.',
+    Picture: CoverPicture,
+  },
+  {
+    text: 'Abra o console (F12), cole o script e aperte Enter. Se o navegador bloquear a colagem, siga o aviso que ele mostrar no console.',
+    Picture: ConsolePicture,
+  },
+  {
+    text: 'Espere o script clicar em todas as faixas, sem recarregar nem sair da página. Para parar antes, digite __stopCollection() no console e aperte Enter.',
+    Picture: TracksPicture,
+  },
+  {
+    text: 'No fim, o console mostra a lista: uma linha que começa com {. Copie essa linha inteira. Se ela aparecer cortada, use o botão de copiar no fim dela.',
+    Picture: CopyPicture,
+  },
+  {
+    text: 'Cole a lista no campo acima. Os links valem por cerca de 3 horas.',
+    Picture: PastePicture,
+  },
 ]
 
 interface ListStepsProps {
@@ -23,9 +47,14 @@ export function ListSteps({ hasRun }: ListStepsProps) {
     <details open={!hasRun} className="rounded-lg border px-4 py-3">
       <summary className="cursor-pointer font-medium">Como conseguir a lista</summary>
       <div className="mt-3 space-y-4 text-sm">
-        <ol className="list-decimal space-y-2 pl-5 marker:text-muted-foreground">
-          {STEPS.map((step) => (
-            <li key={step}>{step}</li>
+        <ol className="list-decimal space-y-4 pl-5 marker:text-muted-foreground">
+          {STEPS.map(({ text, Picture }) => (
+            <li key={text}>
+              <div className="flex flex-col gap-3 align-top sm:flex-row sm:justify-between">
+                <p className="min-w-0 break-words">{text}</p>
+                <Picture />
+              </div>
+            </li>
           ))}
         </ol>
         <p

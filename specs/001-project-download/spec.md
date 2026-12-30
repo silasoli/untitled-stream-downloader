@@ -385,7 +385,7 @@ only for failures. From top to bottom:
    **Where to save**: below the tracks, only while the page keeps a list, two fields: "Salvar em", with the
    full path, and "Nome da pasta", with the project's name. Emptied, they mean the default.
 3. **"Como conseguir a lista"**: a section below the form, open when nothing ran yet and collapsed
-   otherwise, with numbered steps, the yellow warning about the script, the "Copiar script" button, which
+   otherwise, with numbered steps, each with a small picture drawn for the app, the yellow warning about the script, the "Copiar script" button, which
    reads "Copiado" for a moment after a click, and the warning about links.
 4. **Lost contact**: a highlighted yellow box above the progress, shown only while the page has no
    contact with the app. The last known state stays visible below it.
@@ -416,10 +416,11 @@ if any, stays.
 | Steps in "Como conseguir a lista" |
 | --- |
 | 1. "Abra o projeto no seu navegador e recarregue a página." |
-| 2. "Abra o console (F12), cole o script e aperte Enter. Se o navegador bloquear a colagem, siga o aviso que ele mostrar no console." |
-| 3. "Espere o script clicar em todas as faixas, sem recarregar nem sair da página. Para parar antes, digite __stopCollection() no console e aperte Enter." |
-| 4. "No fim, o console mostra a lista: uma linha que começa com {. Copie essa linha inteira. Se ela aparecer cortada, use o botão de copiar no fim dela." |
-| 5. "Cole a lista no campo acima. Os links valem por cerca de 3 horas." |
+| 2. "Clique na capa do projeto, onde diz “click anywhere to open”, e espere a lista de faixas aparecer." |
+| 3. "Abra o console (F12), cole o script e aperte Enter. Se o navegador bloquear a colagem, siga o aviso que ele mostrar no console." |
+| 4. "Espere o script clicar em todas as faixas, sem recarregar nem sair da página. Para parar antes, digite __stopCollection() no console e aperte Enter." |
+| 5. "No fim, o console mostra a lista: uma linha que começa com {. Copie essa linha inteira. Se ela aparecer cortada, use o botão de copiar no fim dela." |
+| 6. "Cole a lista no campo acima. Os links valem por cerca de 3 horas." |
 | Warning about the script: "O script clica nas faixas do site por você, e o uso dele é responsabilidade sua. Se o site pedir uma verificação, pare o script." |
 | Warning about links: "Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem: não a envie para ninguém." |
 
@@ -450,6 +451,7 @@ if any, stays.
 | End | The list in one line, "Missing tracks:" with the position and title of the ones without a link, when there are any, and "With link: 36 of 38" |
 | Stopped by the user | "Collection stop requested." |
 | Data of another project | "This page still holds the data of another project. Reload it and run the script again." |
+| Project not opened yet, its cover still there | "The tracks are not on the page yet. Click the project cover to open it and run the script again." |
 | Page not recognized | "Could not read project/tracks from __remixContext." |
 
 | Event in the log | Text |

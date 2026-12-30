@@ -10,6 +10,7 @@ describe('ListSteps', () => {
 
   const details = () => screen.getByText('Como conseguir a lista').closest('details')!
   const button = () => screen.getByRole('button', { hidden: true })
+  const steps = () => screen.getAllByRole('listitem')
   const click = () => act(async () => void fireEvent.click(button()))
 
   beforeEach(() => {
@@ -27,8 +28,9 @@ describe('ListSteps', () => {
   it('should show the steps in order, and the warning', () => {
     render(<ListSteps hasRun={false} />)
 
-    expect(screen.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+    expect(steps().map((step) => step.querySelector('p')!.textContent)).toEqual([
       'Abra o projeto no seu navegador e recarregue a página.',
+      'Clique na capa do projeto, onde diz “click anywhere to open”, e espere a lista de faixas aparecer.',
       'Abra o console (F12), cole o script e aperte Enter. Se o navegador bloquear a colagem, siga o aviso que ele mostrar no console.',
       'Espere o script clicar em todas as faixas, sem recarregar nem sair da página. Para parar antes, digite __stopCollection() no console e aperte Enter.',
       'No fim, o console mostra a lista: uma linha que começa com {. Copie essa linha inteira. Se ela aparecer cortada, use o botão de copiar no fim dela.',
@@ -39,6 +41,16 @@ describe('ListSteps', () => {
         'Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem: não a envie para ninguém.',
       ),
     ).toBeTruthy()
+  })
+
+  it('should have a picture in every step, left out for who hears the page', () => {
+    render(<ListSteps hasRun={false} />)
+
+    for (const step of steps()) {
+      expect(step.querySelectorAll('svg')).toHaveLength(1)
+      expect(step.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
+    }
+    expect(steps()[1].querySelector('svg')!.textContent).toContain('click anywhere to open')
   })
 
   it('should warn that the script clicks for the user, before the button', () => {

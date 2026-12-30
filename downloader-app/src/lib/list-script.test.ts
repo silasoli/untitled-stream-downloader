@@ -415,6 +415,16 @@ describe('the collector script that clicks tracks and prints minified JSON', () 
     expect(page.printedPayload).toBeNull()
   })
 
+  it('should ask to open the project when its cover still hides the tracks', async () => {
+    page = new FakePage([trackOf(1), trackOf(2)], {}, [])
+    await page.run()
+
+    expect(page.warned).toEqual([
+      'The tracks are not on the page yet. Click the project cover to open it and run the script again.',
+    ])
+    expect(page.printed).toEqual([])
+  })
+
   it('should click and print nothing when the data is of another project', async () => {
     page.load(linkTo('a1.mp3'))
     page.location.pathname = '/library/project/other456'

@@ -160,6 +160,16 @@
     const tracksMeta = projectData?.tracks || []
     let buttons = []
 
+    const hasButtons = document.querySelectorAll(
+      'button[data-testid="project-detail-track-button"]',
+    ).length
+    if (tracksMeta.length && !hasButtons) {
+      console.warn(
+        'The tracks are not on the page yet. Click the project cover to open it and run the script again.',
+      )
+      return { ready: 0, total: 0 }
+    }
+
     for (let attempt = 0; attempt <= retriesForMissing; attempt++) {
       if (state.abort || isOtherProject()) break
 
