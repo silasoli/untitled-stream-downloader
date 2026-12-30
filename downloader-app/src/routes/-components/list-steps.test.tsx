@@ -9,7 +9,7 @@ describe('ListSteps', () => {
   let writeText: ReturnType<typeof vi.fn>
 
   const details = () => screen.getByText('Como conseguir a lista').closest('details')!
-  const button = () => screen.getByRole('button', { hidden: true })
+  const button = () => screen.getByRole('button', { name: /^Copia/, hidden: true })
   const steps = () => screen.getAllByRole('listitem')
   const click = () => act(async () => void fireEvent.click(button()))
 

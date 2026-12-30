@@ -1,7 +1,8 @@
-import { Check, ChevronDown, CircleQuestionMark, Copy, TriangleAlert } from 'lucide-react'
+import { ChevronDown, CircleQuestionMark, TriangleAlert } from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { useCopyScript } from '../useCopyScript'
+import { CopyScript } from './copy-script'
 import {
   ConsolePicture,
   CopyPicture,
@@ -10,6 +11,7 @@ import {
   ReloadPicture,
   TracksPicture,
 } from './step-pictures'
+import { StepsDialog } from './steps-dialog'
 
 export const STEPS_ID = 'list-steps'
 
@@ -54,8 +56,9 @@ interface ListStepsProps {
 }
 
 export function ListSteps({ isOpen, onToggle, isCompact }: ListStepsProps) {
-  const { copyScript, isCopied, hasFailed } = useCopyScript()
-  const Icon = isCopied ? Check : Copy
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  // Kept here, so that who closes it to do a step comes back to the same one.
+  const [step, setStep] = useState(0)
 
   return (
     // React writes `open` only when it changes, so the user can still toggle it.
@@ -110,26 +113,25 @@ export function ListSteps({ isOpen, onToggle, isCompact }: ListStepsProps) {
             ? 'O script clica nas faixas por você. O uso é de sua responsabilidade.'
             : 'O script clica nas faixas do site por você, e o uso dele é responsabilidade sua. Se o site pedir uma verificação, pare o script.'}
         </p>
-        <Button
-          type="button"
-          variant="outline"
-          className={cn(isCompact && 'w-full')}
-          onClick={copyScript}
-        >
-          <Icon aria-hidden="true" />
-          {isCopied ? 'Copiado' : 'Copiar script'}
-        </Button>
-        {hasFailed && (
-          <p role="alert" className="text-destructive">
-            Não foi possível copiar o script. Tente de novo.
-          </p>
-        )}
+        <CopyScript className={cn(isCompact && 'flex-1')}>
+          <Button
+            type="button"
+            variant="outline"
+            className={cn(isCompact && 'flex-1')}
+            onClick={() => setIsDialogOpen(true)}
+          >
+            Saber mais
+          </Button>
+        </CopyScript>
         <p className={cn('text-muted-foreground', isCompact && 'text-xs')}>
           {isCompact
             ? 'Use apenas listas que você copiou. Os links expiram em ~3 horas.'
             : 'Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem: não a envie para ninguém.'}
         </p>
       </div>
+      {isDialogOpen && (
+        <StepsDialog step={step} onStepChange={setStep} onClose={() => setIsDialogOpen(false)} />
+      )}
     </details>
   )
 }

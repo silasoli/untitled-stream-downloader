@@ -289,6 +289,7 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
   that running it is their responsibility. The script MUST link each audio to its track by the audio's
   file name, never by the order in which it was loaded. It takes the project's name and tracks from the
   page's data, and its id from the address, and MUST print no list when the two are of different projects.
+  A button "Saber mais", beside the one that copies, MUST open the steps in a dialog, one at a time.
 
 **Downloading**
 
@@ -400,6 +401,11 @@ screen, and an error is brought into view. From top to bottom:
    reads "Copiado" for a moment after a click, and the warning about links.
    With a list or a run it goes to the left column, below what is there, with shorter texts and no pictures. On a
    narrow screen it comes after the tracks.
+   **"Saber mais"** opens a dialog, "Como conseguir a lista do projeto", with one step at a time: its picture, large,
+   its text and a warning, and the button that copies the script up to step 3. The row of the 6 steps leads straight
+   to any of them. "Voltar" and "Próximo passo" go through them, and so does "Avançar (2/6)" at the bottom, which a
+   narrow screen does not show. "Fechar", "Cancelar", Esc or a click outside close it, and it opens again at the same
+   step. After the last one it starts over.
 4. **Lost contact**: a highlighted yellow box above the progress, shown only while the page has no
    contact with the app. The last known state stays visible below it.
 5. **Progress**: the project's name as a heading, the count at the right, and the bar, drawn as a sound wave that
