@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { startDownload } from '@/lib/api'
+import { startDownload, type Destination } from '@/lib/api'
 import type { ProjectList } from '@/lib/project-list'
 
 /**
@@ -11,11 +11,15 @@ export function useStartDownload() {
   const [error, setError] = useState<string | null>(null)
 
   /** Tells whether the run was accepted. */
-  const start = async (list: ProjectList, selected: string[]): Promise<boolean> => {
+  const start = async (
+    list: ProjectList,
+    selected: string[],
+    destination: Destination,
+  ): Promise<boolean> => {
     setIsStarting(true)
     setError(null)
     try {
-      await startDownload(list, selected)
+      await startDownload(list, selected, destination)
       return true
     } catch (reason) {
       setError((reason as Error).message)

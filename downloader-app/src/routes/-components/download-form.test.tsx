@@ -66,6 +66,7 @@ describe('DownloadForm', () => {
 
   afterEach(() => {
     cleanup()
+    localStorage.clear()
     vi.unstubAllGlobals()
   })
 
@@ -256,6 +257,131 @@ describe('DownloadForm', () => {
       paste(textOf([LINK_1, LINK_2], { id: 'other' }))
 
       expect(chosen()).toEqual([true, true])
+    })
+  })
+
+  describe('where to save', () => {
+    const DEFAULT = 'C:\\app\\downloads'
+    const place = () => screen.queryByRole<HTMLInputElement>('textbox', { name: 'Salvar em' })
+    const name = () => screen.queryByRole<HTMLInputElement>('textbox', { name: 'Nome da pasta' })
+    const write = (input: HTMLInputElement | null, value: string) =>
+      fireEvent.change(input!, { target: { value } })
+    const sent = (call = 0) => JSON.parse(request.mock.calls[call][1].body)
+    const show = () => render(<DownloadForm isRunning={false} defaultPlace={DEFAULT} />)
+
+    it('should be asked only while there is a list, already filled in', () => {
+      show()
+      expect(place()).toBeNull()
+      expect(name()).toBeNull()
+
+      paste(textOf([LINK_1]))
+      expect(place()!.value).toBe(DEFAULT)
+      expect(name()!.value).toBe('TETO')
+    })
+
+    it('should send what the user wrote', async () => {
+      show()
+      paste(textOf([LINK_1]))
+      write(place(), 'D:\\Músicas')
+      write(name(), 'Verão')
+      await submit()
+
+      expect(sent()).toMatchObject({ place: 'D:\\Músicas', folderName: 'Verão' })
+    })
+
+    it.each(['', '  '])('should leave the default to the API when they are %j', async (empty) => {
+      show()
+      paste(textOf([LINK_1]))
+      write(place(), empty)
+      write(name(), empty)
+      expect(place()!.value).toBe(empty)
+      await submit()
+
+      expect(sent()).not.toHaveProperty('place')
+      expect(sent()).not.toHaveProperty('folderName')
+    })
+
+    it('should remember the place of an accepted run, and not the name', async () => {
+      const { unmount } = show()
+      paste(textOf([LINK_1]))
+      write(place(), 'D:\\Músicas')
+      write(name(), 'Verão')
+      await submit()
+      paste(textOf([LINK_1], { id: 'other', project: 'Outro' }))
+      expect(place()!.value).toBe('D:\\Músicas')
+      expect(name()!.value).toBe('Outro')
+
+      unmount()
+      show()
+      paste(textOf([LINK_1]))
+      expect(place()!.value).toBe('D:\\Músicas')
+    })
+
+    it('should go back to the default once the field is emptied', async () => {
+      localStorage.setItem('place', 'D:\\Músicas')
+      show()
+      paste(textOf([LINK_1]))
+      write(place(), '')
+      await submit()
+      paste(textOf([LINK_1]))
+
+      expect(place()!.value).toBe(DEFAULT)
+    })
+
+    it('should keep what was written, and not remember it, after a refusal', async () => {
+      request.mockResolvedValueOnce(
+        Response.json({ id: 'DWN-007', message: 'Escreva o caminho.' }, { status: 422 }),
+      )
+      show()
+      paste(textOf([LINK_1]))
+      write(place(), 'Músicas')
+      write(name(), 'Verão')
+      await submit()
+
+      expect(alert()).toBe('Escreva o caminho.')
+      expect(place()!.value).toBe('Músicas')
+      expect(name()!.value).toBe('Verão')
+      expect(localStorage.length).toBe(0)
+    })
+
+    it('should keep the name for a list of the same project, and not for another', () => {
+      show()
+      paste(textOf([LINK_1, null]))
+      write(name(), 'Verão')
+      paste(textOf([null, LINK_2]))
+      expect(name()!.value).toBe('Verão')
+
+      paste(textOf([LINK_1], { id: 'other', project: 'Outro' }))
+      expect(name()!.value).toBe('Outro')
+    })
+
+    it('should forget what was written once cleared', async () => {
+      show()
+      paste(textOf([LINK_1]))
+      write(place(), 'D:\\Músicas')
+      write(name(), 'Verão')
+      await clear()
+      paste(textOf([LINK_1]))
+
+      expect(place()!.value).toBe(DEFAULT)
+      expect(name()!.value).toBe('TETO')
+    })
+
+    it('should still work when the browser stores nothing', async () => {
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('blocked')
+      })
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('blocked')
+      })
+      show()
+      paste(textOf([LINK_1]))
+      write(place(), 'D:\\Músicas')
+      await submit()
+      vi.restoreAllMocks()
+
+      expect(alert()).toBeNull()
+      expect(field().value).toBe('')
     })
   })
 

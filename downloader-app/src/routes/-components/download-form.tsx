@@ -2,9 +2,11 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { readLastPlace, rememberPlace } from '@/lib/last-place'
 import { countLinks, readPastedList, type ProjectList } from '@/lib/project-list'
 import { useClearRun } from '../useClearRun'
 import { useStartDownload } from '../useStartDownload'
+import { DestinationFields } from './destination-fields'
 import { TrackPicker } from './track-picker'
 
 const FIELD_ID = 'project-list'
@@ -13,14 +15,19 @@ const ERROR_ID = 'project-list-error'
 interface DownloadFormProps {
   isRunning: boolean
   hasRun?: boolean
+  defaultPlace?: string
 }
 
-export function DownloadForm({ isRunning, hasRun = false }: DownloadFormProps) {
+export function DownloadForm({ isRunning, hasRun = false, defaultPlace = '' }: DownloadFormProps) {
   const [list, setList] = useState<ProjectList | null>(null)
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set())
+  // Null until the user writes, so that an emptied field stays empty.
+  const [writtenPlace, setWrittenPlace] = useState<string | null>(null)
+  const [writtenName, setWrittenName] = useState<string | null>(null)
   const [readError, setReadError] = useState<string | null>(null)
   const { start, isStarting, error: startError, clearError: clearStartError } = useStartDownload()
   const { clear: clearRun, isClearing, error: clearRunError, clearError } = useClearRun()
+  const place = writtenPlace ?? (readLastPlace() || defaultPlace)
   const isBusy = isRunning || isStarting
   const error = readError ?? startError ?? clearRunError
   const selected = list?.tracks.filter(({ id }) => selectedIds.has(id)) ?? []
@@ -31,9 +38,15 @@ export function DownloadForm({ isRunning, hasRun = false }: DownloadFormProps) {
     clearError()
   }
 
+  const dropList = () => {
+    setList(null)
+    setWrittenPlace(null)
+    setWrittenName(null)
+  }
+
   const clear = async () => {
     clearErrors()
-    setList(null)
+    dropList()
     if (hasRun) await clearRun()
   }
 
@@ -43,6 +56,7 @@ export function DownloadForm({ isRunning, hasRun = false }: DownloadFormProps) {
     setReadError('error' in result ? result.error : null)
     if ('list' in result) {
       setSelectedIds(chooseTracks(result.list, list, selectedIds))
+      if (result.list.id !== list?.id) setWrittenName(null)
       setList(result.list)
     }
   }
@@ -54,8 +68,11 @@ export function DownloadForm({ isRunning, hasRun = false }: DownloadFormProps) {
     const isAccepted = await start(
       list,
       selected.map(({ id }) => id),
+      { place: place.trim() || undefined, folderName: writtenName?.trim() || undefined },
     )
-    if (isAccepted) setList(null)
+    if (!isAccepted) return
+    rememberPlace(place.trim() === defaultPlace ? '' : place.trim())
+    dropList()
   }
 
   return (
@@ -112,6 +129,17 @@ export function DownloadForm({ isRunning, hasRun = false }: DownloadFormProps) {
           disabled={isBusy}
         />
       )}
+      {list && (
+        <DestinationFields
+          place={place}
+          defaultPlace={defaultPlace}
+          onPlaceChange={setWrittenPlace}
+          name={writtenName ?? nameOf(list)}
+          defaultName={nameOf(list)}
+          onNameChange={setWrittenName}
+          disabled={isBusy}
+        />
+      )}
     </form>
   )
 }
@@ -132,8 +160,11 @@ function describeAction(count: number, total: number): string {
   return count === 1 ? 'Baixar 1 faixa' : `Baixar ${count} faixas`
 }
 
+function nameOf(list: ProjectList): string {
+  return list.project?.trim() || 'Projeto sem nome'
+}
+
 function describe(list: ProjectList): string {
-  const name = list.project?.trim() || 'Projeto sem nome'
   const total = list.tracks.length
-  return `${name}: ${countLinks(list)} de ${total} ${total === 1 ? 'faixa' : 'faixas'} com link`
+  return `${nameOf(list)}: ${countLinks(list)} de ${total} ${total === 1 ? 'faixa' : 'faixas'} com link`
 }

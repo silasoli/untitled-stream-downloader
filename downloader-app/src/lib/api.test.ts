@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { clearRun, retryTracks, startDownload } from './api'
+import { clearRun, readDefaultPlace, retryTracks, startDownload } from './api'
 import type { ProjectList } from './project-list'
 
 const LIST: ProjectList = {
@@ -36,6 +36,23 @@ describe('clearRun', () => {
   it('should say that it has no contact when the app is closed', async () => {
     answer(new TypeError('Failed to fetch'))
     await expect(clearRun()).rejects.toThrow(NO_CONTACT)
+  })
+})
+
+describe('readDefaultPlace', () => {
+  it('should read it from the API', async () => {
+    const request = answer(Response.json({ place: 'C:\\downloads' }))
+    await expect(readDefaultPlace()).resolves.toBe('C:\\downloads')
+    expect(request).toHaveBeenCalledExactlyOnceWith('/api/downloads/place')
+  })
+
+  it.each([
+    ['the app is closed', new TypeError('Failed to fetch')],
+    ['the answer is not from the API', new Response('<html>', { status: 502 })],
+    ['the answer has no place', Response.json({})],
+  ])('should be empty when %s', async (_, response) => {
+    answer(response)
+    await expect(readDefaultPlace()).resolves.toBe('')
   })
 })
 
@@ -76,6 +93,17 @@ describe('startDownload', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...LIST, selected: ['trck_1'] }),
+    })
+  })
+
+  it('should send where to save when it was chosen', async () => {
+    const request = answer(Response.json({}, { status: 202 }))
+    await startDownload(LIST, ['trck_1'], { place: 'D:\\Músicas', folderName: 'Verão' })
+
+    const [, options] = request.mock.calls[0] as unknown as [string, RequestInit]
+    expect(JSON.parse(options.body as string)).toMatchObject({
+      place: 'D:\\Músicas',
+      folderName: 'Verão',
     })
   })
 

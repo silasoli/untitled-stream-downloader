@@ -4,11 +4,31 @@ import type { Run } from './run'
 const NO_CONTACT =
   'Não foi possível falar com o aplicativo. Confira se ele está aberto e tente de novo.'
 
+/** What is missing takes the default of the API. */
+export interface Destination {
+  place?: string
+  folderName?: string
+}
+
 /** Fails with a message ready to be shown. */
-export async function startDownload(list: ProjectList, selected: string[]): Promise<Run> {
-  const answer = await post('/api/downloads', { ...list, selected })
+export async function startDownload(
+  list: ProjectList,
+  selected: string[],
+  destination: Destination = {},
+): Promise<Run> {
+  const answer = await post('/api/downloads', { ...list, selected, ...destination })
   if (answer?.ok && answer.body) return answer.body as Run
   throw new Error(messageOf(answer?.body) ?? NO_CONTACT)
+}
+
+/** Empty when it cannot be read: the API uses it all the same. */
+export async function readDefaultPlace(): Promise<string> {
+  try {
+    const { place } = await (await fetch('/api/downloads/place')).json()
+    return typeof place === 'string' ? place : ''
+  } catch {
+    return ''
+  }
 }
 
 /** Every track that allows it, without a position. Fails with a message ready to be shown. */

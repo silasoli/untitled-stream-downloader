@@ -77,6 +77,7 @@ describe('the page', () => {
     )
     vi.stubGlobal('EventSource', FakeEventSource)
     vi.stubGlobal('scrollTo', () => undefined)
+    vi.stubGlobal('fetch', async () => Response.json({ place: '' }))
   })
 
   afterEach(() => {
@@ -93,6 +94,20 @@ describe('the page', () => {
     expect(steps().open).toBe(true)
     expect(isBefore(field(), steps())).toBe(true)
     expectNoRun()
+  })
+
+  it('should offer the default place of the app', async () => {
+    vi.stubGlobal('fetch', async () => Response.json({ place: 'C:\\app\\downloads' }))
+    await openPage()
+    const list = {
+      project: 'TETO',
+      id: 'abc123',
+      tracks: [{ position: 1, id: 't1', title: 'A', file: 'a.mp3', url: 'link' }],
+    }
+    const clipboardData = { getData: () => JSON.stringify(list) }
+    fireEvent(field(), createEvent.paste(field(), { clipboardData }))
+
+    expect(await screen.findByDisplayValue('C:\\app\\downloads')).toBeTruthy()
   })
 
   it('should show the progress, the tracks and the log during a run', async () => {
@@ -165,8 +180,8 @@ describe('the page', () => {
 
   it('should go back to the start when the last run is cleared', async () => {
     const request = vi.fn(async () => new Response(null, { status: 204 }))
-    vi.stubGlobal('fetch', request)
     await openPage()
+    vi.stubGlobal('fetch', request)
     send(FINISHED)
     await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Limpar' })))
     expect(request).toHaveBeenCalledTimes(1)
@@ -192,8 +207,8 @@ describe('the page', () => {
     }
 
     it('should ask for the clicked track, then follow the run', async () => {
-      const request = answerWith(202, DOWNLOADING)
       await openPage()
+      const request = answerWith(202, DOWNLOADING)
       send(ONE_CUT)
       await click('Tentar de novo: Track 2')
 
@@ -206,8 +221,8 @@ describe('the page', () => {
     })
 
     it('should ask for every track at once', async () => {
-      const request = answerWith(202, DOWNLOADING)
       await openPage()
+      const request = answerWith(202, DOWNLOADING)
       send(TWO_CUT)
       await click('Tentar de novo as 2 faixas')
 
