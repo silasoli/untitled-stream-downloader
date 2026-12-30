@@ -5,7 +5,6 @@ import { cn } from '@/lib/utils'
 const TONES = {
   good: 'bg-success/12 text-success-text',
   bad: 'bg-destructive/10 text-destructive',
-  warning: 'bg-warning/15 text-warning-text',
   neutral: 'bg-primary/10 text-primary-text dark:bg-primary/30',
   muted: 'bg-muted text-muted-foreground',
 }
@@ -14,7 +13,7 @@ export type PillTone = keyof typeof TONES
 
 interface PillProps {
   tone: PillTone
-  icon?: LucideIcon
+  icon: LucideIcon
   isSpinning?: boolean
   children: ReactNode
 }
@@ -27,7 +26,7 @@ export function Pill({ tone, icon: Icon, isSpinning, children }: PillProps) {
         TONES[tone],
       )}
     >
-      {Icon && <Icon aria-hidden="true" className={cn('size-3.5', isSpinning && 'animate-spin')} />}
+      <Icon aria-hidden="true" className={cn('size-3.5', isSpinning && 'animate-spin')} />
       {children}
     </span>
   )

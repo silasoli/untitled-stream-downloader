@@ -99,16 +99,6 @@ describe('the page', () => {
     expectNoRun()
   })
 
-  it('should tell the state of the app at the top', async () => {
-    await openPage()
-    send(null)
-    expect(screen.getByText('Pronto')).toBeTruthy()
-    send(DOWNLOADING)
-    expect(screen.getByText('Baixando')).toBeTruthy()
-    act(() => void stream.dispatchEvent(new Event('error')))
-    expect(screen.getByText('Sem conexão')).toBeTruthy()
-  })
-
   it('should change the theme from the top', async () => {
     document.documentElement.classList.add('dark')
     await openPage()

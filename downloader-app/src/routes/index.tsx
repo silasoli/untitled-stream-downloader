@@ -45,12 +45,7 @@ function HomeComponent() {
 
   return (
     <div className={cn((hasList || hasRun) && 'fit:flex fit:h-dvh fit:flex-col')}>
-      <PageHeader
-        isRunning={isRunning}
-        isOffline={isOffline}
-        areStepsOpen={areStepsOpen}
-        onToggleSteps={toggleStepsFromTop}
-      />
+      <PageHeader areStepsOpen={areStepsOpen} onToggleSteps={toggleStepsFromTop} />
       <main
         className={cn(
           'mx-auto w-full max-w-7xl space-y-5 px-4 py-6 fit:space-y-4 fit:py-4',

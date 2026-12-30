@@ -382,8 +382,8 @@ does not fit. With both, the last run comes below the list. Below that, everythi
 order below. On a phone, while the page keeps a list, the buttons of the form stay fixed at the bottom of the
 screen, and an error is brought into view. From top to bottom:
 
-0. **Top bar**: the symbol, "Untitled stream download", the app's address, a button "Como conseguir a lista"
-   that opens and closes the steps, a button that changes the theme, and the state of the app: "Pronto", "Baixando" or "Sem conexão".
+0. **Top bar**: the symbol, "Untitled stream download", a button "Como conseguir a lista" that opens and closes
+   the steps, and a button that changes the theme.
 1. **Form**: the field, under the label "Cole aqui a lista do projeto ou JSON..." and with "Cole aqui a lista do
    projeto" as its placeholder, and the purple button beside it (below it on a narrow screen). With a list, the
    field reads "TETO: 36 de 38 faixas com link". The button is disabled until there is a valid list. It
