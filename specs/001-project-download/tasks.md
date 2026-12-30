@@ -131,7 +131,7 @@
 - [X] T065 [US2] Put "Cancelar" in `downloader-app/src/routes/-components/download-form.tsx` during a run (FR-033, item 1)
 - [X] T066 [US1] Take the place and the name in `POST /api/downloads` and tell the default place, in `downloader-api/src/downloads/`: a new error for a place that is not a full path, the folder rules of FR-024, and the same folder for a new try. Update contracts/downloads.md, data-model.md and plan.md (FR-013, FR-024, FR-032, US1 scenarios 13 and 15)
 - [X] T067 [US1] Add "Salvar em" and "Nome da pasta" to `downloader-app/src/routes/-components/download-form.tsx`, with the last place kept in the browser (FR-032, item 2, US1 scenarios 13 to 15)
-- [ ] T068 Add the MIT license in `LICENSE` and in the `license` field of the `package.json` files, since the project will be open source
+- [X] T068 Add the MIT license in `LICENSE` and in the `license` field of the `package.json` files, since the project will be open source
 
 **Checkpoint**: the user archives only what they chose
 

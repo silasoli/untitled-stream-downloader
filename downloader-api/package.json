@@ -2,7 +2,7 @@
   "name": "downloader-api",
   "version": "0.1.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "build": "nest build",
     "start:dev": "nest start --watch --exec \"node --use-system-ca\"",
