@@ -32,7 +32,7 @@ the result here. Never paste a list, a link or a screenshot that shows one.
 | 6 | Stop the app (`Ctrl+C`) in the middle of a track, reload the project, run the script and paste | The others "já existia". No partial file with a final name, and the project is completed | |
 | 7 | Paste a list more than 3 hours old | The message names the tracks that are not saved, and nothing is downloaded | |
 | 8 | Paste any other text | The message below the field, and the field empty | |
-| 9 | Reload the page during a run, and open a second tab | Both show the current state | |
+| 9 | Reload the page during a run, and open a second tab | Both show the current state | 2026-12-30: ok, both during a run of 111 tracks |
 | 10 | The page at 360 px and at full width | As the spec's "Page and Messages" describes | |
 | 11 | Click "Cancelar" in the middle of a download, then paste the same list | The field is empty at once. The second time, the finished tracks "já existia" | 2026-12-30: ok, on a project with 111 tracks. The 5 finished ones "já existia", and it went on from the 6th |
 | 12 | Save in another place, with another name | The files are there, and the place is remembered for the next list | |
