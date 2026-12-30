@@ -1,12 +1,4 @@
-import {
-  act,
-  cleanup,
-  createEvent,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from '@testing-library/react'
+import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Run, Track } from '@/lib/run'
@@ -63,13 +55,16 @@ describe('the page', () => {
   }
   const send = (run: Run | null) =>
     act(() => void stream.dispatchEvent(new MessageEvent('run', { data: JSON.stringify(run) })))
-  const field = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Lista do projeto' })
+  const field = () =>
+    screen.getByRole<HTMLInputElement>('textbox', {
+      name: 'Cole aqui a lista do projeto ou JSON...',
+    })
   const button = () => screen.getByRole<HTMLButtonElement>('button', { name: /^Baix/ })
-  const steps = () => screen.getByText('Como conseguir a lista').closest('details')!
+  const steps = () => document.querySelector<HTMLDetailsElement>('#list-steps')!
   const expectNoRun = () => {
     expect(screen.queryByRole('progressbar')).toBeNull()
     expect(screen.queryByRole('list', { name: 'Faixas' })).toBeNull()
-    expect(screen.queryByText('Ver log')).toBeNull()
+    expect(screen.queryByText('Ver logs do sistema')).toBeNull()
     expect(screen.queryByText(FOLDER)).toBeNull()
   }
   const isBefore = (first: Element, second: Element) =>
@@ -104,6 +99,33 @@ describe('the page', () => {
     expectNoRun()
   })
 
+  it('should tell the state of the app at the top', async () => {
+    await openPage()
+    send(null)
+    expect(screen.getByText('Pronto')).toBeTruthy()
+    send(DOWNLOADING)
+    expect(screen.getByText('Baixando')).toBeTruthy()
+    act(() => void stream.dispatchEvent(new Event('error')))
+    expect(screen.getByText('Sem conexão')).toBeTruthy()
+  })
+
+  it('should open and close the steps from the top', async () => {
+    await openPage()
+    send(null)
+    const top = screen.getByRole('button', { name: 'Como conseguir a lista' })
+    expect(top.getAttribute('aria-expanded')).toBe('true')
+
+    fireEvent.click(top)
+    expect(steps().open).toBe(false)
+    expect(top.getAttribute('aria-expanded')).toBe('false')
+
+    fireEvent.click(top)
+    expect(steps().open).toBe(true)
+
+    send(DOWNLOADING)
+    expect(steps().open).toBe(false)
+  })
+
   it('should offer the default place of the app', async () => {
     vi.stubGlobal('fetch', async () => Response.json({ place: 'C:\\app\\downloads' }))
     await openPage()
@@ -116,10 +138,8 @@ describe('the page', () => {
     fireEvent(field(), createEvent.paste(field(), { clipboardData }))
 
     expect(await screen.findByDisplayValue('C:\\app\\downloads')).toBeTruthy()
-    expect(steps().open).toBe(false)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Limpar' }))
-    await waitFor(() => expect(steps().open).toBe(true))
+    expect(steps().open).toBe(true)
+    expect(steps().querySelector('img')).toBeNull()
   })
 
   it('should show the progress, the tracks and the log during a run', async () => {
@@ -129,14 +149,14 @@ describe('the page', () => {
     expect(field().disabled).toBe(true)
     expect(button().disabled).toBe(true)
     expect(button().textContent).toBe('Baixando...')
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('TETO')
+    expect(screen.getByRole('heading', { level: 2, name: 'TETO' })).toBeTruthy()
     expect(screen.getByText('2 de 4')).toBeTruthy()
     for (const word of ['baixada', 'falhou', 'baixando', 'na fila', NOT_MP3]) {
       expect(screen.getByText(word)).toBeTruthy()
     }
     expect(steps().open).toBe(false)
-    expect(isBefore(steps(), screen.getByRole('progressbar'))).toBe(true)
-    expect(screen.getByText('Ver log').closest('details')!.open).toBe(false)
+    expect(isBefore(screen.getByRole('progressbar'), steps())).toBe(true)
+    expect(screen.getByText('Ver logs do sistema').closest('details')!.open).toBe(false)
     expect(screen.queryByText(FOLDER)).toBeNull()
   })
 
@@ -155,8 +175,7 @@ describe('the page', () => {
     const tracks = screen.getByRole('list', { name: 'Faixas' })
     expect(isBefore(screen.getByRole('progressbar'), summary)).toBe(true)
     expect(isBefore(summary, tracks)).toBe(true)
-    expect(isBefore(summary, screen.getByText('Ver log'))).toBe(true)
-    expect(isBefore(screen.getByText('Ver log'), tracks)).toBe(true)
+    expect(isBefore(tracks, screen.getByText('Ver logs do sistema'))).toBe(true)
   })
 
   it('should tell why a run ended early', async () => {
@@ -172,7 +191,7 @@ describe('the page', () => {
 
     expect(screen.getByRole('alert').textContent).toMatch(/^Isso não parece uma lista/)
     expect(screen.getByText(SUMMARY)).toBeTruthy()
-    expect(screen.getByText('Ver log')).toBeTruthy()
+    expect(screen.getByText('Ver logs do sistema')).toBeTruthy()
   })
 
   it('should tell a lost contact above the last known state, until it is back', async () => {
@@ -260,7 +279,7 @@ describe('the page', () => {
     send(FINISHED)
     send({ ...DOWNLOADING, project: { name: 'Outro' } })
 
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Outro')
+    expect(screen.getByRole('heading', { level: 2, name: 'Outro' })).toBeTruthy()
     expect(screen.queryByText(SUMMARY)).toBeNull()
   })
 })

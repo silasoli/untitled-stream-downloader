@@ -24,7 +24,8 @@ export function DestinationFields({
   disabled,
 }: DestinationFieldsProps) {
   return (
-    <div className="grid gap-4 self-start rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-1">
+    <section className="grid gap-4 self-start rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-1">
+      <h2 className="text-base font-semibold sm:col-span-full">Destino do Download</h2>
       <div className="min-w-0 space-y-2">
         <Label htmlFor={PLACE_ID}>Salvar em</Label>
         <Input
@@ -50,6 +51,6 @@ export function DestinationFields({
           onChange={(event) => onNameChange(event.target.value)}
         />
       </div>
-    </div>
+    </section>
   )
 }

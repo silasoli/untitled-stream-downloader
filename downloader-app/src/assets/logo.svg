@@ -1,9 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="9" fill="#b8f135" />
-  <g fill="#1a2600">
-    <rect x="6.5" y="12" width="3" height="8" rx="1.5" />
-    <rect x="11.75" y="8" width="3" height="16" rx="1.5" />
-    <rect x="17" y="10.5" width="3" height="11" rx="1.5" />
-    <rect x="22.25" y="13.5" width="3" height="5" rx="1.5" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#17b581" stroke-width="2.2" stroke-linecap="round">
+  <circle cx="12" cy="12" r="2" fill="#17b581" stroke="none" />
+  <path d="M8.1 15.9a5.5 5.5 0 0 1 0-7.8M15.9 8.1a5.5 5.5 0 0 1 0 7.8" />
+  <path d="M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2" />
 </svg>

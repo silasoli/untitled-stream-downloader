@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
-import logo from '@/assets/logo.svg'
 import { cn } from '@/lib/utils'
 import { DownloadForm } from './-components/download-form'
-import { ListSteps } from './-components/list-steps'
+import { ListSteps, STEPS_ID } from './-components/list-steps'
 import { OfflineNotice } from './-components/notice'
+import { PageHeader } from './-components/page-header'
 import { RunLog } from './-components/run-log'
 import { RunProgress } from './-components/run-progress'
 import { RunSummary } from './-components/run-summary'
@@ -20,45 +20,72 @@ function HomeComponent() {
   const { retry, isRetrying, error: retryError } = useRetryTracks(run)
   const defaultPlace = useDefaultPlace()
   const [hasList, setHasList] = useState(false)
+  const hasRun = run !== null
+  const isRunning = run?.state === 'downloading'
   const isFinished = run?.state === 'finished'
 
+  const [areStepsOpen, setAreStepsOpen] = useState(!hasRun)
+  const [hadRun, setHadRun] = useState(hasRun)
+  if (hadRun !== hasRun) {
+    setHadRun(hasRun)
+    setAreStepsOpen(!hasRun)
+  }
+  const toggleSteps = () => setAreStepsOpen(!areStepsOpen)
+  const toggleStepsFromTop = () => {
+    toggleSteps()
+    if (areStepsOpen) return
+    // Once open: they may be far below the bar.
+    requestAnimationFrame(() =>
+      document.getElementById(STEPS_ID)?.scrollIntoView?.({ block: 'nearest' }),
+    )
+  }
+  const steps = (
+    <ListSteps isOpen={areStepsOpen} onToggle={toggleSteps} isCompact={hasList || hasRun} />
+  )
+
   return (
-    <main
-      className={cn('mx-auto max-w-6xl space-y-5 px-4 py-8 sm:py-12', hasList && 'max-sm:pb-24')}
-    >
-      <header className="flex items-center gap-3">
-        <img src={logo} alt="" className="size-10" />
-        <h1 className="text-2xl font-bold sm:text-3xl">Untitled stream download</h1>
-      </header>
-      <DownloadForm
-        isRunning={run?.state === 'downloading'}
-        hasRun={run !== null}
-        defaultPlace={defaultPlace}
-        onListChange={setHasList}
+    <>
+      <PageHeader
+        isRunning={isRunning}
+        isOffline={isOffline}
+        areStepsOpen={areStepsOpen}
+        onToggleSteps={toggleStepsFromTop}
       />
-      <ListSteps isOpen={run === null && !hasList} />
-      {isOffline && <OfflineNotice />}
-      {run && (
-        <div className="grid gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
-          <section className="min-w-0 space-y-4 self-start rounded-xl border bg-card p-4 lg:sticky lg:top-5">
-            <RunProgress run={run} />
-            {isFinished && (
-              <RunSummary
-                run={run}
-                onRetryAll={retry}
-                isRetrying={isRetrying}
-                retryError={retryError}
-              />
-            )}
-            <RunLog log={run.log} />
-          </section>
-          <TrackList
-            tracks={run.tracks}
-            onRetry={isFinished ? retry : undefined}
-            isRetrying={isRetrying}
-          />
-        </div>
-      )}
-    </main>
+      <main className={cn('mx-auto max-w-7xl space-y-5 px-4 py-6', hasList && 'max-sm:pb-24')}>
+        <DownloadForm
+          isRunning={isRunning}
+          hasRun={hasRun}
+          defaultPlace={defaultPlace}
+          onListChange={setHasList}
+          steps={steps}
+        />
+        {!hasList && !hasRun && steps}
+        {isOffline && <OfflineNotice />}
+        {run && (
+          <div className="grid gap-5 lg:grid-cols-[24rem_minmax(0,1fr)]">
+            <div className="contents lg:sticky lg:top-5 lg:block lg:space-y-5 lg:self-start">
+              <section className="min-w-0 space-y-4 rounded-xl border bg-card p-4">
+                <RunProgress run={run} />
+                {isFinished && (
+                  <RunSummary
+                    run={run}
+                    onRetryAll={retry}
+                    isRetrying={isRetrying}
+                    retryError={retryError}
+                  />
+                )}
+              </section>
+              {!hasList && <div className="min-w-0 max-lg:order-last">{steps}</div>}
+            </div>
+            <TrackList
+              tracks={run.tracks}
+              onRetry={isFinished ? retry : undefined}
+              isRetrying={isRetrying}
+              footer={<RunLog log={run.log} />}
+            />
+          </div>
+        )}
+      </main>
+    </>
   )
 }

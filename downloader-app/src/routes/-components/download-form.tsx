@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { TriangleAlert } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -8,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { useClearRun } from '../useClearRun'
 import { useStartDownload } from '../useStartDownload'
 import { DestinationFields } from './destination-fields'
+import { RunLog } from './run-log'
 import { TrackPicker } from './track-picker'
 
 const FIELD_ID = 'project-list'
@@ -18,6 +20,8 @@ interface DownloadFormProps {
   hasRun?: boolean
   defaultPlace?: string
   onListChange?: (hasList: boolean) => void
+  /** Shown beside the tracks to choose. */
+  steps?: ReactNode
 }
 
 export function DownloadForm({
@@ -25,6 +29,7 @@ export function DownloadForm({
   hasRun = false,
   defaultPlace = '',
   onListChange,
+  steps,
 }: DownloadFormProps) {
   const [list, setList] = useState<ProjectList | null>(null)
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set())
@@ -32,7 +37,13 @@ export function DownloadForm({
   const [writtenPlace, setWrittenPlace] = useState<string | null>(null)
   const [writtenName, setWrittenName] = useState<string | null>(null)
   const [readError, setReadError] = useState<string | null>(null)
-  const { start, isStarting, error: startError, clearError: clearStartError } = useStartDownload()
+  const {
+    start,
+    isStarting,
+    error: startError,
+    hasMissingTracks,
+    clearError: clearStartError,
+  } = useStartDownload()
   const { clear: clearRun, isClearing, error: clearRunError, clearError } = useClearRun()
   const place = writtenPlace ?? (readLastPlace() || defaultPlace)
   const isBusy = isRunning || isStarting
@@ -93,8 +104,8 @@ export function DownloadForm({
   return (
     <form onSubmit={submit} className="space-y-5">
       <div className="space-y-2 rounded-xl border bg-card p-4">
-        <Label htmlFor={FIELD_ID} className="sr-only">
-          Lista do projeto
+        <Label htmlFor={FIELD_ID} className="font-normal text-muted-foreground">
+          Cole aqui a lista do projeto ou JSON...
         </Label>
         <div className="flex flex-col gap-2 sm:flex-row">
           {/* The events are cancelled so that the text, full of links, never
@@ -106,7 +117,7 @@ export function DownloadForm({
             autoComplete="off"
             spellCheck={false}
             disabled={isBusy}
-            aria-invalid={error !== null}
+            aria-invalid={error !== null && !hasMissingTracks}
             aria-describedby={error ? ERROR_ID : undefined}
             onChange={() => undefined}
             onPaste={(event) => {
@@ -141,7 +152,7 @@ export function DownloadForm({
             )}
           </div>
         </div>
-        {error && (
+        {error && !hasMissingTracks && (
           <p
             ref={errorText}
             id={ERROR_ID}
@@ -153,21 +164,43 @@ export function DownloadForm({
         )}
       </div>
       {list && (
-        <div className="grid gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
-          <DestinationFields
-            place={place}
-            defaultPlace={defaultPlace}
-            onPlaceChange={setWrittenPlace}
-            name={writtenName ?? nameOf(list)}
-            defaultName={nameOf(list)}
-            onNameChange={setWrittenName}
-            disabled={isBusy}
-          />
+        <div className="grid gap-5 lg:grid-cols-[24rem_minmax(0,1fr)]">
+          {/* On a narrow screen the tracks come before the steps. */}
+          <div className="contents lg:block lg:space-y-5">
+            <DestinationFields
+              place={place}
+              defaultPlace={defaultPlace}
+              onPlaceChange={setWrittenPlace}
+              name={writtenName ?? nameOf(list)}
+              defaultName={nameOf(list)}
+              onNameChange={setWrittenName}
+              disabled={isBusy}
+            />
+            <div className="min-w-0 max-lg:order-last">{steps}</div>
+          </div>
           <TrackPicker
             tracks={list.tracks}
             selectedIds={selectedIds}
             onChange={setSelectedIds}
             disabled={isBusy}
+            folder={folderOf(place.trim() || defaultPlace, writtenName?.trim() || nameOf(list))}
+            log={!hasRun && <RunLog log={[]} />}
+            notice={
+              hasMissingTracks && (
+                <p
+                  ref={errorText}
+                  id={ERROR_ID}
+                  role="alert"
+                  className="mx-4 mt-3 flex items-start gap-2 rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2 break-words"
+                >
+                  <TriangleAlert
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-amber-300"
+                  />
+                  <span className="min-w-0">{error}</span>
+                </p>
+              )
+            }
           />
         </div>
       )}
@@ -189,6 +222,10 @@ function chooseTracks(
 function describeAction(count: number, total: number): string {
   if (count === total) return 'Baixar projeto'
   return count === 1 ? 'Baixar 1 faixa' : `Baixar ${count} faixas`
+}
+
+function folderOf(place: string, name: string): string {
+  return place && `${place.replace(/[\\/]+$/, '')}\\${name}`
 }
 
 function nameOf(list: ProjectList): string {

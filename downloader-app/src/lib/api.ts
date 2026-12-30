@@ -10,7 +10,7 @@ export interface Destination {
   folderName?: string
 }
 
-/** Fails with a message ready to be shown. */
+/** Fails with a message ready to be shown, and the error's id as its cause. */
 export async function startDownload(
   list: ProjectList,
   selected: string[],
@@ -18,7 +18,8 @@ export async function startDownload(
 ): Promise<Run> {
   const answer = await post('/api/downloads', { ...list, selected, ...destination })
   if (answer?.ok && answer.body) return answer.body as Run
-  throw new Error(messageOf(answer?.body) ?? NO_CONTACT)
+  const { id } = (answer?.body ?? {}) as { id?: unknown }
+  throw new Error(messageOf(answer?.body) ?? NO_CONTACT, { cause: id })
 }
 
 /** Empty when it cannot be read: the API uses it all the same. */

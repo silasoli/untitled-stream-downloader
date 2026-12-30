@@ -65,6 +65,37 @@ describe('ListSteps', () => {
     ).toBeTruthy()
   })
 
+  it('should be shorter beside the tracks, with the warning still before the button', () => {
+    render(<ListSteps isOpen isCompact />)
+
+    expect(steps().map(({ textContent }) => textContent)).toEqual([
+      'Abra o projeto no navegador e recarregue a página.',
+      'Clique na capa do projeto ("click anywhere to open").',
+      'Abra o console (F12), cole o script e aperte Enter.',
+      'Espere o script clicar em todas as faixas.',
+      'Copie a linha final gerada no console (JSON).',
+      'Cole no campo acima.',
+    ])
+    expect(details().querySelector('img')).toBeNull()
+    const warning = screen.getByRole('note')
+    expect(warning.textContent).toBe(
+      'O script clica nas faixas por você. O uso é de sua responsabilidade.',
+    )
+    expect(
+      warning.compareDocumentPosition(button()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(
+      screen.getByText('Use apenas listas que você copiou. Os links expiram em ~3 horas.'),
+    ).toBeTruthy()
+  })
+
+  it('should ask to open or close when its title is clicked', () => {
+    const onToggle = vi.fn()
+    render(<ListSteps isOpen onToggle={onToggle} />)
+    fireEvent.click(screen.getByText('Como conseguir a lista'))
+    expect(onToggle).toHaveBeenCalledTimes(1)
+  })
+
   it('should be open until something runs, and collapsed after', () => {
     const { rerender } = render(<ListSteps isOpen />)
     expect(details().open).toBe(true)

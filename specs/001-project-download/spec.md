@@ -116,7 +116,7 @@ and one that fails, and check the page at each step and the final summary.
    **Then** the current state of the download appears again and keeps updating.
 5. **Given** a running download, **When** the user looks at the form, **Then** the field and the
    button are disabled, and a second download cannot be started from any tab.
-6. **Given** the log is collapsed, **When** the user opens "Ver log", **Then** the entries so far
+6. **Given** the log is collapsed, **When** the user opens "Ver logs do sistema", **Then** the entries so far
    appear and new ones are added as they happen, with no link or token in them.
 7. **Given** a run with 5 of 12 tracks downloaded and one in progress, **When** the user clicks
    "Cancelar", **Then** the download stops, the 5 files stay, nothing is left of the one in progress, and
@@ -178,7 +178,7 @@ way the player does, and check the tracks it clicked and the list and texts it p
 **Acceptance Scenarios**:
 
 1. **Given** the page with no run, **When** the user looks at it, **Then** the steps of "Como conseguir
-   a lista" are already visible, with a button that copies the script. With a list or after a run they are collapsed,
+   a lista" are already visible, with a button that copies the script. After a run they are collapsed,
    and the user can open them again.
 2. **Given** the project's page, **When** the user runs the script, **Then** it clicks each track that
    has no link yet, one at a time, and prints in one line a list with every track in the project's
@@ -254,7 +254,7 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
   MUST NOT show the pasted text. A refused text MUST NOT be shown either: the field goes back to what it
   showed before.
 - **FR-029**: Before a download, the page MUST list the tracks of the pasted list, in the project's order,
-  each with a checkbox, its position and its title, and "sem link" when it has none. All start checked.
+  each with a checkbox, its position and its title, and "com link", or "sem link (falta áudio)" when it has none. All start checked.
   One more checkbox checks or unchecks all, and a count says how many are chosen. With none chosen the
   button is disabled. Only the chosen tracks are downloaded, shown in the run and counted in it. A
   refused start keeps the choice, and so does another list of the same project, whose new tracks come
@@ -342,7 +342,7 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
   "falhou". A failed track MUST also show its reason in Portuguese.
 - **FR-019**: At the end the page MUST show a summary with the downloaded, skipped and failed counts
   and the full path of the folder.
-- **FR-020**: The page MUST have a "Ver log" section, collapsed by default, with the time and text of
+- **FR-020**: The page MUST have a "Ver logs do sistema" section, collapsed by default, with the time and text of
   each event of the current or last run, updated live.
 - **FR-030**: The page MUST have a "Limpar" button while it keeps a list or shows a run that ended. It
   drops the list, the choice of tracks and the error, and forgets the last run, so the page goes back to
@@ -367,32 +367,37 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
 
 ### Page and Messages
 
-One dark page, centered (at most about 1150 px), usable down to 360 px wide. The background is a bluish
-graphite, with the boxes a tone lighter and the fields lighter still. Lime green is the primary color, red is
-only for failures and yellow only for warnings. The app's symbol, a small sound wave, comes beside the title
-and in the browser's tab.
+One dark page, centered (at most about 1280 px), usable down to 360 px wide. The background is a bluish
+graphite, with the boxes a tone lighter. Emerald green is the primary color, red is for failures and tracks
+with no link, and amber for warnings, the steps included. The structure follows a picture that the owner chose.
 
-From 1024 px on, a list and a run take two columns: where to save, or the progress, the summary and the
-log, at the left, always in sight, and the tracks at the right. Below that, everything is one column, in the
+From 1024 px on, a list and a run take two columns: where to save, or the progress and the summary, with the
+steps below them, at the left, and the tracks at the right. Below that, everything is one column, in the
 order below. On a phone, while the page keeps a list, the buttons of the form stay fixed at the bottom of the
 screen, and an error is brought into view. From top to bottom:
 
-1. **Title and form**: "Untitled stream download", then the field, with "Cole aqui a lista do projeto" as
-   its placeholder, and the green button beside it (below it on a narrow screen). With a list, the
+0. **Top bar**: the symbol, "Untitled stream download", the app's address, a button "Como conseguir a lista"
+   that opens and closes the steps, and the state of the app: "Pronto", "Baixando" or "Sem conexão".
+1. **Form**: the field, under the label "Cole aqui a lista do projeto ou JSON..." and with "Cole aqui a lista do
+   projeto" as its placeholder, and the green button beside it (below it on a narrow screen). With a list, the
    field reads "TETO: 36 de 38 faixas com link". The button is disabled until there is a valid list. It
    does not wait for all the links, since only the app knows which tracks are already saved. "Limpar"
    comes next to it, as FR-030 says, or "Cancelar" during a run, as FR-033 says.
 2. **Error**: small red text right below the field, gone when the user pastes again. It shows why a
-   list was refused or a run could not start, with the names of the missing tracks.
-   **Tracks to choose**: below the error, only while the page keeps a list. The first row has the
-   checkbox "Todas as faixas" and the count, "3 de 12 selecionadas". Then one row per track, in a box of
+   list was refused or a run could not start. The names of the missing tracks come in an amber box instead, once,
+   above the tracks to choose.
+   **Tracks to choose**: below the error, only while the page keeps a list. The title is "Faixas do
+   Projeto", with the count, "3 de 12 selecionadas", and the checkbox "Todas as faixas" at its right. Then one row per track, in a box of
    limited height that scrolls. The button reads "Baixar projeto" with all chosen, and "Baixar 3 faixas"
-   or "Baixar 1 faixa" otherwise. A track with no link has a warning icon and "sem link".
-   **Where to save**: before the tracks, only while the page keeps a list, two fields: "Salvar em", with the
+   or "Baixar 1 faixa" otherwise. Each track says "com link" or, in red, "sem link (falta áudio)".
+   At the bottom come how many are ready, "13 faixas prontas para download", the full path of the folder and the log.
+   **Where to save**: before the tracks, only while the page keeps a list, under "Destino do Download", two fields: "Salvar em", with the
    full path, and "Nome da pasta", with the project's name. Emptied, they mean the default.
-3. **"Como conseguir a lista"**: a section below the form, open when nothing ran yet and
-   there is no list, and collapsed otherwise, with numbered steps side by side when they fit, each with a small picture (a screenshot, or a drawing where a real one would show links), the yellow warning about the script, the "Copiar script" button, which
+3. **"Como conseguir a lista"**: an amber section, open until something runs and collapsed after. With no list and no run
+   it takes the whole width, with numbered steps side by side when they fit, each with a small picture (a screenshot, or a drawing where a real one would show links), the yellow warning about the script, the "Copiar script" button, which
    reads "Copiado" for a moment after a click, and the warning about links.
+   With a list or a run it goes to the left column, below what is there, with shorter texts and no pictures. On a
+   narrow screen it comes after the tracks.
 4. **Lost contact**: a highlighted yellow box above the progress, shown only while the page has no
    contact with the app. The last known state stays visible below it.
 5. **Progress**: the project's name as a heading, the count at the right, and the bar, drawn as a sound wave that
@@ -406,17 +411,18 @@ screen, and an error is brought into view. From top to bottom:
    its state at the right, as an icon and a word, never as color alone. "Na fila" is muted,
    "baixando" is animated, "baixada" is green, "já existia" is neutral and
    "falhou" is red, with the reason below the title and, as FR-031 says, "Tentar de novo" below it.
-8. **"Ver log"**: closed, below the summary and before the tracks. Open, it is a monospaced box of limited height that scrolls
-   and follows the newest entry. It is present in every state except "Nothing run yet".
+   From 1024 px on they scroll inside their box, so that the log below them stays at hand.
+8. **"Ver logs do sistema"**: closed, at the bottom of the box of the tracks. Before any run it says "Nada foi baixado ainda.". Open, it is a monospaced box of limited height that scrolls
+   and follows the newest entry. It is present in every state except the first one.
 
 Messages appear only in these places, never as pop-up toasts.
 
 | State of the page | What it shows |
 | --- | --- |
 | Nothing run yet | The title, the form and the open steps |
-| List pasted | The form and the tracks to choose, then the steps and the last run, if any |
-| Downloading | Progress, tracks and log, with the form disabled and the button reading "Baixando..." |
-| Finished | Summary, tracks and log, with the form enabled and the field empty, ready for another list |
+| List pasted | The form, where to save, the steps and the tracks to choose, then the last run, if any |
+| Downloading | Progress, collapsed steps, tracks and log, with the form disabled and the button reading "Baixando..." |
+| Finished | Summary, collapsed steps, tracks and log, with the form enabled and the field empty, ready for another list |
 
 A refused list changes nothing else on the page: the error appears below the field, and the last run,
 if any, stays.
@@ -431,6 +437,17 @@ if any, stays.
 | 6. "Cole a lista no campo acima. Os links valem por cerca de 3 horas." |
 | Warning about the script: "O script clica nas faixas do site por você, e o uso dele é responsabilidade sua. Se o site pedir uma verificação, pare o script." |
 | Warning about links: "Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem: não a envie para ninguém." |
+
+| The same steps beside a list or a run |
+| --- |
+| 1. "Abra o projeto no navegador e recarregue a página." |
+| 2. "Clique na capa do projeto ("click anywhere to open")." |
+| 3. "Abra o console (F12), cole o script e aperte Enter." |
+| 4. "Espere o script clicar em todas as faixas." |
+| 5. "Copie a linha final gerada no console (JSON)." |
+| 6. "Cole no campo acima." |
+| Warning about the script: "O script clica nas faixas por você. O uso é de sua responsabilidade." |
+| Warning about links: "Use apenas listas que você copiou. Os links expiram em ~3 horas." |
 
 | Situation | Message |
 | --- | --- |

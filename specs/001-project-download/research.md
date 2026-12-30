@@ -120,7 +120,7 @@ Unchanged from the first version, and already built except for the stream:
 
 ## 10. The page without new dependencies
 
-- **Decision**: `<details>` for "Como conseguir a lista" and "Ver log", a `div` with
+- **Decision**: `<details>` for "Como conseguir a lista" and "Ver logs do sistema", a `div` with
   `role="progressbar"` for the bar, the existing `button`, `input`, `label` and `card`, icons from
   `lucide-react`, the browser's `EventSource`. The field is an `input` whose `paste` event is handled and
   cancelled, so the pasted text never enters it.

@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { LogEntry } from '@/lib/run'
 
@@ -21,13 +22,15 @@ export function RunLog({ log }: RunLogProps) {
   return (
     // The box has no height while closed, so it can only scroll once open.
     <details
+      className="group ml-auto min-w-0 open:basis-full"
       onToggle={() => {
         isFollowing.current = true
         showNewest()
       }}
     >
-      <summary className="w-fit cursor-pointer text-sm text-muted-foreground hover:text-foreground">
-        Ver log
+      <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-foreground">
+        <ChevronRight aria-hidden="true" className="size-4 group-open:rotate-90" />
+        Ver logs do sistema
       </summary>
       <div
         ref={box}
@@ -39,6 +42,7 @@ export function RunLog({ log }: RunLogProps) {
         }}
         className="mt-2 max-h-64 overflow-y-auto rounded-lg border bg-background p-3 font-mono text-xs"
       >
+        {!log.length && <p>Nada foi baixado ainda.</p>}
         <ol className="space-y-1">
           {log.map(({ time, text }, index) => (
             <li key={index} className="break-words">

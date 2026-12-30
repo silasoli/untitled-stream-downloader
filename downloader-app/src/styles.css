@@ -54,24 +54,24 @@ code {
 
 .dark {
   color-scheme: dark;
-  --background: #0b1017;
+  --background: #0c1219;
   --foreground: #eef2f7;
-  --card: #131b26;
+  --card: #141d28;
   --card-foreground: #eef2f7;
-  --popover: #131b26;
+  --popover: #141d28;
   --popover-foreground: #eef2f7;
-  --primary: #b8f135;
-  --primary-foreground: #1a2600;
-  --secondary: #2a3646;
+  --primary: #17b581;
+  --primary-foreground: #04140e;
+  --secondary: #253140;
   --secondary-foreground: #eef2f7;
-  --muted: #1d2734;
+  --muted: #1c2735;
   --muted-foreground: #9aa8ba;
-  --accent: #1d2734;
+  --accent: #1c2735;
   --accent-foreground: #eef2f7;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: #273343;
-  --input: #36455a;
-  --ring: #b8f135;
+  --border: #253140;
+  --input: #334155;
+  --ring: #17b581;
   --chart-1: oklch(0.871 0.15 154.449);
   --chart-2: oklch(0.723 0.219 149.579);
   --chart-3: oklch(0.627 0.194 149.214);
