@@ -6,7 +6,8 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 
 export default defineConfig({
   plugins: [
-    tanstackRouter(),
+    // The hooks and tests that live next to a route are not routes.
+    tanstackRouter({ routeFileIgnorePattern: '^use[A-Z]|\\.test\\.' }),
     viteTsConfigPaths({ projects: ['./tsconfig.json'] }),
     tailwindcss(),
     viteReact(),
@@ -16,5 +17,9 @@ export default defineConfig({
     port: 5173,
     proxy: { '/api': 'http://127.0.0.1:3000' },
   },
-  test: { environment: 'jsdom' },
+  test: {
+    environment: 'jsdom',
+    // The Stop hook runs every check at once, and a first render can take over 5 s.
+    testTimeout: 20_000,
+  },
 })

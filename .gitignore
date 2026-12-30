@@ -1,7 +1,8 @@
 # Each project ignores its own output in its own .gitignore.
 
-# What the app writes: the archived audio and the browser session (cookies).
+# What the app writes: the archived audio.
 /downloads/
+# Left by the first version, which opened a browser: it holds cookies.
 /.browser-profile/
 
 # Environment
