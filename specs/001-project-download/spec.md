@@ -385,7 +385,7 @@ only for failures. From top to bottom:
    **Where to save**: below the tracks, only while the page keeps a list, two fields: "Salvar em", with the
    full path, and "Nome da pasta", with the project's name. Emptied, they mean the default.
 3. **"Como conseguir a lista"**: a section below the form, open when nothing ran yet and collapsed
-   otherwise, with numbered steps, each with a small picture drawn for the app, the yellow warning about the script, the "Copiar script" button, which
+   otherwise, with numbered steps, each with a small picture (a screenshot, or a drawing where a real one would show links), the yellow warning about the script, the "Copiar script" button, which
    reads "Copiado" for a moment after a click, and the warning about links.
 4. **Lost contact**: a highlighted yellow box above the progress, shown only while the page has no
    contact with the app. The last known state stays visible below it.

@@ -47,10 +47,10 @@ describe('ListSteps', () => {
     render(<ListSteps hasRun={false} />)
 
     for (const step of steps()) {
-      expect(step.querySelectorAll('svg')).toHaveLength(1)
-      expect(step.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
+      expect(step.querySelectorAll('svg[aria-hidden="true"], img[alt=""]')).toHaveLength(1)
     }
-    expect(steps()[1].querySelector('svg')!.textContent).toContain('click anywhere to open')
+    const names = steps().map((step) => step.querySelector('img')?.src.match(/\w+(?=\.webp)/)?.[0])
+    expect(names).toEqual([undefined, 'cover', 'console', 'tracks', undefined, 'paste'])
   })
 
   it('should warn that the script clicks for the user, before the button', () => {

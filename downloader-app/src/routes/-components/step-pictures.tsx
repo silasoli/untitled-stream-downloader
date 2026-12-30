@@ -1,17 +1,17 @@
 import type { ReactNode } from 'react'
+import consolePrint from '@/assets/steps/console.webp'
+import coverPrint from '@/assets/steps/cover.webp'
+import pastePrint from '@/assets/steps/paste.webp'
+import tracksPrint from '@/assets/steps/tracks.webp'
 
 const TEXT = 'fill-muted-foreground text-[9px]'
 const CODE = 'fill-foreground font-mono text-[9px]'
-const LINE = 'fill-muted-foreground/40'
 
-// Drawn here, not screenshots: a real one would show the art of a project.
+const FRAME = 'w-full max-w-80 shrink-0 self-start rounded-md border sm:w-72'
+
 function Picture({ children }: { children: ReactNode }) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 240 130"
-      className="w-full max-w-72 shrink-0 self-start rounded-md border bg-muted/30 sm:w-60"
-    >
+    <svg aria-hidden="true" viewBox="0 0 240 130" className={`${FRAME} bg-muted/30`}>
       {children}
     </svg>
   )
@@ -80,91 +80,7 @@ export function ReloadPicture() {
   )
 }
 
-export function CoverPicture() {
-  return (
-    <Picture>
-      <Browser>
-        <rect x="70" y="30" width="100" height="94" rx="6" className="fill-muted" />
-        <circle cx="120" cy="77" r="34" className="fill-background/60" />
-        <circle cx="120" cy="77" r="9" className="fill-muted-foreground/50" />
-        <rect x="64" y="66" width="112" height="22" rx="4" className="fill-foreground/85" />
-        <path d="M68 66h12v22H68a4 4 0 0 1-4-4V70a4 4 0 0 1 4-4" className="fill-primary" />
-        <text x="129" y="80" textAnchor="middle" className="fill-background text-[8px]">
-          click anywhere to open
-        </text>
-        <Pointer x={166} y={86} />
-      </Browser>
-    </Picture>
-  )
-}
-
-export function ConsolePicture() {
-  return (
-    <Picture>
-      <rect width="240" height="22" className="fill-muted" />
-      <text x="12" y="14" className={TEXT}>
-        Elements
-      </text>
-      <text x="64" y="14" className="fill-foreground text-[9px]">
-        Console
-      </text>
-      <rect x="62" y="20" width="38" height="2" className="fill-primary" />
-      <text x="12" y="44" className="fill-primary font-mono text-[11px]">
-        &gt;
-      </text>
-      <rect x="24" y="35" width="170" height="11" rx="2" className="fill-primary/25" />
-      <text x="28" y="44" className={CODE}>
-        ;(() =&gt; {'{'} ...script... {'}'})()
-      </text>
-      <Key x={24} y={86} width={32} name="F12" />
-      <text x="66" y="98" className={TEXT}>
-        →
-      </text>
-      <Key x={84} y={86} width={56} name="Ctrl + V" />
-      <text x="150" y="98" className={TEXT}>
-        →
-      </text>
-      <Key x={168} y={86} width={44} name="Enter" />
-    </Picture>
-  )
-}
-
-export function TracksPicture() {
-  return (
-    <Picture>
-      {[0, 1, 2, 3].map((row) => {
-        const isDone = row < 2
-        const y = 12 + row * 20
-        return (
-          <g key={row}>
-            {row === 2 && (
-              <rect x="8" y={y - 3} width="224" height="19" rx="3" className="fill-primary/20" />
-            )}
-            <text x="18" y={y + 10} className={TEXT}>
-              {row + 1}
-            </text>
-            <rect x="34" y={y + 3} width={110 - row * 14} height="7" rx="3" className={LINE} />
-            {isDone && (
-              <path
-                d={`M212 ${y + 6}l4 4 7-8`}
-                className="fill-none stroke-primary"
-                strokeWidth="2"
-              />
-            )}
-          </g>
-        )
-      })}
-      <Pointer x={96} y={60} />
-      <rect y="96" width="240" height="34" className="fill-muted" />
-      <text x="12" y="116" className={CODE}>
-        [3/4] ...
-      </text>
-      <rect x="70" y="110" width="156" height="6" rx="3" className="fill-background" />
-      <rect x="70" y="110" width="100" height="6" rx="3" className="fill-primary" />
-    </Picture>
-  )
-}
-
+// Drawn, since a screenshot of this step would show the signed links.
 export function CopyPicture() {
   return (
     <Picture>
@@ -188,38 +104,7 @@ export function CopyPicture() {
   )
 }
 
-export function PastePicture() {
-  return (
-    <Picture>
-      <rect
-        x="12"
-        y="20"
-        width="142"
-        height="22"
-        rx="4"
-        className="fill-background stroke-primary"
-      />
-      <text x="20" y="34" className="fill-foreground text-[9px]">
-        4 de 4 faixas com link
-      </text>
-      <rect x="160" y="20" width="68" height="22" rx="4" className="fill-primary" />
-      <text x="194" y="34" textAnchor="middle" className="fill-primary-foreground text-[9px]">
-        Baixar projeto
-      </text>
-      {[0, 1].map((row) => (
-        <g key={row}>
-          <rect x="12" y={56 + row * 18} width="10" height="10" rx="2" className="fill-primary" />
-          <rect
-            x="30"
-            y={58 + row * 18}
-            width={120 - row * 30}
-            height="6"
-            rx="3"
-            className={LINE}
-          />
-        </g>
-      ))}
-      <Key x={92} y={98} width={56} name="Ctrl + V" />
-    </Picture>
-  )
-}
+export const CoverPicture = () => <img src={coverPrint} alt="" className={FRAME} />
+export const ConsolePicture = () => <img src={consolePrint} alt="" className={FRAME} />
+export const TracksPicture = () => <img src={tracksPrint} alt="" className={FRAME} />
+export const PastePicture = () => <img src={pastePrint} alt="" className={FRAME} />

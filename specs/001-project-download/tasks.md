@@ -132,7 +132,7 @@
 - [X] T066 [US1] Take the place and the name in `POST /api/downloads` and tell the default place, in `downloader-api/src/downloads/`: a new error for a place that is not a full path, the folder rules of FR-024, and the same folder for a new try. Update contracts/downloads.md, data-model.md and plan.md (FR-013, FR-024, FR-032, US1 scenarios 13 and 15)
 - [X] T067 [US1] Add "Salvar em" and "Nome da pasta" to `downloader-app/src/routes/-components/download-form.tsx`, with the last place kept in the browser (FR-032, item 2, US1 scenarios 13 to 15)
 - [X] T068 Add the MIT license in `LICENSE` and in the `license` field of the `package.json` files, since the project will be open source
-- [X] T069 [US4] Tell the user to open the project's cover before the script, in the steps and in the script itself, and draw a picture for each step in `downloader-app/src/routes/-components/step-pictures.tsx` (FR-026, item 3)
+- [X] T069 [US4] Tell the user to open the project's cover before the script, in the steps and in the script itself, and show a picture in each step, a screenshot where it helps, in `downloader-app/src/routes/-components/step-pictures.tsx` (FR-026, item 3)
 
 **Checkpoint**: the user archives only what they chose
 
