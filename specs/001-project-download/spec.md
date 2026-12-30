@@ -178,7 +178,7 @@ way the player does, and check the tracks it clicked and the list and texts it p
 **Acceptance Scenarios**:
 
 1. **Given** the page with no run, **When** the user looks at it, **Then** the steps of "Como conseguir
-   a lista" are already visible, with a button that copies the script. After a run they are collapsed,
+   a lista" are already visible, with a button that copies the script. With a list or after a run they are collapsed,
    and the user can open them again.
 2. **Given** the project's page, **When** the user runs the script, **Then** it clicks each track that
    has no link yet, one at a time, and prints in one line a list with every track in the project's
@@ -367,9 +367,15 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
 
 ### Page and Messages
 
-One dark page, a single centered column (at most about 670 px), usable down to 360 px wide. It uses
-the theme that already exists in the app: near-black background, green as the primary color, red
-only for failures. From top to bottom:
+One dark page, centered (at most about 1150 px), usable down to 360 px wide. The background is a bluish
+graphite, with the boxes a tone lighter and the fields lighter still. Lime green is the primary color, red is
+only for failures and yellow only for warnings. The app's symbol, a small sound wave, comes beside the title
+and in the browser's tab.
+
+From 1024 px on, a list and a run take two columns: where to save, or the progress, the summary and the
+log, at the left, always in sight, and the tracks at the right. Below that, everything is one column, in the
+order below. On a phone, while the page keeps a list, the buttons of the form stay fixed at the bottom of the
+screen, and an error is brought into view. From top to bottom:
 
 1. **Title and form**: "Untitled stream download", then the field, with "Cole aqui a lista do projeto" as
    its placeholder, and the green button beside it (below it on a narrow screen). With a list, the
@@ -381,24 +387,26 @@ only for failures. From top to bottom:
    **Tracks to choose**: below the error, only while the page keeps a list. The first row has the
    checkbox "Todas as faixas" and the count, "3 de 12 selecionadas". Then one row per track, in a box of
    limited height that scrolls. The button reads "Baixar projeto" with all chosen, and "Baixar 3 faixas"
-   or "Baixar 1 faixa" otherwise.
-   **Where to save**: below the tracks, only while the page keeps a list, two fields: "Salvar em", with the
+   or "Baixar 1 faixa" otherwise. A track with no link has a warning icon and "sem link".
+   **Where to save**: before the tracks, only while the page keeps a list, two fields: "Salvar em", with the
    full path, and "Nome da pasta", with the project's name. Emptied, they mean the default.
-3. **"Como conseguir a lista"**: a section below the form, open when nothing ran yet and collapsed
-   otherwise, with numbered steps, each with a small picture (a screenshot, or a drawing where a real one would show links), the yellow warning about the script, the "Copiar script" button, which
+3. **"Como conseguir a lista"**: a section below the form, open when nothing ran yet and
+   there is no list, and collapsed otherwise, with numbered steps side by side when they fit, each with a small picture (a screenshot, or a drawing where a real one would show links), the yellow warning about the script, the "Copiar script" button, which
    reads "Copiado" for a moment after a click, and the warning about links.
 4. **Lost contact**: a highlighted yellow box above the progress, shown only while the page has no
    contact with the app. The last known state stays visible below it.
-5. **Progress**: the project's name as a heading, the count at the right, the bar across the column.
+5. **Progress**: the project's name as a heading, the count at the right, and the bar, drawn as a sound wave that
+   fills up.
 6. **Summary**: takes the place right below the bar when the run ends, with the three counts and the
    folder's path in monospaced text that can be selected. When the run ended early, the reason comes
-   first, in red. With 2 or more tracks to try again, "Tentar de novo as 3 faixas" comes last. When a new
+   first, in red. With 2 or more tracks to try again, "Tentar de novo as 3 faixas" comes last. When only some
+   of the tracks that failed can be tried again, a text says how many cannot. When a new
    try is refused, its message appears there, in red.
 7. **Tracks**: one row per track, with its position, its title (cut with an ellipsis when long) and
    its state at the right, as an icon and a word, never as color alone. "Na fila" is muted,
    "baixando" is animated, "baixada" is green, "já existia" is neutral and
    "falhou" is red, with the reason below the title and, as FR-031 says, "Tentar de novo" below it.
-8. **"Ver log"**: closed at the bottom. Open, it is a monospaced box of limited height that scrolls
+8. **"Ver log"**: closed, below the summary and before the tracks. Open, it is a monospaced box of limited height that scrolls
    and follows the newest entry. It is present in every state except "Nothing run yet".
 
 Messages appear only in these places, never as pop-up toasts.
@@ -432,6 +440,7 @@ if any, stays.
 | Incomplete list | "Faltam 2 faixas: Paypal (Remix), Auge. Rode o script de novo na página do projeto e cole a nova lista. Se os links venceram, recarregue a página antes. Se preferir, desmarque essas faixas e baixe as outras." With 1, "Falta 1 faixa: Auge." and "essa faixa", the rest the same |
 | Another run in progress | "Já existe um download em andamento. Espere ele terminar." |
 | Summary, always with the three counts | "9 baixadas, 2 já existiam, 1 falhou". Only 1 takes the singular: "1 baixada, 1 já existia, 0 falharam" |
+| Some failed tracks cannot be tried again | "Outra faixa não pode ser tentada de novo. O motivo está nela." With more, "Outras 2 faixas não podem ser tentadas de novo. O motivo está em cada uma." |
 | Audio not identified, also when the link leads to another file or address | "Não foi possível identificar o áudio desta faixa." |
 | Link expired during the run | "O link desta faixa venceu. Recarregue o projeto no site, rode o script e cole a nova lista." |
 | Audio is not MP3 | "O áudio desta faixa não está em MP3." |
