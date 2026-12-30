@@ -100,7 +100,7 @@ export function StepsDialog({ step, onStepChange, onClose }: StepsDialogProps) {
         // The content covers the whole box: only the backdrop is the dialog itself.
         if (event.target === event.currentTarget) close()
       }}
-      className="m-auto! max-h-[calc(100dvh-2rem)] w-[min(53rem,calc(100vw-2rem))] max-w-none overflow-x-hidden overflow-y-auto rounded-xl border bg-card p-0 text-sm text-foreground shadow-2xl backdrop:bg-black/75"
+      className="m-auto! max-h-[calc(100dvh-2rem)] w-[min(53rem,calc(100vw-2rem))] max-w-none overflow-y-auto rounded-xl border bg-card p-0 text-sm text-foreground shadow-2xl backdrop:bg-black/75"
     >
       <div>
         <div className="flex items-start justify-between gap-4 border-b px-5 py-4">
@@ -205,7 +205,7 @@ export function StepsDialog({ step, onStepChange, onClose }: StepsDialogProps) {
               >
                 Voltar
               </Button>
-              <div aria-hidden="true" className="flex gap-2">
+              <div aria-hidden="true" className="flex gap-2 max-sm:hidden">
                 {STEPS.map(({ name }, index) => (
                   <span
                     key={name}
