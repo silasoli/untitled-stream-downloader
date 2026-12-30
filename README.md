@@ -4,6 +4,10 @@ A web app that runs only on your computer and archives the audio tracks of an
 [untitled.stream](https://untitled.stream) project you have access to, for
 personal use.
 
+**This is a student project, made to learn.** It is non-profit and has no
+commercial purpose: the author does not sell it, charge for it or earn anything
+from it.
+
 **It is open source, and you are free to do what you want with it**: download
 it, use it, change it, share it, sell it or build something new on top of it.
 All it asks is that you [credit the author](#license-and-credits).
@@ -113,6 +117,9 @@ If you publish something made with it, please also mention the author where
 people can see it, for example:
 
 > Based on [Untitled Stream Downloader](https://github.com/silasoli/untitled-stream-downloader) by [silasoli](https://github.com/silasoli)
+
+The author keeps this project for study, with no profit or commercial purpose.
+That describes the project, and does not limit what the license lets you do.
 
 The license covers this code, not the music. The tracks belong to their artists:
 download only what you have the right to, and do not redistribute it without
