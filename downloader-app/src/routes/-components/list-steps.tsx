@@ -35,24 +35,30 @@ const STEPS = [
 ]
 
 interface ListStepsProps {
-  hasRun: boolean
+  isOpen: boolean
 }
 
-export function ListSteps({ hasRun }: ListStepsProps) {
+export function ListSteps({ isOpen }: ListStepsProps) {
   const { copyScript, isCopied, hasFailed } = useCopyScript()
   const Icon = isCopied ? Check : Copy
 
   return (
     // React writes `open` only when it changes, so the user can still toggle it.
-    <details open={!hasRun} className="rounded-lg border px-4 py-3">
+    <details open={isOpen} className="rounded-xl border bg-card px-4 py-3">
       <summary className="cursor-pointer font-medium">Como conseguir a lista</summary>
       <div className="mt-3 space-y-4 text-sm">
-        <ol className="list-decimal space-y-4 pl-5 marker:text-muted-foreground">
-          {STEPS.map(({ text, Picture }) => (
+        <ol className="grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+          {STEPS.map(({ text, Picture }, index) => (
             <li key={text}>
-              <div className="flex flex-col gap-3 align-top sm:flex-row sm:justify-between">
+              <Picture />
+              <div className="mt-3 flex gap-3">
+                <span
+                  aria-hidden="true"
+                  className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary"
+                >
+                  {index + 1}
+                </span>
                 <p className="min-w-0 break-words">{text}</p>
-                <Picture />
               </div>
             </li>
           ))}

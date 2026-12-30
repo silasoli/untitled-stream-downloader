@@ -74,6 +74,25 @@ describe('RunSummary', () => {
       expect(screen.queryByRole('button')).toBeNull()
     })
 
+    it.each([
+      [[true, false, true], 'Outra faixa não pode ser tentada de novo. O motivo está nela.'],
+      [
+        [true, false, false],
+        'Outras 2 faixas não podem ser tentadas de novo. O motivo está em cada uma.',
+      ],
+    ])('should tell how many cannot be tried again', (retriable, text) => {
+      render(<RunSummary run={runWith(...retriable)} onRetryAll={vi.fn()} />)
+      expect(screen.getByText(text)).toBeTruthy()
+    })
+
+    it.each([[[true, true]], [[false, false]]])(
+      'should not count them when all the failed tracks are alike',
+      (retriable) => {
+        render(<RunSummary run={runWith(...retriable)} onRetryAll={vi.fn()} />)
+        expect(screen.queryByText(/^Outra/)).toBeNull()
+      },
+    )
+
     it('should wait for the answer to the last click', () => {
       render(<RunSummary run={runWith(true, true)} onRetryAll={vi.fn()} isRetrying />)
       expect(screen.getByRole<HTMLButtonElement>('button').disabled).toBe(true)

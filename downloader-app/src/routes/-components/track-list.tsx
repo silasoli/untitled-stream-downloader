@@ -20,7 +20,7 @@ interface TrackListProps {
 
 export function TrackList({ tracks, onRetry, isRetrying }: TrackListProps) {
   return (
-    <ol aria-label="Faixas" className="divide-y rounded-lg border">
+    <ol aria-label="Faixas" className="min-w-0 divide-y rounded-xl border bg-card">
       {tracks.map((track) => (
         <TrackRow key={track.position} track={track} onRetry={onRetry} isRetrying={isRetrying} />
       ))}

@@ -127,6 +127,17 @@ describe('DownloadForm', () => {
     expect(request).not.toHaveBeenCalled()
   })
 
+  it('should bring an error into view, since the button may be far from it', () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    render(<DownloadForm isRunning={false} />)
+    expect(scrollIntoView).not.toHaveBeenCalled()
+
+    paste('anything')
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' })
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+
   it('should keep the list before when the next text is refused', async () => {
     render(<DownloadForm isRunning={false} />)
     paste(textOf([LINK_1]))

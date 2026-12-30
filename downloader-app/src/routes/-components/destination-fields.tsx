@@ -24,7 +24,7 @@ export function DestinationFields({
   disabled,
 }: DestinationFieldsProps) {
   return (
-    <div className="grid gap-3 pt-2 sm:grid-cols-2">
+    <div className="grid gap-4 self-start rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-1">
       <div className="min-w-0 space-y-2">
         <Label htmlFor={PLACE_ID}>Salvar em</Label>
         <Input

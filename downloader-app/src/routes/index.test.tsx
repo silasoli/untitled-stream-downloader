@@ -1,4 +1,12 @@
-import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Run, Track } from '@/lib/run'
@@ -108,6 +116,10 @@ describe('the page', () => {
     fireEvent(field(), createEvent.paste(field(), { clipboardData }))
 
     expect(await screen.findByDisplayValue('C:\\app\\downloads')).toBeTruthy()
+    expect(steps().open).toBe(false)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar' }))
+    await waitFor(() => expect(steps().open).toBe(true))
   })
 
   it('should show the progress, the tracks and the log during a run', async () => {
@@ -143,7 +155,8 @@ describe('the page', () => {
     const tracks = screen.getByRole('list', { name: 'Faixas' })
     expect(isBefore(screen.getByRole('progressbar'), summary)).toBe(true)
     expect(isBefore(summary, tracks)).toBe(true)
-    expect(isBefore(tracks, screen.getByText('Ver log'))).toBe(true)
+    expect(isBefore(summary, screen.getByText('Ver log'))).toBe(true)
+    expect(isBefore(screen.getByText('Ver log'), tracks)).toBe(true)
   })
 
   it('should tell why a run ended early', async () => {

@@ -1,3 +1,4 @@
+import { TriangleAlert } from 'lucide-react'
 import type { ListedTrack } from '@/lib/project-list'
 
 const CHECKBOX = 'size-4 shrink-0 accent-primary'
@@ -20,7 +21,10 @@ export function TrackPicker({ tracks, selectedIds, onChange, disabled }: TrackPi
   }
 
   return (
-    <fieldset disabled={disabled} className="min-w-0 rounded-lg border text-sm disabled:opacity-50">
+    <fieldset
+      disabled={disabled}
+      className="min-w-0 rounded-xl border bg-card text-sm disabled:opacity-50"
+    >
       <legend className="sr-only">Escolha as faixas</legend>
       <div className="flex items-center justify-between gap-3 border-b px-3 py-2">
         <label className="flex cursor-pointer items-center gap-3 font-medium">
@@ -40,7 +44,10 @@ export function TrackPicker({ tracks, selectedIds, onChange, disabled }: TrackPi
           {`${count} de ${tracks.length} ${tracks.length === 1 ? 'selecionada' : 'selecionadas'}`}
         </span>
       </div>
-      <ol aria-label="Faixas para baixar" className="max-h-80 divide-y overflow-y-auto">
+      <ol
+        aria-label="Faixas para baixar"
+        className="max-h-80 divide-y overflow-y-auto lg:max-h-[60vh]"
+      >
         {tracks.map(({ id, position, title: givenTitle, url }) => {
           const title = givenTitle.trim() || `Faixa ${position}`
           return (
@@ -58,7 +65,12 @@ export function TrackPicker({ tracks, selectedIds, onChange, disabled }: TrackPi
                 <span className="min-w-0 flex-1 truncate" title={title}>
                   {title}
                 </span>
-                {url === null && <span className="shrink-0 text-muted-foreground">sem link</span>}
+                {url === null && (
+                  <span className="flex shrink-0 items-center gap-1.5 text-yellow-300">
+                    <TriangleAlert aria-hidden="true" className="size-4" />
+                    sem link
+                  </span>
+                )}
               </label>
             </li>
           )

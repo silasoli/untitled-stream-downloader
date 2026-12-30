@@ -26,7 +26,7 @@ describe('ListSteps', () => {
   })
 
   it('should show the steps in order, and the warning', () => {
-    render(<ListSteps hasRun={false} />)
+    render(<ListSteps isOpen />)
 
     expect(steps().map((step) => step.querySelector('p')!.textContent)).toEqual([
       'Abra o projeto no seu navegador e recarregue a página.',
@@ -44,7 +44,7 @@ describe('ListSteps', () => {
   })
 
   it('should have a picture in every step, left out for who hears the page', () => {
-    render(<ListSteps hasRun={false} />)
+    render(<ListSteps isOpen />)
 
     for (const step of steps()) {
       expect(step.querySelectorAll('svg[aria-hidden="true"], img[alt=""]')).toHaveLength(1)
@@ -54,7 +54,7 @@ describe('ListSteps', () => {
   })
 
   it('should warn that the script clicks for the user, before the button', () => {
-    render(<ListSteps hasRun={false} />)
+    render(<ListSteps isOpen />)
 
     const warning = screen.getByRole('note')
     expect(warning.textContent).toBe(
@@ -66,22 +66,22 @@ describe('ListSteps', () => {
   })
 
   it('should be open until something runs, and collapsed after', () => {
-    const { rerender } = render(<ListSteps hasRun={false} />)
+    const { rerender } = render(<ListSteps isOpen />)
     expect(details().open).toBe(true)
 
-    rerender(<ListSteps hasRun />)
+    rerender(<ListSteps isOpen={false} />)
     expect(details().open).toBe(false)
   })
 
   it('should stay as the user left it while the run changes', () => {
-    const { rerender } = render(<ListSteps hasRun />)
+    const { rerender } = render(<ListSteps isOpen={false} />)
     details().open = true
-    rerender(<ListSteps hasRun />)
+    rerender(<ListSteps isOpen={false} />)
     expect(details().open).toBe(true)
   })
 
   it('should copy the script, and say so for a moment', async () => {
-    render(<ListSteps hasRun={false} />)
+    render(<ListSteps isOpen />)
     expect(button().textContent).toBe('Copiar script')
 
     await click()
@@ -93,7 +93,7 @@ describe('ListSteps', () => {
   })
 
   it('should count the moment again after another click', async () => {
-    render(<ListSteps hasRun={false} />)
+    render(<ListSteps isOpen />)
     await click()
     act(() => void vi.advanceTimersByTime(1_500))
     await click()
@@ -103,7 +103,7 @@ describe('ListSteps', () => {
 
   it('should say that it could not copy, until it can', async () => {
     writeText.mockRejectedValueOnce(new Error('denied'))
-    render(<ListSteps hasRun={false} />)
+    render(<ListSteps isOpen />)
     await click()
     expect(screen.getByRole('alert').textContent).toBe(NOT_COPIED)
     expect(button().textContent).toBe('Copiar script')
