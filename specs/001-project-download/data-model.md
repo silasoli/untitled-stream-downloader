@@ -59,7 +59,7 @@ links of the tracks with `canRetry` are kept, until none is left, the run is cle
 ## Files
 
 ```text
-downloads/<folder name>/
+<place>/<folder name>/       # by default, downloads/<project name>/
 ├── .untitled-project.json   # { "id": "<project id>", "tracks": { "<track id>": "<track>.mp3" } }
 ├── <track>.mp3
 └── <track>.mp3.part         # only while downloading
@@ -70,8 +70,9 @@ among the listed ones and among each other, and are added to the file before the
 entry whose track left the project stays, so its name is not reused. A name in the file that is not a
 plain, valid file name is ignored.
 
-**Picking the folder**: the folder of `downloads/` whose id file holds this project's id. Without
-one, the first free name among `<name>`, `<name> (2)`, `<name> (3)`... where an existing folder is
+**Picking the folder**: the folder of the chosen place whose id file holds this project's id. With several,
+the one with the project's name comes first. When the user wrote another name, only a folder with that name
+counts, numbered or not. Without one, the first free name among `<name>`, `<name> (2)`, `<name> (3)`... where an existing folder is
 never free. An id file that is missing or unreadable means that the folder is not this project's.
 
 ## Errors
@@ -85,6 +86,7 @@ never free. An id file that is missing or unreadable means that the folder is no
 | `DWN-004` | HTTP 422 | "Nenhuma faixa desta lista tem link. Recarregue o projeto no site, rode o script de novo e cole a nova lista." |
 | `DWN-005` | HTTP 422 | The "Incomplete list" text of the spec, with the titles of the missing tracks in the project's order |
 | `DWN-006` | HTTP 422 | "Não há faixa para tentar de novo. Rode o script de novo na página do projeto e cole a nova lista." |
+| `DWN-007` | HTTP 422 | "Escreva em \"Salvar em\" o caminho completo da pasta, como C:\Músicas." |
 | `UNT-002` | HTTP 422 | "Este projeto não tem faixas para baixar." |
 | `UNT-004` | track | "Não foi possível identificar o áudio desta faixa." |
 | `UNT-006` | track | "O download desta faixa não foi concluído." |

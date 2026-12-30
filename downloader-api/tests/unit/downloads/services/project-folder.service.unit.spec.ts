@@ -163,6 +163,71 @@ describe('ProjectFolderService', () => {
     );
   });
 
+  describe('the chosen place and name', () => {
+    it('should create the folder there, and nothing in the default place', async () => {
+      const place = join(root, 'Music', 'New');
+      const folder = await service.prepare(
+        project({ place, folderName: 'Verão' }),
+      );
+
+      expect(folder.path).toBe(join(place, 'Verão'));
+      expect(existsSync(downloads)).toBe(false);
+    });
+
+    it('should look for the project only in the chosen place', async () => {
+      const { path } = await service.prepare(project());
+      writeFileSync(join(path, 'Intro.mp3'), AUDIO);
+      const place = join(root, 'Music');
+
+      expect([...(await service.findSaved(project({ place })))]).toEqual([]);
+      expect([...(await service.findSaved(project()))]).toEqual(['t1']);
+    });
+
+    it('should make a name valid, and never leave the place', async () => {
+      const folder = await service.prepare(
+        project({ folderName: '..\\..\\a/b: c' }),
+      );
+
+      expect(resolve(folder.path, '..')).toBe(downloads);
+      expect(readdirSync(root)).toEqual(['downloads']);
+    });
+
+    it('should create another folder for another name, then reuse it', async () => {
+      await service.prepare(project());
+      const named = await service.prepare(project({ folderName: 'Verão' }));
+      const again = await service.prepare(project({ folderName: 'verão' }));
+
+      expect(named.path).toBe(join(downloads, 'Verão'));
+      expect(again.path).toBe(named.path);
+      expect(readdirSync(downloads).sort()).toEqual(['Demo', 'Verão']);
+    });
+
+    it('should number a name of another project, then find it again', async () => {
+      await service.prepare(project({ id: 'other', name: 'Verão' }));
+      const chosen = project({ folderName: 'Verão' });
+
+      expect((await service.prepare(chosen)).path).toBe(
+        join(downloads, 'Verão (2)'),
+      );
+      expect((await service.prepare(chosen)).path).toBe(
+        join(downloads, 'Verão (2)'),
+      );
+    });
+
+    it("should reuse any folder of the project with the project's own name", async () => {
+      await service.prepare(project({ folderName: 'Verão' }));
+      const own = await service.prepare(project({ folderName: 'Demo' }));
+      expect(own.path).toBe(join(downloads, 'Verão'));
+    });
+
+    it("should prefer the folder that has the project's own name", async () => {
+      await service.prepare(project());
+      await service.prepare(project({ folderName: 'Abril' }));
+      const own = await service.prepare(project());
+      expect(own.path).toBe(join(downloads, 'Demo'));
+    });
+  });
+
   describe('naming the tracks', () => {
     it('should keep the names when equal titles change places', async () => {
       const first = { id: 't1', title: 'Intro' };

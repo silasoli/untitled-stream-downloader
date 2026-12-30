@@ -9,16 +9,17 @@ import {
   rmdir,
   writeFile,
 } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { AppError } from '../../common/errors/app.error';
 import { DOWNLOADS_ERRORS } from '../constants/downloads.errors';
 import { DOWNLOADS_OPTIONS } from '../constants/downloads.options';
 import type { DownloadsOptions } from '../constants/downloads.options';
+import { Destination } from '../utils/destination';
 import { folderName, nameTracks } from '../utils/file-names';
 
 const ID_FILE = '.untitled-project.json';
 
-export interface ProjectToSave {
+export interface ProjectToSave extends Destination {
   readonly id: string;
   readonly name: string;
   readonly tracks: readonly { readonly id: string; readonly title: string }[];
@@ -55,10 +56,14 @@ export class ProjectFolderService {
     @Inject(DOWNLOADS_OPTIONS) private readonly options: DownloadsOptions,
   ) {}
 
+  get defaultPlace(): string {
+    return this.options.folder;
+  }
+
   /** Ids of the tracks that have a file. It only reads. */
   findSaved(project: ProjectToSave): Promise<ReadonlySet<string>> {
     return orNotWritable(async () => {
-      const found = await this.find(project.id);
+      const found = await this.find(project);
       return (await this.nameAll(project, found)).savedIds;
     });
   }
@@ -66,10 +71,10 @@ export class ProjectFolderService {
   /** Finds or creates the project's folder, with the name of every track. */
   prepare(project: ProjectToSave): Promise<ProjectFolder> {
     return orNotWritable(async () => {
-      await mkdir(this.options.folder, { recursive: true });
-      const found = await this.find(project.id);
+      await mkdir(this.placeOf(project), { recursive: true });
+      const found = await this.find(project);
       const { names, savedIds } = await this.nameAll(project, found);
-      const path = found?.path ?? (await this.create(project.name));
+      const path = found?.path ?? (await this.create(project));
       try {
         const content = { id: project.id, tracks: Object.fromEntries(names) };
         await replaceFile(
@@ -100,21 +105,45 @@ export class ProjectFolderService {
     return { names, savedIds: new Set(saved.map(({ id }) => id)) };
   }
 
-  private async find(id: string): Promise<FoundFolder | null> {
-    const entries = await readEntries(this.options.folder);
+  /**
+   * By its id. A name that the user wrote has to match too, while the project's
+   * own name only comes first: a folder may have been renamed.
+   */
+  private async find(project: ProjectToSave): Promise<FoundFolder | null> {
+    const place = this.placeOf(project);
+    const entries = await readEntries(place);
+    const found: FoundFolder[] = [];
     for (const entry of entries) {
       // False for a link too, which could lead out of the downloads.
       if (!entry.isDirectory()) continue;
-      const path = join(this.options.folder, entry.name);
+      const path = join(place, entry.name);
       const idFile = await readIdFile(path);
-      if (idFile?.id === id) return { path, savedNames: idFile.savedNames };
+      if (idFile?.id === project.id) {
+        found.push({ path, savedNames: idFile.savedNames });
+      }
     }
-    return null;
+
+    const wanted = nameOf(project);
+    for (let copy = 1; copy <= entries.length; copy++) {
+      const name = folderName(wanted, copy).toLowerCase();
+      const match = found.find(
+        ({ path }) => basename(path).toLowerCase() === name,
+      );
+      if (match) return match;
+    }
+    return wanted === project.name.trim() ? (found[0] ?? null) : null;
   }
 
-  private async create(projectName: string): Promise<string> {
+  private placeOf({ place }: Destination): string {
+    return place ?? this.options.folder;
+  }
+
+  private async create(project: ProjectToSave): Promise<string> {
     for (let copy = 1; ; copy++) {
-      const path = join(this.options.folder, folderName(projectName, copy));
+      const path = join(
+        this.placeOf(project),
+        folderName(nameOf(project), copy),
+      );
       try {
         await mkdir(path);
         return path;
@@ -123,6 +152,10 @@ export class ProjectFolderService {
       }
     }
   }
+}
+
+function nameOf({ name, folderName: chosen }: ProjectToSave): string {
+  return chosen ?? name.trim();
 }
 
 /** Nothing when the folder does not exist yet. */

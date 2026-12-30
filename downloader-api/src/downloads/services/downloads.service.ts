@@ -9,15 +9,22 @@ import {
   incompleteListError,
 } from '../constants/downloads.errors';
 import { Run } from '../dto/run.dto';
+import {
+  Destination,
+  isFullPath,
+  parseDestination,
+} from '../utils/destination';
 import { DownloadRunnerService } from './download-runner.service';
 import { ProjectFolderService } from './project-folder.service';
 import { RunStateService } from './run-state.service';
+
+type ListToSave = ProjectList & Destination;
 
 @Injectable()
 export class DownloadsService {
   private isPreparing = false;
   /** With the links of the tracks that can be tried again, and no other. */
-  private lastList: ProjectList | null = null;
+  private lastList: ListToSave | null = null;
   private cancelling = new AbortController();
   private running: Promise<void> = Promise.resolve();
 
@@ -31,10 +38,14 @@ export class DownloadsService {
     return this.state.changes$;
   }
 
+  get defaultPlace(): string {
+    return this.folders.defaultPlace;
+  }
+
   /** Answers once the run has started, without waiting for its tracks. */
   async start(body: unknown): Promise<Run | null> {
     this.refuseDuringRun();
-    const list = readList(body);
+    const list = { ...readList(body), ...readDestination(body) };
 
     // Taken before the first await: two quick requests would both pass.
     this.isPreparing = true;
@@ -88,7 +99,7 @@ export class DownloadsService {
   }
 
   private follow(
-    list: ProjectList,
+    list: ListToSave,
     begin: (cancel: AbortSignal) => Promise<void>,
   ): void {
     this.lastList = null;
@@ -98,7 +109,7 @@ export class DownloadsService {
     );
   }
 
-  private keepRetriable(list: ProjectList): void {
+  private keepRetriable(list: ListToSave): void {
     const kept = new Set(this.retriableTracks(list));
     if (!kept.size) return;
     this.lastList = {
@@ -134,6 +145,15 @@ export class DownloadsService {
 /** Undefined asks for every track. */
 function readPosition(body: unknown): unknown {
   return (body as { position?: unknown } | null | undefined)?.position;
+}
+
+function readDestination(body: unknown): Destination {
+  const destination = parseDestination(body);
+  if (!destination) throw new AppError(DOWNLOADS_ERRORS.NOT_A_LIST);
+  if (destination.place !== undefined && !isFullPath(destination.place)) {
+    throw new AppError(DOWNLOADS_ERRORS.PLACE_NOT_FULL);
+  }
+  return destination;
 }
 
 function readList(body: unknown): ProjectList {

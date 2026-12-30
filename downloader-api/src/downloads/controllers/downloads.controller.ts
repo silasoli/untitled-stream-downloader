@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   MessageEvent,
@@ -34,6 +35,11 @@ export class DownloadsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   clear(): Promise<void> {
     return this.downloadsService.clear();
+  }
+
+  @Get('place')
+  place(): { place: string } {
+    return { place: this.downloadsService.defaultPlace };
   }
 
   @Sse('events')

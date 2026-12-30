@@ -31,6 +31,12 @@ export const DOWNLOADS_ERRORS = {
       'Não há faixa para tentar de novo. Rode o script de novo na página do projeto e cole a nova lista.',
     status: HttpStatus.UNPROCESSABLE_ENTITY,
   },
+  PLACE_NOT_FULL: {
+    id: 'DWN-007',
+    message:
+      'Escreva em "Salvar em" o caminho completo da pasta, como C:\\Músicas.',
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+  },
 } satisfies Record<string, ErrorEntry>;
 
 export function incompleteListError(titles: readonly string[]): ErrorEntry {

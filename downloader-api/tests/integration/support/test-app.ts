@@ -94,6 +94,12 @@ export class TestApp {
       .set('Origin', `http://${OWN_HOST}`);
   }
 
+  getPlace(): request.Test {
+    return request(this.server)
+      .get('/api/downloads/place')
+      .set('Host', OWN_HOST);
+  }
+
   delete(): request.Test {
     return request(this.server)
       .delete('/api/downloads')

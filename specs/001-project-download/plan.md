@@ -18,12 +18,13 @@ the page follows the run over Server-Sent Events. The app never opens the site.
 **Primary Dependencies**: NestJS 11 and RxJS in the API; React 19, Vite 7, TanStack Router and Query,
 Tailwind 4 and shadcn/ui in the app. Nothing is added, and Playwright is removed
 
-**Storage**: files in `./downloads`, the run and its links in memory
+**Storage**: files in the place the user chooses, by default `./downloads`, which the browser remembers
+(T066, T067); the run and its links in memory
 
 **Testing**: Jest and Supertest in the API, with a fake audio server; Vitest, jsdom and Testing Library
 in the app, for the page and the script
 
-**Target Platform**: the user's Windows computer. CI runs the tests on Linux
+**Target Platform**: the user's computer, Windows first. CI runs the tests on Linux
 
 **Project Type**: web application, two independent npm projects
 
@@ -36,7 +37,7 @@ downloads; no link on the page, in the log, in errors or on disk; requests only 
 
 ## Constitution Check
 
-*It passes against version 3.1.0 of `.specify/memory/constitution.md`. Version 2.0.0 was drafted with this
+*It passes against version 4.0.0 of `.specify/memory/constitution.md`. Version 2.0.0 was drafted with this
 plan. The owner changed principles II and III on 2026-12-29, when their own script, which clicks the
 tracks, took the place of the one of T051.*
 
@@ -54,6 +55,7 @@ tracks, took the place of the one of T051.*
 
 Version 3.0.0 then lets the script click the tracks (II) and print the list in the user's console (III).
 Version 3.1.0 lets the app keep, in memory, the links of the tracks that the user can try again (III, T062).
+Version 4.0.0 lets the user choose where to save (V, T066), since other people will run the project.
 
 | Principle | 1.0.0 | 2.0.0 |
 | --- | --- | --- |
