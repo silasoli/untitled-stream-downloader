@@ -68,12 +68,12 @@ export function ReloadPicture() {
   return (
     <Picture>
       <Browser>
-        <circle cx="19" cy="12" r="10" className="fill-none stroke-primary" strokeWidth="2" />
+        <circle cx="19" cy="12" r="10" className="fill-none stroke-primary-text" strokeWidth="2" />
         <Pointer x={22} y={18} />
         <rect x="84" y="42" width="72" height="72" rx="6" className="fill-muted" />
         <path
           d="M133 66a15 15 0 1 0 2 14M134 56v11h-11"
-          className="fill-none stroke-primary"
+          className="fill-none stroke-primary-text"
           strokeWidth="3"
         />
       </Browser>

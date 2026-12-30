@@ -24,7 +24,7 @@ export function RunProgress({ run }: RunProgressProps) {
         className="wave h-10 fit:h-8 bg-secondary"
       >
         <div
-          className="h-full bg-primary transition-[width]"
+          className="h-full bg-primary-text transition-[width]"
           style={{ width: `${(finished / total) * 100}%` }}
         />
       </div>

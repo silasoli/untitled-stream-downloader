@@ -76,7 +76,7 @@ export function ListSteps({ isOpen, onToggle, isCompact }: ListStepsProps) {
             onToggle()
           }}
         >
-          <CircleQuestionMark aria-hidden="true" className="size-4.5 shrink-0 text-primary" />
+          <CircleQuestionMark aria-hidden="true" className="size-4.5 shrink-0 text-primary-text" />
           <span>Como conseguir a lista</span>
           <ChevronDown aria-hidden="true" className="ml-auto size-4 group-open:rotate-180" />
         </summary>
@@ -95,7 +95,7 @@ export function ListSteps({ isOpen, onToggle, isCompact }: ListStepsProps) {
                   <div className="mt-3 flex gap-3 low:mt-0 low:min-w-0 low:flex-1 low:gap-2">
                     <span
                       aria-hidden="true"
-                      className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
+                      className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary-text dark:bg-primary/30"
                     >
                       {index + 1}
                     </span>

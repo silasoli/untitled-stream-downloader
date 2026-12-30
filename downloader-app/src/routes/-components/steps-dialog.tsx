@@ -157,7 +157,7 @@ export function StepsDialog({ step, onStepChange, onClose }: StepsDialogProps) {
                 <span
                   className={cn(
                     'flex size-8 items-center justify-center rounded-full border font-semibold group-focus-visible/step:ring-2 group-focus-visible/step:ring-ring group-focus-visible/step:ring-offset-2 group-focus-visible/step:ring-offset-card',
-                    index < step && 'border-primary text-primary',
+                    index < step && 'border-primary text-primary-text',
                     index === step && 'border-primary bg-primary text-primary-foreground',
                   )}
                 >
@@ -171,7 +171,7 @@ export function StepsDialog({ step, onStepChange, onClose }: StepsDialogProps) {
 
         <div className="grid gap-5 p-5 md:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-3">
-            <p className="w-fit rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+            <p className="w-fit rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary-text dark:bg-primary/30">
               {`Passo ${step + 1} de ${STEPS.length} • ${name}`}
             </p>
             <div aria-live="polite" className="space-y-2">
@@ -212,7 +212,7 @@ export function StepsDialog({ step, onStepChange, onClose }: StepsDialogProps) {
                     className={cn(
                       'size-2 rounded-full border',
                       index < step && 'border-transparent bg-muted-foreground/50',
-                      index === step && 'border-transparent bg-primary',
+                      index === step && 'border-transparent bg-primary-text',
                     )}
                   />
                 ))}

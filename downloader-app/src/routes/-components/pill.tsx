@@ -6,7 +6,7 @@ const TONES = {
   good: 'bg-success/12 text-success-text',
   bad: 'bg-destructive/10 text-destructive',
   warning: 'bg-warning/15 text-warning-text',
-  neutral: 'bg-primary/10 text-primary',
+  neutral: 'bg-primary/10 text-primary-text dark:bg-primary/30',
   muted: 'bg-muted text-muted-foreground',
 }
 

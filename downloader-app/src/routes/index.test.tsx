@@ -109,6 +109,16 @@ describe('the page', () => {
     expect(screen.getByText('Sem conexão')).toBeTruthy()
   })
 
+  it('should change the theme from the top', async () => {
+    document.documentElement.classList.add('dark')
+    await openPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Usar o tema claro' }))
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Usar o tema escuro' }))
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+  })
+
   it('should open and close the steps from the top', async () => {
     await openPage()
     send(null)

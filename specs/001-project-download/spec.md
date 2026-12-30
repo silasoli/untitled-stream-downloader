@@ -345,6 +345,8 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
   and the full path of the folder.
 - **FR-020**: The page MUST have a "Ver logs do sistema" section, collapsed by default, with the time and text of
   each event of the current or last run, updated live.
+- **FR-034**: The page MUST have a dark and a light theme, and a button at the top that changes from one to the
+  other. It starts dark, and keeps the last theme chosen in that browser, also after a reload.
 - **FR-030**: The page MUST have a "Limpar" button while it keeps a list or shows a run that ended. It
   drops the list, the choice of tracks and the error, and forgets the last run, so the page goes back to
   how it opens. It MUST NOT delete any file, and is not there during a run.
@@ -368,8 +370,9 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
 
 ### Page and Messages
 
-One light page, centered (at most about 1280 px), usable down to 360 px wide. The background is light
-gray, with white boxes, in the Jost typeface. Purple is the primary color, green is for what went well, red for
+One page, centered (at most about 1280 px), usable down to 360 px wide. It starts in a dark
+theme, an almost black blue with lighter boxes, and has a light one, gray with white boxes, as FR-034 says. The
+typeface is Jost. Purple is the primary color, green is for what went well, red for
 failures and tracks with no link, and orange for warnings. The structure follows a picture that the owner chose.
 
 From 1024 px on, a list and a run take two columns: where to save, or the progress and the summary, with the
@@ -380,9 +383,9 @@ order below. On a phone, while the page keeps a list, the buttons of the form st
 screen, and an error is brought into view. From top to bottom:
 
 0. **Top bar**: the symbol, "Untitled stream download", the app's address, a button "Como conseguir a lista"
-   that opens and closes the steps, and the state of the app: "Pronto", "Baixando" or "Sem conexão".
+   that opens and closes the steps, a button that changes the theme, and the state of the app: "Pronto", "Baixando" or "Sem conexão".
 1. **Form**: the field, under the label "Cole aqui a lista do projeto ou JSON..." and with "Cole aqui a lista do
-   projeto" as its placeholder, and the green button beside it (below it on a narrow screen). With a list, the
+   projeto" as its placeholder, and the purple button beside it (below it on a narrow screen). With a list, the
    field reads "TETO: 36 de 38 faixas com link". The button is disabled until there is a valid list. It
    does not wait for all the links, since only the app knows which tracks are already saved. "Limpar"
    comes next to it, as FR-030 says, or "Cancelar" during a run, as FR-033 says.
