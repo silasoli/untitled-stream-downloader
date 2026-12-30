@@ -25,7 +25,10 @@ interface TrackListProps {
 export function TrackList({ tracks, onRetry, isRetrying, footer }: TrackListProps) {
   return (
     <TracksPanel footer={footer}>
-      <ol aria-label="Faixas" className="divide-y px-4 lg:max-h-[70vh] lg:overflow-y-auto">
+      <ol
+        aria-label="Faixas"
+        className="divide-y px-4 lg:max-h-[70vh] lg:overflow-y-auto fit:max-h-none fit:min-h-0"
+      >
         {tracks.map((track) => (
           <TrackRow key={track.position} track={track} onRetry={onRetry} isRetrying={isRetrying} />
         ))}

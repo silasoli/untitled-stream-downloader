@@ -39,7 +39,7 @@ export function TrackPicker({
   }
 
   return (
-    <fieldset disabled={disabled} className="min-w-0 disabled:opacity-50">
+    <fieldset disabled={disabled} className="min-w-0 disabled:opacity-50 fit:h-full fit:min-h-0">
       <legend className="sr-only">Escolha as faixas</legend>
       <TracksPanel
         actions={
@@ -80,7 +80,7 @@ export function TrackPicker({
         {notice}
         <ol
           aria-label="Faixas para baixar"
-          className="max-h-80 divide-y overflow-y-auto px-4 lg:max-h-[60vh]"
+          className="max-h-80 divide-y overflow-y-auto px-4 lg:max-h-[60vh] fit:max-h-none fit:min-h-0"
         >
           {tracks.map(({ id, position, title: givenTitle, url }) => {
             const title = givenTitle.trim() || `Faixa ${position}`

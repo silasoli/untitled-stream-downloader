@@ -21,7 +21,7 @@ export function RunProgress({ run }: RunProgressProps) {
         aria-valuenow={finished}
         aria-valuemax={total}
         aria-valuetext={count}
-        className="wave h-10 bg-secondary"
+        className="wave h-10 fit:h-8 bg-secondary"
       >
         <div
           className="h-full bg-primary transition-[width]"

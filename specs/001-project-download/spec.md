@@ -372,7 +372,9 @@ graphite, with the boxes a tone lighter. Emerald green is the primary color, red
 with no link, and amber for warnings, the steps included. The structure follows a picture that the owner chose.
 
 From 1024 px on, a list and a run take two columns: where to save, or the progress and the summary, with the
-steps below them, at the left, and the tracks at the right. Below that, everything is one column, in the
+steps below them, at the left, and the tracks at the right. In a window of at least 1024 by 608 px the page
+itself does not scroll with a list or a run: only the tracks do, inside their box, and the left column when it
+does not fit. With both, the last run comes below the list. Below that, everything is one column, in the
 order below. On a phone, while the page keeps a list, the buttons of the form stay fixed at the bottom of the
 screen, and an error is brought into view. From top to bottom:
 
@@ -411,7 +413,6 @@ screen, and an error is brought into view. From top to bottom:
    its state at the right, as an icon and a word, never as color alone. "Na fila" is muted,
    "baixando" is animated, "baixada" is green, "já existia" is neutral and
    "falhou" is red, with the reason below the title and, as FR-031 says, "Tentar de novo" below it.
-   From 1024 px on they scroll inside their box, so that the log below them stays at hand.
 8. **"Ver logs do sistema"**: closed, at the bottom of the box of the tracks. Before any run it says "Nada foi baixado ainda.". Open, it is a monospaced box of limited height that scrolls
    and follows the newest entry. It is present in every state except the first one.
 

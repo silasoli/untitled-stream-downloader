@@ -62,7 +62,7 @@ export function ListSteps({ isOpen, onToggle, isCompact }: ListStepsProps) {
     <details
       id={STEPS_ID}
       open={isOpen}
-      className="group rounded-xl border border-amber-500/40 bg-amber-500/10 p-4"
+      className="group rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 fit:py-3"
     >
       <summary
         className="flex cursor-pointer list-none items-center gap-2 text-base font-semibold"
@@ -76,19 +76,19 @@ export function ListSteps({ isOpen, onToggle, isCompact }: ListStepsProps) {
         <span>Como conseguir a lista</span>
         <ChevronDown aria-hidden="true" className="ml-auto size-4 group-open:rotate-180" />
       </summary>
-      <div className="mt-3 space-y-4 text-sm">
+      <div className="mt-3 space-y-4 text-sm fit:mt-1.5 fit:space-y-2">
         {isCompact ? (
-          <ol className="list-decimal space-y-1.5 pl-5 marker:text-muted-foreground">
+          <ol className="list-decimal space-y-1.5 fit:space-y-0 pl-5 marker:text-muted-foreground">
             {SHORT_STEPS.map((step) => (
               <li key={step}>{step}</li>
             ))}
           </ol>
         ) : (
-          <ol className="grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ol className="grid gap-x-5 gap-y-6 low:gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
             {STEPS.map(({ text, Picture }, index) => (
-              <li key={text}>
+              <li key={text} className="low:flex low:items-start low:gap-3">
                 <Picture />
-                <div className="mt-3 flex gap-3">
+                <div className="mt-3 flex gap-3 low:mt-0 low:min-w-0 low:flex-1 low:gap-2">
                   <span
                     aria-hidden="true"
                     className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary"
@@ -103,7 +103,7 @@ export function ListSteps({ isOpen, onToggle, isCompact }: ListStepsProps) {
         )}
         <p
           role="note"
-          className="flex items-start gap-2 rounded-lg border border-amber-500/50 bg-amber-500/20 px-3 py-2"
+          className="flex items-start gap-2 rounded-lg border border-amber-500/50 bg-amber-500/20 px-3 py-2 fit:py-1.5"
         >
           <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-300" />
           {isCompact
@@ -124,7 +124,7 @@ export function ListSteps({ isOpen, onToggle, isCompact }: ListStepsProps) {
             Não foi possível copiar o script. Tente de novo.
           </p>
         )}
-        <p className="text-muted-foreground">
+        <p className={cn('text-muted-foreground', isCompact && 'text-xs')}>
           {isCompact
             ? 'Use apenas listas que você copiou. Os links expiram em ~3 horas.'
             : 'Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem: não a envie para ninguém.'}

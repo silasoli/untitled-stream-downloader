@@ -44,14 +44,20 @@ function HomeComponent() {
   )
 
   return (
-    <>
+    <div className={cn((hasList || hasRun) && 'fit:flex fit:h-dvh fit:flex-col')}>
       <PageHeader
         isRunning={isRunning}
         isOffline={isOffline}
         areStepsOpen={areStepsOpen}
         onToggleSteps={toggleStepsFromTop}
       />
-      <main className={cn('mx-auto max-w-7xl space-y-5 px-4 py-6', hasList && 'max-sm:pb-24')}>
+      <main
+        className={cn(
+          'mx-auto w-full max-w-7xl space-y-5 px-4 py-6 fit:space-y-4 fit:py-4',
+          (hasList || hasRun) && 'fit:flex fit:min-h-0 fit:flex-1 fit:flex-col',
+          hasList && 'max-sm:pb-24',
+        )}
+      >
         <DownloadForm
           isRunning={isRunning}
           hasRun={hasRun}
@@ -62,9 +68,16 @@ function HomeComponent() {
         {!hasList && !hasRun && steps}
         {isOffline && <OfflineNotice />}
         {run && (
-          <div className="grid gap-5 lg:grid-cols-[24rem_minmax(0,1fr)]">
-            <div className="contents lg:sticky lg:top-5 lg:block lg:space-y-5 lg:self-start">
-              <section className="min-w-0 space-y-4 rounded-xl border bg-card p-4">
+          <div
+            className={cn(
+              'grid gap-5 lg:grid-cols-[25rem_minmax(0,1fr)]',
+              hasList
+                ? 'fit:h-full fit:shrink-0 fit:grid-rows-[minmax(0,1fr)] fit:pb-4'
+                : 'fit:min-h-0 fit:flex-1 fit:grid-rows-[minmax(0,1fr)]',
+            )}
+          >
+            <div className="contents lg:block lg:space-y-5 fit:-mr-3 fit:space-y-3 fit:overflow-y-auto fit:pr-3 fit:[scrollbar-width:thin]">
+              <section className="min-w-0 space-y-4 rounded-xl border bg-card p-4 fit:space-y-3 fit:py-3">
                 <RunProgress run={run} />
                 {isFinished && (
                   <RunSummary
@@ -86,6 +99,6 @@ function HomeComponent() {
           </div>
         )}
       </main>
-    </>
+    </div>
   )
 }

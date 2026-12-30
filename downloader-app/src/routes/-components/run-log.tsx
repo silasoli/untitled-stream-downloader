@@ -40,7 +40,7 @@ export function RunLog({ log }: RunLogProps) {
         onScroll={({ currentTarget: { scrollTop, scrollHeight, clientHeight } }) => {
           isFollowing.current = scrollHeight - scrollTop - clientHeight < 8
         }}
-        className="mt-2 max-h-64 overflow-y-auto rounded-lg border bg-background p-3 font-mono text-xs"
+        className="mt-2 max-h-64 fit:max-h-40 overflow-y-auto rounded-lg border bg-background p-3 font-mono text-xs"
       >
         {!log.length && <p>Nada foi baixado ainda.</p>}
         <ol className="space-y-1">

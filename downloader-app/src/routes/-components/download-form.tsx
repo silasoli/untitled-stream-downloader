@@ -102,7 +102,15 @@ export function DownloadForm({
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5">
+    <form
+      onSubmit={submit}
+      className={cn(
+        'space-y-5',
+        hasList && 'fit:flex fit:h-full fit:flex-col fit:gap-4 fit:space-y-0',
+        // The last run comes below, out of the window.
+        hasList && hasRun && 'fit:shrink-0',
+      )}
+    >
       <div className="space-y-2 rounded-xl border bg-card p-4">
         <Label htmlFor={FIELD_ID} className="font-normal text-muted-foreground">
           Cole aqui a lista do projeto ou JSON...
@@ -164,9 +172,9 @@ export function DownloadForm({
         )}
       </div>
       {list && (
-        <div className="grid gap-5 lg:grid-cols-[24rem_minmax(0,1fr)]">
+        <div className="grid gap-5 lg:grid-cols-[25rem_minmax(0,1fr)] fit:min-h-0 fit:flex-1 fit:grid-rows-[minmax(0,1fr)]">
           {/* On a narrow screen the tracks come before the steps. */}
-          <div className="contents lg:block lg:space-y-5">
+          <div className="contents lg:block lg:space-y-5 fit:-mr-3 fit:space-y-3 fit:overflow-y-auto fit:pr-3 fit:[scrollbar-width:thin]">
             <DestinationFields
               place={place}
               defaultPlace={defaultPlace}
@@ -191,7 +199,7 @@ export function DownloadForm({
                   ref={errorText}
                   id={ERROR_ID}
                   role="alert"
-                  className="mx-4 mt-3 flex items-start gap-2 rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2 break-words"
+                  className="mx-4 mt-3 flex shrink-0 items-start gap-2 rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2 break-words"
                 >
                   <TriangleAlert
                     aria-hidden="true"

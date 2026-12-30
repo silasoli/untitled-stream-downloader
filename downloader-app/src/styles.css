@@ -4,6 +4,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* A window where the whole page fits: only the tracks scroll. */
+@custom-variant fit (@media (width >= 64rem) and (height >= 38rem));
+
+/* Too low for the large pictures of the steps. */
+@custom-variant low (@media (width >= 64rem) and (height < 65rem));
+
 body {
   @apply m-0;
   font-family:

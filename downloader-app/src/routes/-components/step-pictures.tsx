@@ -7,7 +7,7 @@ import tracksPrint from '@/assets/steps/tracks.webp'
 const TEXT = 'fill-muted-foreground text-[9px]'
 const CODE = 'fill-foreground font-mono text-[9px]'
 
-const FRAME = 'aspect-24/13 w-full rounded-lg border bg-background'
+const FRAME = 'aspect-24/13 w-full low:w-1/2 low:shrink-0 rounded-lg border bg-background'
 const PRINT = `${FRAME} object-cover`
 
 function Picture({ children }: { children: ReactNode }) {
