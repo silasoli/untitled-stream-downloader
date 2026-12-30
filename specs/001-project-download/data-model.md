@@ -27,7 +27,7 @@ forgotten.
 | `title` | string | As on the site |
 | `state` | `queued` \| `downloading` \| `downloaded` \| `skipped` \| `failed` | |
 | `reason` | string or null | In Portuguese, only when `failed` |
-| `canRetry` | boolean | Only when `failed` with `UNT-006`, or by a run that ended early |
+| `canRetry` | boolean | Only when `failed` with `UNT-006`, or by a run that ended early while its link was still valid |
 
 When the run starts, each track takes the first state that fits:
 

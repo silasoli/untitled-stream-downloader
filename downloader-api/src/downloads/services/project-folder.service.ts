@@ -7,6 +7,7 @@ import {
   rename,
   rm,
   rmdir,
+  stat,
   writeFile,
 } from 'node:fs/promises';
 import { basename, join } from 'node:path';
@@ -71,7 +72,7 @@ export class ProjectFolderService {
   /** Finds or creates the project's folder, with the name of every track. */
   prepare(project: ProjectToSave): Promise<ProjectFolder> {
     return orNotWritable(async () => {
-      await mkdir(this.placeOf(project), { recursive: true });
+      await createPlace(this.placeOf(project));
       const found = await this.find(project);
       const { names, savedIds } = await this.nameAll(project, found);
       const path = found?.path ?? (await this.create(project));
@@ -124,13 +125,11 @@ export class ProjectFolderService {
     }
 
     const wanted = nameOf(project);
-    for (let copy = 1; copy <= entries.length; copy++) {
-      const name = folderName(wanted, copy).toLowerCase();
-      const match = found.find(
-        ({ path }) => basename(path).toLowerCase() === name,
-      );
-      if (match) return match;
-    }
+    const [match] = found
+      .map((folder) => ({ folder, copy: copyOf(wanted, folder.path) }))
+      .filter(({ copy }) => copy !== null)
+      .sort((a, b) => a.copy! - b.copy!);
+    if (match) return match.folder;
     return wanted === project.name.trim() ? (found[0] ?? null) : null;
   }
 
@@ -156,6 +155,27 @@ export class ProjectFolderService {
 
 function nameOf({ name, folderName: chosen }: ProjectToSave): string {
   return chosen ?? name.trim();
+}
+
+/** Which copy of the name the folder is, or null when it has another name. */
+function copyOf(name: string, path: string): number | null {
+  const actual = basename(path).toLowerCase();
+  const number = Number(/ \((\d+)\)$/.exec(actual)?.[1] ?? 1);
+  // The name itself may end in a number, so it is also tried as it is.
+  const copies = [1, number];
+  return (
+    copies.find((copy) => folderName(name, copy).toLowerCase() === actual) ??
+    null
+  );
+}
+
+async function createPlace(place: string): Promise<void> {
+  try {
+    await mkdir(place, { recursive: true });
+  } catch (error) {
+    // Windows refuses to create the root of a drive, even when it exists.
+    if (!(await stat(place)).isDirectory()) throw error;
+  }
 }
 
 /** Nothing when the folder does not exist yet. */

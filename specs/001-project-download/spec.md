@@ -120,7 +120,8 @@ and one that fails, and check the page at each step and the final summary.
    appear and new ones are added as they happen, with no link or token in them.
 7. **Given** a run with 5 of 12 tracks downloaded and one in progress, **When** the user clicks
    "Cancelar", **Then** the download stops, the 5 files stay, nothing is left of the one in progress, and
-   every open page goes back to the empty field, ready for another list.
+   every open page forgets the run, ready for another list. A list pasted in another page and not sent
+   yet stays there.
 8. **Given** a cancelled run, **When** the user pastes a list of the same project again, **Then** the 5
    tracks are marked "já existia" and the others are downloaded.
 
@@ -347,10 +348,11 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
   how it opens. It MUST NOT delete any file, and is not there during a run.
 - **FR-033**: During a run the page MUST have a "Cancelar" button in the place of "Limpar". It stops the
   track in progress, starts no other, drops every link and forgets the run, so the page goes back to how it
-  opens. The files already saved stay, and nothing is left of the track in progress. The app is ready for
+  opens. The files already saved stay, and nothing incomplete is left of the track in progress: when
+  its audio had already arrived whole, its file stays too. The app is ready for
   another list as soon as the page is empty.
 - **FR-031**: Once a run ended, each track whose download was not completed, or that was left behind by
-  a run that ended early, MUST have a "Tentar de novo" button, and with 2 or more of them there MUST be
+  a run that ended early with its link still valid, MUST have a "Tentar de novo" button, and with 2 or more of them there MUST be
   one button for all. It MUST NOT be offered when trying again cannot help: an audio not identified or
   not MP3, or an expired link. The same run goes on: only those tracks are requested, with the same pause
   between them, and the rest keep their state. The app MUST NOT try again by itself.
@@ -462,8 +464,8 @@ if any, stays.
 ### Key Entities
 
 - **List**: what the script prints: the project's name and id, and its tracks in order, each with its
-  id, title, audio file name and link. The page may join several into one. It holds secrets and lives
-  only until the run ends.
+  id, title, audio file name and link. The page may join several into one. It holds secrets. After the
+  run ends, only the links that FR-011 allows are kept.
 - **Download run**: one attempt to archive a project: its state (downloading or finished), project,
   tracks, log and summary. It lives only while the app is open.
 - **Project**: an id, a name and an ordered list of tracks. It maps to one folder, recognized by the id.
@@ -511,8 +513,6 @@ if any, stays.
 - Anyone who can open the app's page can make it write in any folder that its user can. That is why the app
   keeps refusing requests from other computers and other sites.
 - A project that the user can play is downloaded even when its owner marked it as not downloadable.
-- Out of scope: playing or selecting tracks for the user, opening the site from the app, a browser
-  extension, history of past downloads, several projects at once,
-  editing audio tags, and downloading cover art.
-- This revision follows version 2.0.0 of the constitution, which the owner approved on 2026-12-29. It
-  amended principles I, II, III, VI and VII, written for the automated browser.
+- Out of scope: opening the site from the app, a browser extension, history of past downloads, several
+  projects at once, editing audio tags, and downloading cover art.
+- This revision follows version 4.0.0 of the constitution. The plan tells what changed since 1.0.0.

@@ -99,7 +99,14 @@ export class DownloadRunnerService {
       if (!error) {
         this.state.trackDownloaded(position);
       } else if (ENDS_THE_RUN.includes(error.id)) {
-        this.state.endEarly(error);
+        const expired = chosen
+          .filter(({ source }) => this.audio.isExpired(source))
+          .map(({ first }) => first.position);
+        const { message } = UNTITLED_ERRORS.LINK_EXPIRED;
+        this.state.endEarly(
+          error,
+          new Map(expired.map((position) => [position, message])),
+        );
         return;
       } else {
         const canRetry = error.id === UNTITLED_ERRORS.DOWNLOAD_INCOMPLETE.id;

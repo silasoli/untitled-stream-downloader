@@ -127,18 +127,29 @@ export class RunStateService {
     this.emit({ ...run, state: 'finished' }, summaryText(run.counts));
   }
 
-  endEarly({ id, message }: RunError): void {
+  /** The tracks in `hopeless`, by position, fail with their own reason. */
+  endEarly(
+    { id, message }: RunError,
+    hopeless: ReadonlyMap<number, string> = new Map(),
+  ): void {
     const run = this.runDownloading();
-    const left = run.tracks.filter(isUnfinished);
+    const fail = (track: Track): Track => {
+      const reason = hopeless.get(track.position);
+      return {
+        ...track,
+        state: 'failed',
+        reason: reason ?? message,
+        canRetry: reason === undefined,
+      };
+    };
+    const left = run.tracks.filter(isUnfinished).map(fail);
     const tracks = run.tracks.map((track): Track =>
-      isUnfinished(track)
-        ? { ...track, state: 'failed', reason: message, canRetry: true }
-        : track,
+      isUnfinished(track) ? fail(track) : track,
     );
     const counts = countTracks(tracks);
     this.emit(
       { ...run, state: 'finished', tracks, counts, error: { id, message } },
-      ...left.map(({ title }) => LOG_TEXTS.failed(title, message)),
+      ...left.map(({ title, reason }) => LOG_TEXTS.failed(title, reason!)),
       `${message} ${summaryText(counts)}`,
     );
   }

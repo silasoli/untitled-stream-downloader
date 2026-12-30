@@ -76,12 +76,14 @@
 
     const { project, tracks } = projectData
     const formatted = tracks.map((t, i) => {
-      const key = t.audio_fallback_url ? normalizeKey(t.audio_fallback_url) : null
+      const audio = t.audio_fallback_url ? normalizeKey(t.audio_fallback_url) : null
+      // Any other value would make the app refuse the whole list.
+      const key = audio?.endsWith('.mp3') ? audio : null
       const url = (key && state.linkCache.get(key)) || null
       return {
         position: i + 1,
         id: t.id,
-        title: t.title,
+        title: t.title ?? '',
         file: key,
         url,
       }
@@ -116,7 +118,7 @@
       tracks,
     }
 
-    // JSON minificado em uma única linha (sem indentação e sem aspas escapadas)
+    // In one line, so that the user copies it whole.
     console.log(JSON.stringify(payload))
     if (missing.length) {
       console.warn(

@@ -23,7 +23,7 @@ signed links: the app never logs, shows, stores or commits it.
 | `tracks[].position` | 1, 2, 3... in the array's order |
 | `tracks[].id` | Non-empty string, unique in the list |
 | `tracks[].title` | string, may be empty |
-| `tracks[].file` | A file name ending in `.mp3`, or null when the page gave none. Compared with the link's without regard to case, since a list may bring it in lower case |
+| `tracks[].file` | A file name ending in `.mp3`, or null when the page gave none or another format. Compared with the link's without regard to case, since a list may bring it in lower case |
 | `tracks[].url` | string, or null when the player did not load the track |
 
 The page sends one list, joined from the ones pasted for the same project: the newest says the tracks, and

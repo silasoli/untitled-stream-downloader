@@ -75,14 +75,15 @@ site wraps `console.log`. What follows describes the first script, which only re
 
 - **Decision**: Node's own `fetch`, with `redirect: 'error'`, no cookies and no invented headers, a
   5-minute limit, the body in memory. It is accepted when the status is 200, the body is not empty, its
-  size equals `Content-Length` when there is one, and it starts with `ID3` or an MPEG frame sync. It is
+  size equals `Content-Length` when there is one, and it starts with `ID3` or an MPEG frame sync of a layer, which raw AAC does not have. It is
   written to `<name>.mp3.part` and then renamed.
 - **Checked**: 36 tracks downloaded in a row this way, 1 second apart, all complete, MP3 and distinct,
   with no `Origin` or `Referer` and no verification.
 - **Verification**: a response with `cf-mitigated: challenge` ends the run (FR-012). Never seen on the
   audio server.
 - **Cancelling**: the same `fetch` signal that holds the time limit takes the one of "Cancelar"
-  (`AbortSignal.any`), and an audio is written only once whole, so a cancelled one never reaches the disk.
+  (`AbortSignal.any`), and an audio is written only once whole. One that was already being written when the user cancelled is
+  finished, and stays as a complete file.
 - **Certificates**: Node runs with `--use-system-ca`. On 2026-12-29 all 16 tracks of a real project failed
   because Avast signs HTTPS connections with its own certificate, which only the system trusts. The
   certificate is still checked.

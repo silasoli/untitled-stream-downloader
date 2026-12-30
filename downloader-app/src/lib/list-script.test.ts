@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import source from './list-script.js?raw'
+import { readPastedList } from './project-list'
 
 const ROUTE = 'routes/library.project.$projectSlug'
 const FOLDER = 'private-transcoded-audio/owner'
@@ -37,6 +38,11 @@ class FakePage {
   location = { pathname: '/library/project/abc123' }
   loads: string[] = []
   limit = 250
+  /** Loads the clicked track and the next one, as the site's player does. */
+  plays = false
+  now = 0
+  readonly clickedAt: number[] = []
+  readonly forbidden: string[] = []
   readonly window: Record<string, any>
   private readonly buttons: FakeButtonSpec[]
   private observerCallback: ObserverCallback | null = null
@@ -84,6 +90,14 @@ class FakePage {
     }
   }
 
+  private play(id: string) {
+    const index = this.data.tracks.findIndex((track: { id: string }) => track.id === id)
+    for (const track of this.data.tracks.slice(index, index + 2)) {
+      const address = linkTo(track.audio_fallback_url.split('/').pop())
+      if (!this.loads.includes(address)) this.load(address)
+    }
+  }
+
   private makeButton(spec: FakeButtonSpec) {
     return {
       getAttribute: (attr: string) => (attr === 'data-project-track-id' ? spec.id : null),
@@ -93,6 +107,8 @@ class FakePage {
       },
       click: () => {
         this.clicks.push(spec.id)
+        this.clickedAt.push(this.now)
+        if (this.plays) this.play(spec.id)
       },
     }
   }
@@ -116,26 +132,31 @@ class FakePage {
       }
     }
 
+    const forbid = (what: string) => () => void this.forbidden.push(what)
     const documentMock = {
+      get cookie() {
+        forbid('cookie')()
+        return ''
+      },
       querySelectorAll: (selector: string) =>
         selector.includes('project-detail-track-button')
           ? this.buttons.map((b) => this.makeButton(b))
           : [],
     }
 
-    let fakeNow = 0
-
     const globals: Record<string, unknown> = {
       window: this.window,
       document: documentMock,
       location: this.location,
+      fetch: forbid('fetch'),
+      XMLHttpRequest: forbid('XMLHttpRequest'),
       URL,
       Map,
       Set,
       MouseEvent: class {},
       PerformanceObserver: PerformanceObserverMock,
       performance: {
-        now: () => fakeNow,
+        now: () => this.now,
         getEntriesByType: (type: string) =>
           type === 'resource' ? this.loads.map((name) => ({ name })) : [],
         setResourceTimingBufferSize: (limit: number) => {
@@ -158,14 +179,14 @@ class FakePage {
     const fn = new Function(...Object.keys(globals), source)
     fn(...Object.values(globals))
 
-    // Avança o relógio virtual junto com os timers para expirar timeouts do script
+    // The clock moves with the timers, so that the script's time limits end.
     const advance = async (steps = 2000) => {
       for (let i = 0; i < steps; i++) {
         await Promise.resolve()
         await Promise.resolve()
         const next = this.timers.shift()
         if (!next) break
-        fakeNow += Math.max(next.delay, 200)
+        this.now += Math.max(next.delay, 200)
         next.fn()
       }
       await Promise.resolve()
@@ -217,6 +238,84 @@ describe('the collector script that clicks tracks and prints minified JSON', () 
       ],
     })
     expect(page.collector).toBeDefined()
+  })
+
+  describe('with a player that loads the next track in advance', () => {
+    const linksOf = (payload: { tracks: { url: string | null }[] }) =>
+      payload.tracks.map(({ url }) => url)
+
+    beforeEach(() => {
+      page.plays = true
+    })
+
+    it('should link each audio to its own track, and tell what it does', async () => {
+      await page.run()
+
+      expect(linksOf(page.printedPayload)).toEqual(
+        ['a1.mp3', 'a2.mp3', 'a3.mp3'].map((it) => linkTo(it)),
+      )
+      expect(page.clicks).toEqual(['trck_1', 'trck_2', 'trck_3'])
+      expect(page.printed.slice(0, 4)).toEqual([
+        'Attempt 1/2: processing 3 tracks.',
+        '[1/3] Track 1',
+        '[2/3] Track 2',
+        '[3/3] Track 3',
+      ])
+      expect(page.printed.at(-1)).toBe('With link: 3 of 3')
+      expect(page.warned).toEqual([])
+    })
+
+    it('should pause between two clicks', async () => {
+      await page.run()
+      const pauses = page.clickedAt.slice(1).map((at, index) => at - page.clickedAt[index])
+      expect(Math.min(...pauses)).toBeGreaterThanOrEqual(900)
+    })
+
+    it('should make no request and read no cookie', async () => {
+      await page.run()
+      expect(page.forbidden).toEqual([])
+    })
+
+    it('should keep every link after more than 250 loads', async () => {
+      const runPromise = page.run()
+      page.load(...Array.from({ length: 300 }, (_, i) => `https://untitled.stream/${i}.js`))
+      await runPromise
+
+      expect(page.loads.length).toBeGreaterThan(300)
+      expect(linksOf(page.printedPayload)).not.toContain(null)
+    })
+
+    it('should print the links it has when it is stopped', async () => {
+      page = new FakePage(Array.from({ length: 10 }, (_, i) => trackOf(i + 1)))
+      page.plays = true
+      const runPromise = page.run()
+      page.window.__stopCollection()
+      await runPromise
+
+      expect(page.clicks).toEqual(['trck_1'])
+      expect(linksOf(page.printedPayload)).toEqual([
+        linkTo('a1.mp3'),
+        linkTo('a2.mp3'),
+        ...Array(8).fill(null),
+      ])
+    })
+  })
+
+  it('should keep the list valid when a track has no MP3 or no title', async () => {
+    page = new FakePage([
+      trackOf(1, { audio_fallback_url: 'https://cdn.example/a1.wav' }),
+      trackOf(2, { title: null }),
+      trackOf(3, { audio_fallback_url: null }),
+    ])
+    page.load(linkTo('a1.wav'), linkTo('a2.mp3'))
+    await page.run()
+
+    expect(page.printedPayload.tracks).toMatchObject([
+      { file: null, url: null },
+      { title: '', file: 'a2.mp3', url: linkTo('a2.mp3') },
+      { file: null, url: null },
+    ])
+    expect(readPastedList(JSON.stringify(page.printedPayload), null)).toHaveProperty('list')
   })
 
   it('should match audio links case-insensitively and keep them in cache', async () => {

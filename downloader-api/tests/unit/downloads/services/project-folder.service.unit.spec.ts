@@ -214,6 +214,35 @@ describe('ProjectFolderService', () => {
       );
     });
 
+    it('should find its numbered folder after the first one is gone', async () => {
+      await service.prepare(project({ id: 'other', name: 'Verão' }));
+      const chosen = project({ folderName: 'Verão' });
+      const { path } = await service.prepare(chosen);
+      rmSync(join(downloads, 'Verão'), { recursive: true });
+
+      expect((await service.prepare(chosen)).path).toBe(path);
+    });
+
+    it('should find a name that already ends in a number', async () => {
+      const chosen = project({ folderName: 'Volume (2)' });
+      const { path } = await service.prepare(chosen);
+
+      expect(path).toBe(join(downloads, 'Volume (2)'));
+      expect((await service.prepare(chosen)).path).toBe(path);
+    });
+
+    // Windows answers EPERM for the root of a drive, though it exists.
+    it('should save in a place that exists and cannot be created', async () => {
+      mkdirSync(downloads);
+      const mkdirOf = jest
+        .spyOn(fsPromises, 'mkdir')
+        .mockRejectedValueOnce(Object.assign(new Error(), { code: 'EPERM' }));
+      const folder = await service.prepare(project());
+      mkdirOf.mockRestore();
+
+      expect(folder.path).toBe(join(downloads, 'Demo'));
+    });
+
     it("should reuse any folder of the project with the project's own name", async () => {
       await service.prepare(project({ folderName: 'Verão' }));
       const own = await service.prepare(project({ folderName: 'Demo' }));

@@ -493,6 +493,25 @@ describe('DownloadRunnerService', () => {
       ]);
     });
 
+    it('should not be offered for a link that expired before an early end', async () => {
+      const { message } = UNTITLED_ERRORS.VERIFICATION_ASKED;
+      failures.set('a.mp3', new AppError(UNTITLED_ERRORS.VERIFICATION_ASKED));
+      await runAll([
+        track('a'),
+        track('b', { url: 'own:expired' }),
+        track('c'),
+      ]);
+
+      expect(run().tracks).toMatchObject([
+        { reason: message, canRetry: true },
+        { reason: LINK_EXPIRED.message, canRetry: false },
+        { reason: message, canRetry: true },
+      ]);
+      expect(run().log.map(({ text }) => text)).toContain(
+        `Falhou: Track b. ${LINK_EXPIRED.message}`,
+      );
+    });
+
     it('should request only the given tracks, one after another', async () => {
       const tracks = [track('a'), track('b'), track('c')];
       failures.set('b.mp3', new AppError(DOWNLOAD_INCOMPLETE));
