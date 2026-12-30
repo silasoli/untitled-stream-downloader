@@ -11,7 +11,7 @@ const entry = (second: number): LogEntry => ({
 const entries = (count: number) => Array.from({ length: count }, (_, index) => entry(index + 1))
 
 describe('RunLog', () => {
-  const details = () => screen.getByText('Ver log').closest('details')!
+  const details = () => screen.getByText('Ver logs do sistema').closest('details')!
   const box = () => details().querySelector<HTMLElement>('[tabindex="0"]')!
   const open = () => {
     details().open = true
@@ -38,6 +38,11 @@ describe('RunLog', () => {
       '09:05:01 Baixando: Faixa 1',
       '09:05:02 Baixando: Faixa 2',
     ])
+  })
+
+  it('should say that nothing ran yet when it is empty', () => {
+    render(<RunLog log={[]} />)
+    expect(within(details()).getByText('Nada foi baixado ainda.')).toBeTruthy()
   })
 
   it('should stay open when an entry arrives', () => {

@@ -2,41 +2,49 @@
 
 @import 'tw-animate-css';
 
+@import '@fontsource-variable/jost';
+
 @custom-variant dark (&:is(.dark *));
+
+/* A window where the whole page fits: only the tracks scroll. */
+@custom-variant fit (@media (width >= 64rem) and (height >= 38rem));
+
+/* Too low for the large pictures of the steps. */
+@custom-variant low (@media (width >= 64rem) and (height < 65rem));
 
 body {
   @apply m-0;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell',
-    'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
-}
-
 :root {
-  --radius: 0.65rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.648 0.2 131.684);
-  --primary-foreground: oklch(0.986 0.031 120.757);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.841 0.238 128.85);
+  color-scheme: light;
+  --radius: 0.375rem;
+  --background: #f4f5f7;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #8231d3;
+  --primary-foreground: #ffffff;
+  --secondary: #e3e6ef;
+  --secondary-foreground: #0a0a0a;
+  --muted: #eff0f3;
+  --muted-foreground: #666a73;
+  --accent: #f4f5f7;
+  --accent-foreground: #0a0a0a;
+  --destructive: #d60a0a;
+  --success: #01b81a;
+  --success-text: #0b6e19;
+  --warning: #fa8b0c;
+  --warning-text: #8f4c00;
+  --primary-text: #8231d3;
+  --card-shadow: 0 5px 20px rgb(146 153 184 / 0.1);
+  --border: #e3e6ef;
+  --input: #d5d9e4;
+  --ring: #8231d3;
   --chart-1: oklch(0.871 0.15 154.449);
   --chart-2: oklch(0.723 0.219 149.579);
   --chart-3: oklch(0.627 0.194 149.214);
@@ -54,40 +62,36 @@ code {
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.648 0.2 131.684);
-  --primary-foreground: oklch(0.986 0.031 120.757);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.405 0.101 131.063);
-  --chart-1: oklch(0.871 0.15 154.449);
-  --chart-2: oklch(0.723 0.219 149.579);
-  --chart-3: oklch(0.627 0.194 149.214);
-  --chart-4: oklch(0.527 0.154 150.069);
-  --chart-5: oklch(0.448 0.119 151.328);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.768 0.233 130.85);
-  --sidebar-primary-foreground: oklch(0.986 0.031 120.757);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.405 0.101 131.063);
+  --background: #010413;
+  --foreground: #e4e5e9;
+  --card: #1a1d2b;
+  --card-foreground: #e4e5e9;
+  --popover: #1a1d2b;
+  --popover-foreground: #e4e5e9;
+  --primary-text: #c199f2;
+  --secondary: #3a3e4f;
+  --secondary-foreground: #e4e5e9;
+  --muted: #2a2d3c;
+  --muted-foreground: #a3a6b2;
+  --accent: #2a2d3c;
+  --accent-foreground: #e4e5e9;
+  --destructive: #ff7070;
+  --success-text: #63d873;
+  --warning-text: #ffb866;
+  --card-shadow: 0 5px 20px rgb(1 4 19 / 0.4);
+  --border: #2c2f3e;
+  --input: #434759;
+  --ring: #a668e8;
 }
 
 @theme inline {
+  --font-sans: 'Jost Variable', 'Segoe UI', sans-serif;
+  /* Jost is small for its size: one step larger, on the same lines. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: calc(1.25 / 0.9375);
+  --text-base: 1.0625rem;
+  --shadow-card: var(--card-shadow);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -104,6 +108,11 @@ code {
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-success: var(--success);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-text: var(--warning-text);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -133,4 +142,9 @@ code {
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Cuts a box in the shape of a sound wave, whatever its width and colors. */
+@utility wave {
+  mask: url('./assets/wave.svg') repeat-x left / auto 100%;
 }

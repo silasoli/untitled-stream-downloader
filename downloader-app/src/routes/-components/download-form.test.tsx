@@ -35,7 +35,10 @@ const LINK_2 = `two?${SECRET}`
 describe('DownloadForm', () => {
   let request: ReturnType<typeof vi.fn>
 
-  const field = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Lista do projeto' })
+  const field = () =>
+    screen.getByRole<HTMLInputElement>('textbox', {
+      name: 'Cole aqui a lista do projeto ou JSON...',
+    })
   const button = () => screen.getByRole<HTMLButtonElement>('button', { name: /^Baix/ })
   const clearButton = () => screen.queryByRole<HTMLButtonElement>('button', { name: 'Limpar' })
   const clear = () => act(async () => void fireEvent.click(clearButton()!))
@@ -125,6 +128,47 @@ describe('DownloadForm', () => {
     expect(button().disabled).toBe(true)
     expect(container.innerHTML).not.toContain(SECRET)
     expect(request).not.toHaveBeenCalled()
+  })
+
+  it('should bring an error into view, since the button may be far from it', () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    render(<DownloadForm isRunning={false} />)
+    expect(scrollIntoView).not.toHaveBeenCalled()
+
+    paste('anything')
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' })
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+
+  it('should tell the missing tracks inside the box of the tracks', async () => {
+    request.mockImplementation(async () =>
+      Response.json({ id: 'DWN-005', message: MISSING }, { status: 422 }),
+    )
+    render(<DownloadForm isRunning={false} />)
+    paste(textOf([LINK_1, null]))
+    await submit()
+    expect(within(picker()!).getByRole('alert').textContent).toBe(MISSING)
+    expect(field().getAttribute('aria-invalid')).toBe('false')
+
+    request.mockImplementation(async () =>
+      Response.json({ id: 'DWN-007', message: 'Outro.' }, { status: 422 }),
+    )
+    await submit()
+    expect(alert()).toBe('Outro.')
+    expect(within(picker()!).queryByRole('alert')).toBeNull()
+  })
+
+  it('should sum up what is ready and where it goes', () => {
+    render(<DownloadForm isRunning={false} defaultPlace={'C:\\Músicas\\'} />)
+    paste(textOf([LINK_1, LINK_2, null]))
+    const summary = () => within(picker()!).getByText(/para download/).textContent
+
+    expect(summary()).toBe('2 faixas prontas para download')
+    expect(within(picker()!).getByText('C:\\Músicas\\TETO')).toBeTruthy()
+
+    toggle(/Track 1/)
+    expect(summary()).toBe('1 faixa pronta para download')
   })
 
   it('should keep the list before when the next text is refused', async () => {

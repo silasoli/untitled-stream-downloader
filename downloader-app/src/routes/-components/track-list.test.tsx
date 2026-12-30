@@ -22,9 +22,9 @@ describe('TrackList', () => {
     render(<TrackList tracks={[track(1, 'downloaded'), track(2, 'queued')]} />)
 
     expect(rows()).toHaveLength(2)
-    expect(within(rows()[0]).getByText('1')).toBeTruthy()
+    expect(within(rows()[0]).getByText('01')).toBeTruthy()
     expect(within(rows()[0]).getByText('Track 1')).toBeTruthy()
-    expect(within(rows()[1]).getByText('2')).toBeTruthy()
+    expect(within(rows()[1]).getByText('02')).toBeTruthy()
     expect(within(rows()[1]).getByText('Track 2')).toBeTruthy()
   })
 

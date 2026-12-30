@@ -1,6 +1,8 @@
-import { Check, Copy, TriangleAlert } from 'lucide-react'
+import { ChevronDown, CircleQuestionMark, TriangleAlert } from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { useCopyScript } from '../useCopyScript'
+import { cn } from '@/lib/utils'
+import { CopyScript } from './copy-script'
 import {
   ConsolePicture,
   CopyPicture,
@@ -9,6 +11,18 @@ import {
   ReloadPicture,
   TracksPicture,
 } from './step-pictures'
+import { StepsDialog } from './steps-dialog'
+
+export const STEPS_ID = 'list-steps'
+
+const SHORT_STEPS = [
+  'Abra o projeto no navegador e recarregue a página.',
+  'Clique na capa do projeto ("click anywhere to open").',
+  'Abra o console (F12), cole o script e aperte Enter.',
+  'Espere o script clicar em todas as faixas.',
+  'Copie a linha final gerada no console (JSON).',
+  'Cole no campo acima.',
+]
 
 const STEPS = [
   { text: 'Abra o projeto no seu navegador e recarregue a página.', Picture: ReloadPicture },
@@ -35,50 +49,91 @@ const STEPS = [
 ]
 
 interface ListStepsProps {
-  hasRun: boolean
+  isOpen: boolean
+  onToggle?: () => void
+  /** Short texts and no pictures, to fit beside the tracks. */
+  isCompact?: boolean
 }
 
-export function ListSteps({ hasRun }: ListStepsProps) {
-  const { copyScript, isCopied, hasFailed } = useCopyScript()
-  const Icon = isCopied ? Check : Copy
+export function ListSteps({ isOpen, onToggle, isCompact }: ListStepsProps) {
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  // Kept here, so that who closes it to do a step comes back to the same one.
+  const [step, setStep] = useState(0)
 
   return (
-    // React writes `open` only when it changes, so the user can still toggle it.
-    <details open={!hasRun} className="rounded-lg border px-4 py-3">
-      <summary className="cursor-pointer font-medium">Como conseguir a lista</summary>
-      <div className="mt-3 space-y-4 text-sm">
-        <ol className="list-decimal space-y-4 pl-5 marker:text-muted-foreground">
-          {STEPS.map(({ text, Picture }) => (
-            <li key={text}>
-              <div className="flex flex-col gap-3 align-top sm:flex-row sm:justify-between">
-                <p className="min-w-0 break-words">{text}</p>
-                <Picture />
-              </div>
-            </li>
-          ))}
-        </ol>
-        <p
-          role="note"
-          className="flex items-start gap-2 rounded-lg border border-yellow-500/50 bg-yellow-500/10 px-3 py-2 text-yellow-300"
+    <>
+      {/* React writes `open` only when it changes, so the user can still toggle it. */}
+      <details
+        id={STEPS_ID}
+        open={isOpen}
+        className="group rounded-xl border bg-card p-4 shadow-card fit:py-3"
+      >
+        <summary
+          className="flex cursor-pointer list-none items-center gap-2 text-base font-semibold"
+          onClick={(event) => {
+            if (!onToggle) return
+            event.preventDefault()
+            onToggle()
+          }}
         >
-          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />O script clica nas
-          faixas do site por você, e o uso dele é responsabilidade sua. Se o site pedir uma
-          verificação, pare o script.
-        </p>
-        <Button type="button" variant="outline" onClick={copyScript}>
-          <Icon aria-hidden="true" />
-          {isCopied ? 'Copiado' : 'Copiar script'}
-        </Button>
-        {hasFailed && (
-          <p role="alert" className="text-destructive">
-            Não foi possível copiar o script. Tente de novo.
+          <CircleQuestionMark aria-hidden="true" className="size-4.5 shrink-0 text-primary-text" />
+          <span>Como conseguir a lista</span>
+          <ChevronDown aria-hidden="true" className="ml-auto size-4 group-open:rotate-180" />
+        </summary>
+        <div className="mt-3 space-y-4 text-sm fit:mt-1.5 fit:space-y-2">
+          {isCompact ? (
+            <ol className="list-decimal space-y-1.5 fit:space-y-0 pl-5 marker:text-muted-foreground">
+              {SHORT_STEPS.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          ) : (
+            <ol className="grid gap-x-5 gap-y-6 low:gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+              {STEPS.map(({ text, Picture }, index) => (
+                <li key={text} className="low:flex low:items-start low:gap-3">
+                  <Picture />
+                  <div className="mt-3 flex gap-3 low:mt-0 low:min-w-0 low:flex-1 low:gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary-text dark:bg-primary/30"
+                    >
+                      {index + 1}
+                    </span>
+                    <p className="min-w-0 break-words">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+          <p
+            role="note"
+            className="flex items-start gap-2 rounded-md bg-warning/15 text-warning-text px-3 py-2 fit:py-1.5"
+          >
+            <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
+            {isCompact
+              ? 'O script clica nas faixas por você. O uso é de sua responsabilidade.'
+              : 'O script clica nas faixas do site por você, e o uso dele é responsabilidade sua. Se o site pedir uma verificação, pare o script.'}
           </p>
-        )}
-        <p className="text-muted-foreground">
-          Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem:
-          não a envie para ninguém.
-        </p>
-      </div>
-    </details>
+          <CopyScript className={cn(isCompact && 'flex-1')}>
+            <Button
+              type="button"
+              variant="outline"
+              className={cn(isCompact && 'flex-1')}
+              onClick={() => setIsDialogOpen(true)}
+            >
+              Saber mais
+            </Button>
+          </CopyScript>
+          <p className={cn('text-muted-foreground', isCompact && 'text-xs')}>
+            {isCompact
+              ? 'Use apenas listas que você copiou. Os links expiram em ~3 horas.'
+              : 'Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem: não a envie para ninguém.'}
+          </p>
+        </div>
+      </details>
+      {isDialogOpen && (
+        <StepsDialog step={step} onStepChange={setStep} onClose={() => setIsDialogOpen(false)} />
+      )}
+    </>
   )
 }

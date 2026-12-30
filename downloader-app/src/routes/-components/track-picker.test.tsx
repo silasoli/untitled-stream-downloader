@@ -52,9 +52,9 @@ describe('TrackPicker', () => {
     show(THREE, ['trck_1', 'trck_3'])
 
     expect(rows().map(({ textContent }) => textContent)).toEqual([
-      '1Track 1',
-      '2Track 2',
-      '3Track 3',
+      '01Track 1com link',
+      '02Track 2com link',
+      '03Track 3com link',
     ])
     expect(checked()).toEqual([true, false, true])
     expect(screen.getByText('2 de 3 selecionadas')).toBeTruthy()
@@ -101,8 +101,8 @@ describe('TrackPicker', () => {
   it('should tell which tracks have no link, and let them be chosen', () => {
     show([track(1), track(2, { url: null })])
 
-    expect(within(rows()[0]).queryByText('sem link')).toBeNull()
-    expect(within(rows()[1]).getByText('sem link')).toBeTruthy()
+    expect(within(rows()[0]).getByText('com link')).toBeTruthy()
+    expect(within(rows()[1]).getByText('sem link (falta áudio)')).toBeTruthy()
     expect(boxOf(rows()[1]).disabled).toBe(false)
   })
 

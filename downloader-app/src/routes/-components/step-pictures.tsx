@@ -7,11 +7,12 @@ import tracksPrint from '@/assets/steps/tracks.webp'
 const TEXT = 'fill-muted-foreground text-[9px]'
 const CODE = 'fill-foreground font-mono text-[9px]'
 
-const FRAME = 'w-full max-w-80 shrink-0 self-start rounded-md border sm:w-72'
+const FRAME = 'aspect-24/13 w-full low:w-1/2 low:shrink-0 rounded-lg border bg-background'
+const PRINT = `${FRAME} object-cover`
 
 function Picture({ children }: { children: ReactNode }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 240 130" className={`${FRAME} bg-muted/30`}>
+    <svg aria-hidden="true" viewBox="0 0 240 130" className={FRAME}>
       {children}
     </svg>
   )
@@ -67,12 +68,12 @@ export function ReloadPicture() {
   return (
     <Picture>
       <Browser>
-        <circle cx="19" cy="12" r="10" className="fill-none stroke-primary" strokeWidth="2" />
+        <circle cx="19" cy="12" r="10" className="fill-none stroke-primary-text" strokeWidth="2" />
         <Pointer x={22} y={18} />
         <rect x="84" y="42" width="72" height="72" rx="6" className="fill-muted" />
         <path
           d="M133 66a15 15 0 1 0 2 14M134 56v11h-11"
-          className="fill-none stroke-primary"
+          className="fill-none stroke-primary-text"
           strokeWidth="3"
         />
       </Browser>
@@ -104,7 +105,7 @@ export function CopyPicture() {
   )
 }
 
-export const CoverPicture = () => <img src={coverPrint} alt="" className={FRAME} />
-export const ConsolePicture = () => <img src={consolePrint} alt="" className={FRAME} />
-export const TracksPicture = () => <img src={tracksPrint} alt="" className={FRAME} />
-export const PastePicture = () => <img src={pastePrint} alt="" className={FRAME} />
+export const CoverPicture = () => <img src={coverPrint} alt="" className={PRINT} />
+export const ConsolePicture = () => <img src={consolePrint} alt="" className={PRINT} />
+export const TracksPicture = () => <img src={tracksPrint} alt="" className={PRINT} />
+export const PastePicture = () => <img src={pastePrint} alt="" className={PRINT} />
