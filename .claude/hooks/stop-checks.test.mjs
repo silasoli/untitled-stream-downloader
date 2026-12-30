@@ -19,12 +19,13 @@ afterEach(() => {
 
 // Scripts call the project's own files by relative path, so they only pass
 // when run from the project's folder. `packageJson`: raw text, or null for none.
+// They set `exitCode`: `process.exit()` may drop output that is still pending.
 function writeProject(dir, { scripts = ALL, failing = [], packageJson } = {}) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'ok.js'), "console.log('all good');\n");
   writeFileSync(
     join(dir, 'fail.js'),
-    'console.error(`${process.argv[2]}-FAILURE-MARKER`);\nprocess.exit(1);\n',
+    'console.error(`${process.argv[2]}-FAILURE-MARKER`);\nprocess.exitCode = 1;\n',
   );
 
   if (packageJson === undefined) {
@@ -256,7 +257,7 @@ describe('stop-checks hook', () => {
     });
     writeFileSync(
       join(repo, 'api', 'long.js'),
-      "for (let i = 1; i <= 200; i++) console.error('line-' + i);\nprocess.exit(1);\n",
+      "for (let i = 1; i <= 200; i++) console.error('line-' + i);\nprocess.exitCode = 1;\n",
     );
 
     const r = runHook(repo);
