@@ -100,7 +100,7 @@ export function StepsDialog({ step, onStepChange, onClose }: StepsDialogProps) {
         // The content covers the whole box: only the backdrop is the dialog itself.
         if (event.target === event.currentTarget) close()
       }}
-      className="m-auto! max-h-[calc(100dvh-2rem)] w-[min(53rem,calc(100vw-2rem))] max-w-none overflow-y-auto rounded-xl border bg-card p-0 text-sm text-foreground shadow-2xl backdrop:bg-black/75"
+      className="m-auto! max-h-[calc(100dvh-2rem)] w-[min(53rem,calc(100vw-2rem))] max-w-none overflow-y-auto rounded-xl border bg-card p-0 text-sm text-foreground shadow-2xl backdrop:bg-black/50"
     >
       <div>
         <div className="flex items-start justify-between gap-4 border-b px-5 py-4">
@@ -171,7 +171,7 @@ export function StepsDialog({ step, onStepChange, onClose }: StepsDialogProps) {
 
         <div className="grid gap-5 p-5 md:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-3">
-            <p className="w-fit rounded-full border bg-secondary/50 px-2.5 py-0.5 text-xs text-muted-foreground">
+            <p className="w-fit rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
               {`Passo ${step + 1} de ${STEPS.length} • ${name}`}
             </p>
             <div aria-live="polite" className="space-y-2">
@@ -180,7 +180,7 @@ export function StepsDialog({ step, onStepChange, onClose }: StepsDialogProps) {
             </div>
             <p
               role="note"
-              className="flex items-start gap-2 rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2.5 text-amber-300 md:min-h-15.5"
+              className="flex items-start gap-2 rounded-md bg-warning/15 px-3 py-2.5 text-warning-text md:min-h-15.5"
             >
               <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               <span className="min-w-0 break-words">
@@ -212,7 +212,7 @@ export function StepsDialog({ step, onStepChange, onClose }: StepsDialogProps) {
                     className={cn(
                       'size-2 rounded-full border',
                       index < step && 'border-transparent bg-muted-foreground/50',
-                      index === step && 'border-transparent bg-amber-400',
+                      index === step && 'border-transparent bg-primary',
                     )}
                   />
                 ))}
@@ -222,7 +222,7 @@ export function StepsDialog({ step, onStepChange, onClose }: StepsDialogProps) {
               </Button>
             </div>
           </div>
-          <figure className="flex min-w-0 flex-col justify-center gap-3 rounded-xl border bg-background/60 p-4 *:first:w-full! max-md:order-first">
+          <figure className="flex min-w-0 flex-col justify-center gap-3 rounded-xl border bg-background p-4 *:first:w-full! max-md:order-first">
             <Picture />
             <figcaption className="text-center text-muted-foreground">{caption}</figcaption>
           </figure>

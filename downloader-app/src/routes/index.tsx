@@ -77,7 +77,7 @@ function HomeComponent() {
             )}
           >
             <div className="contents lg:block lg:space-y-5 fit:-mr-3 fit:space-y-3 fit:overflow-y-auto fit:pr-3 fit:[scrollbar-width:thin]">
-              <section className="min-w-0 space-y-4 rounded-xl border bg-card p-4 fit:space-y-3 fit:py-3">
+              <section className="min-w-0 space-y-4 rounded-xl border bg-card p-4 shadow-card fit:space-y-3 fit:py-3">
                 <RunProgress run={run} />
                 {isFinished && (
                   <RunSummary

@@ -368,9 +368,9 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
 
 ### Page and Messages
 
-One dark page, centered (at most about 1280 px), usable down to 360 px wide. The background is a bluish
-graphite, with the boxes a tone lighter. Emerald green is the primary color, red is for failures and tracks
-with no link, and amber for warnings, the steps included. The structure follows a picture that the owner chose.
+One light page, centered (at most about 1280 px), usable down to 360 px wide. The background is light
+gray, with white boxes, in the Jost typeface. Purple is the primary color, green is for what went well, red for
+failures and tracks with no link, and orange for warnings. The structure follows a picture that the owner chose.
 
 From 1024 px on, a list and a run take two columns: where to save, or the progress and the summary, with the
 steps below them, at the left, and the tracks at the right. In a window of at least 1024 by 608 px the page
@@ -387,7 +387,7 @@ screen, and an error is brought into view. From top to bottom:
    does not wait for all the links, since only the app knows which tracks are already saved. "Limpar"
    comes next to it, as FR-030 says, or "Cancelar" during a run, as FR-033 says.
 2. **Error**: small red text right below the field, gone when the user pastes again. It shows why a
-   list was refused or a run could not start. The names of the missing tracks come in an amber box instead, once,
+   list was refused or a run could not start. The names of the missing tracks come in an orange box instead, once,
    above the tracks to choose.
    **Tracks to choose**: below the error, only while the page keeps a list. The title is "Faixas do
    Projeto", with the count, "3 de 12 selecionadas", and the checkbox "Todas as faixas" at its right. Then one row per track, in a box of
@@ -396,8 +396,8 @@ screen, and an error is brought into view. From top to bottom:
    At the bottom come how many are ready, "13 faixas prontas para download", the full path of the folder and the log.
    **Where to save**: before the tracks, only while the page keeps a list, under "Destino do Download", two fields: "Salvar em", with the
    full path, and "Nome da pasta", with the project's name. Emptied, they mean the default.
-3. **"Como conseguir a lista"**: an amber section, open until something runs and collapsed after. With no list and no run
-   it takes the whole width, with numbered steps side by side when they fit, each with a small picture (a screenshot, or a drawing where a real one would show links), the yellow warning about the script, the "Copiar script" button, which
+3. **"Como conseguir a lista"**: a section, open until something runs and collapsed after. With no list and no run
+   it takes the whole width, with numbered steps side by side when they fit, each with a small picture (a screenshot, or a drawing where a real one would show links), the orange warning about the script, the "Copiar script" button, which
    reads "Copiado" for a moment after a click, and the warning about links.
    With a list or a run it goes to the left column, below what is there, with shorter texts and no pictures. On a
    narrow screen it comes after the tracks.
@@ -406,12 +406,12 @@ screen, and an error is brought into view. From top to bottom:
    to any of them. "Voltar" and "Próximo passo" go through them, and so does "Avançar (2/6)" at the bottom, which a
    narrow screen does not show. "Fechar", "Cancelar", Esc or a click outside close it, and it opens again at the same
    step. After the last one it starts over.
-4. **Lost contact**: a highlighted yellow box above the progress, shown only while the page has no
+4. **Lost contact**: a highlighted orange box above the progress, shown only while the page has no
    contact with the app. The last known state stays visible below it.
 5. **Progress**: the project's name as a heading, the count at the right, and the bar, drawn as a sound wave that
    fills up.
 6. **Summary**: takes the place right below the bar when the run ends, with the three counts and the
-   folder's path in monospaced text that can be selected. When the run ended early, the reason comes
+   folder's path in text that can be selected. When the run ended early, the reason comes
    first, in red. With 2 or more tracks to try again, "Tentar de novo as 3 faixas" comes last. When only some
    of the tracks that failed can be tried again, a text says how many cannot. When a new
    try is refused, its message appears there, in red.

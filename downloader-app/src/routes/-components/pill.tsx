@@ -3,11 +3,11 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 const TONES = {
-  good: 'border-primary/40 bg-primary/15 text-emerald-300',
-  bad: 'border-destructive/40 bg-destructive/15 text-red-300',
-  warning: 'border-amber-500/40 bg-amber-500/15 text-amber-300',
-  neutral: 'border-border bg-secondary/50 text-foreground',
-  muted: 'border-border text-muted-foreground',
+  good: 'bg-success/12 text-success-text',
+  bad: 'bg-destructive/10 text-destructive',
+  warning: 'bg-warning/15 text-warning-text',
+  neutral: 'bg-primary/10 text-primary',
+  muted: 'bg-muted text-muted-foreground',
 }
 
 export type PillTone = keyof typeof TONES
@@ -23,7 +23,7 @@ export function Pill({ tone, icon: Icon, isSpinning, children }: PillProps) {
   return (
     <span
       className={cn(
-        'flex h-5.5 shrink-0 items-center gap-1 rounded-full border px-2 text-xs font-medium whitespace-nowrap',
+        'flex h-5.5 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-medium whitespace-nowrap',
         TONES[tone],
       )}
     >

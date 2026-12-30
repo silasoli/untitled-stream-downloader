@@ -56,6 +56,12 @@ describe('the steps in a dialog', () => {
     expect(title()).toBe(TITLES[0])
   })
 
+  it('should stay out of the section, which hides what it holds when it collapses', () => {
+    render(<ListSteps isOpen />)
+    open()
+    expect(dialog()!.closest('details')).toBeNull()
+  })
+
   it('should go back, except from the first step', () => {
     render(<ListSteps isOpen />)
     open()

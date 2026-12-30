@@ -21,7 +21,7 @@ export function RunSummary({ run, onRetryAll, isRetrying, retryError }: RunSumma
       )}
       <p className="font-medium">{summaryText(run.counts)}</p>
       <p className="text-sm text-muted-foreground">
-        Pasta: <code className="break-all text-foreground select-all">{run.folder}</code>
+        Pasta: <code className="font-sans break-all text-foreground select-all">{run.folder}</code>
       </p>
       {retriable > 1 && onRetryAll && (
         <Button variant="outline" disabled={isRetrying} onClick={() => onRetryAll()}>

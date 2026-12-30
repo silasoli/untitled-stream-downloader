@@ -111,7 +111,7 @@ export function DownloadForm({
         hasList && hasRun && 'fit:shrink-0',
       )}
     >
-      <div className="space-y-2 rounded-xl border bg-card p-4">
+      <div className="space-y-2 rounded-xl border bg-card p-4 shadow-card">
         <Label htmlFor={FIELD_ID} className="font-normal text-muted-foreground">
           Cole aqui a lista do projeto ou JSON...
         </Label>
@@ -199,11 +199,11 @@ export function DownloadForm({
                   ref={errorText}
                   id={ERROR_ID}
                   role="alert"
-                  className="mx-4 mt-3 flex shrink-0 items-start gap-2 rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2 break-words"
+                  className="mx-4 mt-3 flex shrink-0 items-start gap-2 rounded-md bg-warning/15 text-warning-text px-3 py-2 break-words"
                 >
                   <TriangleAlert
                     aria-hidden="true"
-                    className="mt-0.5 size-4 shrink-0 text-amber-300"
+                    className="mt-0.5 size-4 shrink-0 text-warning"
                   />
                   <span className="min-w-0">{error}</span>
                 </p>

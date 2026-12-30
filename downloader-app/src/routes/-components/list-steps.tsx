@@ -61,77 +61,79 @@ export function ListSteps({ isOpen, onToggle, isCompact }: ListStepsProps) {
   const [step, setStep] = useState(0)
 
   return (
-    // React writes `open` only when it changes, so the user can still toggle it.
-    <details
-      id={STEPS_ID}
-      open={isOpen}
-      className="group rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 fit:py-3"
-    >
-      <summary
-        className="flex cursor-pointer list-none items-center gap-2 text-base font-semibold"
-        onClick={(event) => {
-          if (!onToggle) return
-          event.preventDefault()
-          onToggle()
-        }}
+    <>
+      {/* React writes `open` only when it changes, so the user can still toggle it. */}
+      <details
+        id={STEPS_ID}
+        open={isOpen}
+        className="group rounded-xl border bg-card p-4 shadow-card fit:py-3"
       >
-        <CircleQuestionMark aria-hidden="true" className="size-4.5 shrink-0 text-amber-300" />
-        <span>Como conseguir a lista</span>
-        <ChevronDown aria-hidden="true" className="ml-auto size-4 group-open:rotate-180" />
-      </summary>
-      <div className="mt-3 space-y-4 text-sm fit:mt-1.5 fit:space-y-2">
-        {isCompact ? (
-          <ol className="list-decimal space-y-1.5 fit:space-y-0 pl-5 marker:text-muted-foreground">
-            {SHORT_STEPS.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        ) : (
-          <ol className="grid gap-x-5 gap-y-6 low:gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-            {STEPS.map(({ text, Picture }, index) => (
-              <li key={text} className="low:flex low:items-start low:gap-3">
-                <Picture />
-                <div className="mt-3 flex gap-3 low:mt-0 low:min-w-0 low:flex-1 low:gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary"
-                  >
-                    {index + 1}
-                  </span>
-                  <p className="min-w-0 break-words">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        )}
-        <p
-          role="note"
-          className="flex items-start gap-2 rounded-lg border border-amber-500/50 bg-amber-500/20 px-3 py-2 fit:py-1.5"
+        <summary
+          className="flex cursor-pointer list-none items-center gap-2 text-base font-semibold"
+          onClick={(event) => {
+            if (!onToggle) return
+            event.preventDefault()
+            onToggle()
+          }}
         >
-          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-300" />
-          {isCompact
-            ? 'O script clica nas faixas por você. O uso é de sua responsabilidade.'
-            : 'O script clica nas faixas do site por você, e o uso dele é responsabilidade sua. Se o site pedir uma verificação, pare o script.'}
-        </p>
-        <CopyScript className={cn(isCompact && 'flex-1')}>
-          <Button
-            type="button"
-            variant="outline"
-            className={cn(isCompact && 'flex-1')}
-            onClick={() => setIsDialogOpen(true)}
+          <CircleQuestionMark aria-hidden="true" className="size-4.5 shrink-0 text-primary" />
+          <span>Como conseguir a lista</span>
+          <ChevronDown aria-hidden="true" className="ml-auto size-4 group-open:rotate-180" />
+        </summary>
+        <div className="mt-3 space-y-4 text-sm fit:mt-1.5 fit:space-y-2">
+          {isCompact ? (
+            <ol className="list-decimal space-y-1.5 fit:space-y-0 pl-5 marker:text-muted-foreground">
+              {SHORT_STEPS.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          ) : (
+            <ol className="grid gap-x-5 gap-y-6 low:gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+              {STEPS.map(({ text, Picture }, index) => (
+                <li key={text} className="low:flex low:items-start low:gap-3">
+                  <Picture />
+                  <div className="mt-3 flex gap-3 low:mt-0 low:min-w-0 low:flex-1 low:gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
+                    >
+                      {index + 1}
+                    </span>
+                    <p className="min-w-0 break-words">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+          <p
+            role="note"
+            className="flex items-start gap-2 rounded-md bg-warning/15 text-warning-text px-3 py-2 fit:py-1.5"
           >
-            Saber mais
-          </Button>
-        </CopyScript>
-        <p className={cn('text-muted-foreground', isCompact && 'text-xs')}>
-          {isCompact
-            ? 'Use apenas listas que você copiou. Os links expiram em ~3 horas.'
-            : 'Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem: não a envie para ninguém.'}
-        </p>
-      </div>
+            <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
+            {isCompact
+              ? 'O script clica nas faixas por você. O uso é de sua responsabilidade.'
+              : 'O script clica nas faixas do site por você, e o uso dele é responsabilidade sua. Se o site pedir uma verificação, pare o script.'}
+          </p>
+          <CopyScript className={cn(isCompact && 'flex-1')}>
+            <Button
+              type="button"
+              variant="outline"
+              className={cn(isCompact && 'flex-1')}
+              onClick={() => setIsDialogOpen(true)}
+            >
+              Saber mais
+            </Button>
+          </CopyScript>
+          <p className={cn('text-muted-foreground', isCompact && 'text-xs')}>
+            {isCompact
+              ? 'Use apenas listas que você copiou. Os links expiram em ~3 horas.'
+              : 'Use só listas que você mesmo copiou. A lista dá acesso às faixas até os links vencerem: não a envie para ninguém.'}
+          </p>
+        </div>
+      </details>
       {isDialogOpen && (
         <StepsDialog step={step} onStepChange={setStep} onClose={() => setIsDialogOpen(false)} />
       )}
-    </details>
+    </>
   )
 }

@@ -14,11 +14,11 @@ interface PageHeaderProps {
 
 export function PageHeader({ isRunning, isOffline, areStepsOpen, onToggleSteps }: PageHeaderProps) {
   return (
-    <header className="border-b bg-card/60">
+    <header className="bg-card shadow-card">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
         <img src={logo} alt="" className="size-6" />
         <h1 className="text-lg font-semibold">Untitled stream download</h1>
-        <Pill tone="warning">{window.location.host}</Pill>
+        <Pill tone="muted">{window.location.host}</Pill>
         <div className="flex items-center gap-3 sm:ml-auto">
           <Button
             type="button"

@@ -5,7 +5,7 @@ import type { ListedTrack } from '@/lib/project-list'
 import { Pill } from './pill'
 import { TracksPanel } from './tracks-panel'
 
-const CHECKBOX = 'size-4 shrink-0 accent-foreground'
+const CHECKBOX = 'size-4 shrink-0 accent-primary'
 
 interface TrackPickerProps {
   tracks: ListedTrack[]
@@ -65,12 +65,12 @@ export function TrackPicker({
         footer={
           <>
             <p>
-              <span className="font-semibold text-emerald-300 tabular-nums">{ready}</span>
+              <span className="font-semibold text-success-text tabular-nums">{ready}</span>
               {ready === 1 ? ' faixa pronta para download' : ' faixas prontas para download'}
             </p>
             {folder && (
               <p className="min-w-0 break-words before:mr-2 before:content-['•']">
-                Destino: <span className="font-medium break-all text-foreground">{folder}</span>
+                Destino: <span className="font-medium break-words text-foreground">{folder}</span>
               </p>
             )}
             {log}
