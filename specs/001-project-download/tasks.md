@@ -139,7 +139,7 @@
 
 ## Phase 8: Polish
 
-- [ ] T053 [P] Say how to get a list, download, complete a project and keep the list private in `README.md`, and that `.browser-profile/` of the first version can be deleted
+- [X] T053 [P] Say how to install, get a list, download, complete a project, keep the list private, contribute and credit the author in `README.md`
 - [ ] T054 Run the manual checks of `specs/001-project-download/quickstart.md` with the user on the real site, and record the date and result of each one in that file. With the user's ok, bring the text of issue #1 in line with the spec
 
 ---
