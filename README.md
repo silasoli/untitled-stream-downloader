@@ -13,6 +13,9 @@ it, use it, change it, share it, sell it or build something new on top of it.
 All it asks is that you [credit the author](#license-and-credits).
 [Contributions](#contributing) are welcome.
 
+It is not meant to exploit vulnerabilities, break into anything or help anyone
+break the law. See [Responsible use](#responsible-use).
+
 - Choose which tracks to download, where to save them and the folder's name.
 - Follow each track live, cancel at any moment and try a failed track again.
 - Run it again to complete a project: what is already saved is skipped.
@@ -72,6 +75,29 @@ place and name: only what is missing is downloaded.
 | The link of a track expired | Reload the project's page, run the script again and paste the new list |
 | Every track fails | Start the app with `npm start`. It makes Node trust the certificates of your system, which antivirus programs that inspect HTTPS need |
 | It cannot save in the folder | Check the disk space, the permissions and the path in "Salvar em" |
+
+## Responsible use
+
+This project exists to study and to keep a personal copy of music you already
+have access to. It is **not** meant to exploit vulnerabilities, attack the site,
+pirate music or commit any crime, and the author does not support such uses.
+
+What it does not do:
+
+- It does not break passwords, open private projects or give access to anything
+  that you cannot already play in your own browser.
+- It does not read cookies, hide what it is or get past a verification. When the
+  site asks for one, it stops.
+- It does not upload or share what it downloads.
+
+What is up to you:
+
+- Follow the law of your country and the site's terms of use.
+- Have the right to keep a copy. The app does not know whether the owner of a
+  project allows downloads: when in doubt, ask them.
+
+If you find a security problem in this project, please report it to the author
+without publishing links, tokens or other people's data.
 
 ## Contributing
 
