@@ -1,10 +1,13 @@
 # CLAUDE.md
 
-A web app that runs on the user's computer and archives the audio of an
-untitled.stream project. The user copies a list of the project's audio links
-from their own browser, pastes it on a single page and follows the download
-there. Two projects: the API (`downloader-api`, NestJS) and the page
-(`downloader-app`, React and Vite).
+A web app that archives the audio of an untitled.stream project. The user
+copies a list of the project's audio links from their own browser, pastes it on
+a single page and follows the download there. Two projects: the API
+(`downloader-api`, NestJS) and the page (`downloader-app`, React and Vite).
+The local app uses both and runs on the user's computer. The online version is
+a second build of the page, hosted at Vercel with one function that passes the
+audio on, and does not use the API. It is being built in
+`specs/002-online-version`.
 
 # Commands
 
@@ -48,14 +51,17 @@ npm run dev          # downloader-app, port 5173, proxies /api to 3000
   package. Each keeps its own Prettier config and `.gitignore`.
 - The API has one module per domain (`controllers/`, `services/`, `dto/`,
   `constants/`): `downloads` runs the job and reports progress, `untitled` is
-  the only one that knows the site. Tests mirror `src/` in `tests/unit`
+  the only one that knows the site. In the app, only the script and
+  `src/lib/site/` know it. The API's tests mirror `src/` in `tests/unit`
   (`*.unit.spec.ts`) and `tests/integration` (`*.int.spec.ts`).
 - Errors come from each module's catalog (`constants/<module>.errors.ts`), each
   with a stable id and a message, like `DWN-001`.
 - In the app, a route's hooks live next to it (`routes/useStartDownload.ts`),
   with one hook per action. `components/ui` is shadcn/ui.
-- The HTTP contract lives in `specs/*/contracts/`. A change to it changes the
-  spec, the API and the app together. Every API route is under `/api`.
+- The HTTP contracts live in `specs/*/contracts/`: the local API's in
+  `001-project-download`, the online function's in `002-online-version`. A
+  change to one changes the spec, the server side (the API or the function) and
+  the app together. Every route of both is under `/api`.
 - The app itself never opens or requests the site's pages. The user opens the
   project in their own browser and runs the script the app offers, which clicks
   the tracks one by one and prints the list in the console. Running it is the

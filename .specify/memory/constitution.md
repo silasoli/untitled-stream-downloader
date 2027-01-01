@@ -2,20 +2,28 @@
 
 ## Core Principles
 
-### I. Personal and Local (NON-NEGOTIABLE)
+### I. Personal (NON-NEGOTIABLE)
 
-The app is a personal archiving tool that runs only on its user's computer.
+The app is a personal archiving tool. It has two versions: the local app, which runs only on its user's
+computer, and the online version, a hosted page that anyone may open.
 
-- The server MUST listen on the loopback interface only and MUST refuse requests that come from
+- The local server MUST listen on the loopback interface only and MUST refuse requests that come from
   another site (a foreign `Host` or `Origin`).
-- The app MUST NOT upload, publish, share or redistribute what it downloads.
+- The online server MUST answer only requests that come from its own page, MUST request only links of the
+  site's audio server, and MUST pass an audio only to the visitor who sent its link. It MUST NOT keep
+  lists, links or audio, nor share anything between visitors.
+- The app MUST NOT upload, publish, share or redistribute what it downloads. Passing an audio on to the
+  visitor who sent its link is not sharing it: that visitor already holds the link, and nobody else
+  receives the audio.
 - It downloads only from lists that the user copied from projects they can open in their own browser.
   The page says so, since the app cannot check who made a list. It MUST NOT create links or look for
   projects by itself.
-- One download runs at a time, one track after another, with a pause between tracks.
+- One download runs at a time, in the local app and in each open page of the online version, one track
+  after another, with a pause between tracks.
 
-Rationale: a local server that downloads what it is given is only safe, and only fair to the site and
-its artists, when nobody else can use it.
+Rationale: a server that downloads what it is given is only safe, and only fair to the site and its
+artists, when nobody else can use it, or when all it can do is hand one audio to whoever already had its
+link.
 
 ### II. The User Opens the Site (NON-NEGOTIABLE)
 
@@ -36,10 +44,11 @@ decision and action, and nothing in it gets past a verification.
 - Signed audio URLs, their `token`, cookies and `cf_clearance` MUST NOT appear in logs, on the
   page, in error messages, in files, in test fixtures, in issues or in commits.
 - A list of signed URLs passes only through the console of the user's own browser, where the script
-  prints it, the clipboard, the local request that starts a download and memory. When the
-  download ends, the app keeps in memory only the links of the tracks that the user can still try again,
-  until they are no longer needed, the user clears the page, another download starts or the app is
-  closed. Its page never shows them.
+  prints it, the clipboard, the local request that starts a download and memory. The online version never
+  sends the list: each request of its page carries the link of one track, which stays in the server's
+  memory only while it answers. When the download ends, the app keeps in memory only the links of the
+  tracks that the user can still try again, until they are no longer needed, the user clears the page,
+  another download starts or the app, or the online page, is closed. The page never shows them.
 - The downloads are never committed.
 
 Rationale: a signed URL or a cookie works for whoever reads it.
@@ -50,31 +59,50 @@ Rationale: a signed URL or a cookie works for whoever reads it.
   next track is never taken for the played one, and one audio is never saved under two tracks.
 - When the app cannot tell which audio belongs to a track, it saves nothing for it, reports the
   failure with the track's name, and goes on with the next one.
-- A run ends with a summary: downloaded, skipped and failed.
+- A run ends with a summary: downloaded, failed and, in the local app, where files can be skipped,
+  skipped.
 
 Rationale: a wrongly named file is worse than a missing one, because nobody notices it.
 
 ### V. Resumable, Safe Files
 
-- Files go to one folder per project, in the place that the user chose, by default `./downloads`. Nothing
-  is written outside it.
+In both versions:
+
 - Names are valid on Windows: forbidden characters, reserved names, trailing dots and spaces, and
   length are handled, and two tracks with the same title never overwrite each other.
+- Only a complete track is saved as a finished one.
+
+In the local app:
+
+- Files go to one folder per project, in the place that the user chose, by default `./downloads`. Nothing
+  is written outside it.
 - A file appears under its final name only once complete. An interrupted run leaves nothing that
   the next one would take for a finished track.
 - A track whose file already exists is skipped without being downloaded again.
 
-Rationale: long projects get interrupted, and running again has to be enough to finish them.
+In the online version:
+
+- The tracks are saved in a `.zip`, in more than one part when the project is large, built in the
+  visitor's browser.
+- There is no resuming between visits.
+
+Rationale: long projects get interrupted, and running again has to be enough to finish them. A hosted page
+cannot see the files that its visitor already has, so there the promise is only that what is saved is
+whole.
 
 ### VI. Simple Stack
 
 - Two independent npm projects in TypeScript: `downloader-api` (NestJS) and
   `downloader-app` (React, Vite, TanStack Router and Query, Tailwind, shadcn/ui).
 - The API has one module per domain. Only the `untitled` module knows the site (the list and its
-  audio URLs). In the app, only the script does. A change in the site is fixed in those two places.
-- No database, login, queue service or deploy. One command builds both and serves everything at
+  audio URLs). In the app, only the script and `src/lib/site/` do. A change in the site is fixed in those
+  three places.
+- No database, login or queue service. One command builds both projects and serves the local app at
   `http://localhost:3000`.
-- Progress reaches the page through Server-Sent Events.
+- The online version is the only deploy: a second build of the page, and one function that passes the
+  audio on.
+- In the local app, progress reaches the page through Server-Sent Events. In the online version, the page
+  runs the download, and its progress never leaves it.
 - A new runtime dependency is justified in the plan of the feature that needs it.
 
 Rationale: one person maintains this, the site's changes will be the main source of work,
@@ -119,4 +147,4 @@ commits, specs and pull requests are in English. GitHub issues are in Brazilian 
 - Compliance: the plan's Constitution Check MUST pass. A violation is justified in the plan's
   Complexity Tracking table, or the plan changes.
 
-**Version**: 4.0.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
+**Version**: 5.0.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2027-01-01
