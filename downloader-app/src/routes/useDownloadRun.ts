@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Run } from '@/lib/run'
+import type { LocalRun, Run } from '@/lib/run'
 
 const REOPEN_AFTER_MS = 3_000
 
@@ -18,7 +18,8 @@ export function useDownloadRun() {
     const open = () => {
       stream = new EventSource('/api/downloads/events')
       stream.addEventListener('run', (event) => {
-        setRun(JSON.parse(event.data))
+        const sent = JSON.parse(event.data) as LocalRun | null
+        setRun(sent && { ...sent, zip: null })
         setIsOffline(false)
       })
       stream.addEventListener('error', () => {

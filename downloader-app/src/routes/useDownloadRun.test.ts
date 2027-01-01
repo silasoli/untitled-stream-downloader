@@ -43,13 +43,13 @@ describe('useDownloadRun', () => {
     expect(result.current.run).toBeNull()
 
     stream.send('run', JSON.stringify({ state: 'downloading' }))
-    expect(result.current.run).toEqual({ state: 'downloading' })
+    expect(result.current.run).toEqual({ state: 'downloading', zip: null })
 
     stream.send('ping', '{}')
-    expect(result.current.run).toEqual({ state: 'downloading' })
+    expect(result.current.run).toEqual({ state: 'downloading', zip: null })
 
     stream.send('run', JSON.stringify({ state: 'finished' }))
-    expect(result.current.run).toEqual({ state: 'finished' })
+    expect(result.current.run).toEqual({ state: 'finished', zip: null })
 
     stream.send('run', 'null')
     expect(result.current.run).toBeNull()
@@ -62,10 +62,10 @@ describe('useDownloadRun', () => {
 
     stream.send('run', JSON.stringify({ state: 'downloading' }))
     stream.fail(0)
-    expect(result.current).toEqual({ run: { state: 'downloading' }, isOffline: true })
+    expect(result.current).toEqual({ run: { state: 'downloading', zip: null }, isOffline: true })
 
     stream.send('run', JSON.stringify({ state: 'finished' }))
-    expect(result.current).toEqual({ run: { state: 'finished' }, isOffline: false })
+    expect(result.current).toEqual({ run: { state: 'finished', zip: null }, isOffline: false })
   })
 
   it('should leave the retry to the browser while it is trying', () => {

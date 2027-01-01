@@ -48,7 +48,7 @@ describe('useLocalDownloader', () => {
     expect(downloader.current).toMatchObject({ run: null, isOffline: false })
 
     send({ state: 'downloading' })
-    expect(downloader.current.run).toEqual({ state: 'downloading' })
+    expect(downloader.current.run).toEqual({ state: 'downloading', zip: null })
 
     act(() => void stream.dispatchEvent(new Event('error')))
     expect(downloader.current.isOffline).toBe(true)

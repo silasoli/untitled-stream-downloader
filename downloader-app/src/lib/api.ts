@@ -1,5 +1,5 @@
 import type { ProjectList } from './project-list'
-import type { Run } from './run'
+import type { LocalRun } from './run'
 
 const NO_CONTACT =
   'Não foi possível falar com o aplicativo. Confira se ele está aberto e tente de novo.'
@@ -15,9 +15,9 @@ export async function startDownload(
   list: ProjectList,
   selected: string[],
   destination: Destination = {},
-): Promise<Run> {
+): Promise<LocalRun> {
   const answer = await post('/api/downloads', { ...list, selected, ...destination })
-  if (answer?.ok && answer.body) return answer.body as Run
+  if (answer?.ok && answer.body) return answer.body as LocalRun
   const { id } = (answer?.body ?? {}) as { id?: unknown }
   throw new Error(messageOf(answer?.body) ?? NO_CONTACT, { cause: id })
 }

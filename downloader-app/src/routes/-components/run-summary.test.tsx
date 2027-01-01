@@ -21,6 +21,7 @@ const runOf = (
     counts: { total, finished: total, downloaded, skipped, failed },
     error,
     log: [],
+    zip: null,
   }
 }
 

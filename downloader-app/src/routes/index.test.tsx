@@ -33,6 +33,7 @@ const DOWNLOADING: Run = {
   counts: { total: 4, finished: 2, downloaded: 1, skipped: 0, failed: 1 },
   error: null,
   log: [{ time: '2026-12-29T15:00:00.000Z', text: 'Baixando: Track 3' }],
+  zip: null,
 }
 const FINISHED: Run = {
   ...DOWNLOADING,

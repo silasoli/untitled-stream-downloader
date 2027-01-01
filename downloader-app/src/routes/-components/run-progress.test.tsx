@@ -11,6 +11,7 @@ const runOf = (finished: number, total: number, name = 'TETO'): Run => ({
   counts: { total, finished, downloaded: finished, skipped: 0, failed: 0 },
   error: null,
   log: [],
+  zip: null,
 })
 
 describe('RunProgress', () => {

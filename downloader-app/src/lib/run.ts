@@ -25,6 +25,16 @@ export interface LogEntry {
   text: string
 }
 
+/** What the summary of the online version needs to know about its files. */
+export interface RunZip {
+  /** Without the extension. */
+  name: string
+  savedParts: number
+  /** How many tracks arrived and are in no saved file. */
+  waiting: number
+  canSaveAgain: boolean
+}
+
 export interface Run {
   state: RunState
   project: { name: string }
@@ -33,4 +43,9 @@ export interface Run {
   counts: RunCounts
   error: { id: string; message: string } | null
   log: LogEntry[]
+  /** Null in the local app. */
+  zip: RunZip | null
 }
+
+/** As the API sends it. */
+export type LocalRun = Omit<Run, 'zip'>
