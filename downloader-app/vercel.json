@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build:online",
+  "functions": {
+    "api/audio.ts": {
+      "maxDuration": 300,
+      "supportsCancellation": true
+    }
+  }
+}

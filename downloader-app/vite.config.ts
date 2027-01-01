@@ -4,7 +4,8 @@ import viteTsConfigPaths from 'vite-tsconfig-paths'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  define: { __IS_ONLINE__: JSON.stringify(mode === 'online') },
   plugins: [
     // The hooks and tests that live next to a route are not routes.
     tanstackRouter({ routeFileIgnorePattern: '^use[A-Z]|\\.test\\.' }),
@@ -22,4 +23,4 @@ export default defineConfig({
     // The Stop hook runs every check at once, and a first render can take over 5 s.
     testTimeout: 20_000,
   },
-})
+}))
