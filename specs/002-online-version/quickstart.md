@@ -15,7 +15,16 @@ They never reach untitled.stream or Vercel.
 ## Deploy
 
 Done by the owner, once: import the repository at Vercel, with `downloader-app` as the Root Directory. `vercel.json`
-has the rest. Each push to the branch gets a preview address, and `main` is the public one. Analytics stay off.
+has the rest. Each push to a branch gets a preview address. Analytics stay off.
+
+`main` holds both versions. `web` and `local` are copies of it, one per version, and nobody commits to them. The public
+address comes from `web`: after the first merge, the owner creates both with the command below, and sets `web` as the
+production branch in the project's settings at Vercel. The same command publishes each later version:
+
+```bash
+git fetch origin
+git push origin origin/main:refs/heads/web origin/main:refs/heads/local
+```
 
 ## By hand, on a preview deploy
 

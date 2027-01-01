@@ -111,6 +111,10 @@ Update them along with any change to the hook.
 ## Branches
 
 - Never commit directly on `main`. Work on a branch and open a PR.
+- `main` holds both versions. `web` (the online one, published by Vercel) and
+  `local` (the app with the API) are exact copies of `main`: no commit or PR
+  goes to them. Only the human updates them, after a merge, with the command in
+  `specs/002-online-version/quickstart.md` "Deploy".
 - Changes to `main` are made only by the human. While `main` is checked out,
   Claude may not run `git merge`, `reset`, `rebase`, `pull`, `cherry-pick`,
   `revert` or `am` (nor `git commit`); the hook blocks them. When `main` needs

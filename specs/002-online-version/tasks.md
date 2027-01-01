@@ -118,5 +118,5 @@ In US1: T009 (one audio) and T010 (the files)
 ## Implementation Strategy
 
 `/next-task` does one task per run, in the order of the file. **MVP**: up to T013, a project that downloads with no
-failure. It is not published before US2 and US3: without them, a wrong click loses everything. Merging to `main`
-publishes it, so the pull request waits for T022.
+failure. It is not published before US2 and US3: without them, a wrong click loses everything. The
+pull request waits for T022. After the merge, the owner publishes it through the `web` branch (quickstart.md "Deploy").
