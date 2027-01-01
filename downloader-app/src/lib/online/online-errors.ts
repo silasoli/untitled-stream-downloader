@@ -6,13 +6,35 @@ export interface OnlineError {
   message: string
 }
 
-// The ids and texts of the API's catalogs, for the same failures.
+// The ids and texts of the API's catalogs, for the same failures. Only ONL is new.
 export const ONLINE_ERRORS = {
   NO_TRACKS: { id: 'UNT-002', message: NO_TRACKS },
   NO_LINKS: { id: 'DWN-004', message: NO_LINKS },
   AUDIO_NOT_IDENTIFIED: {
     id: 'UNT-004',
     message: 'Não foi possível identificar o áudio desta faixa.',
+  },
+  DOWNLOAD_INCOMPLETE: {
+    id: 'UNT-006',
+    message: 'O download desta faixa não foi concluído.',
+  },
+  NOT_MP3: {
+    id: 'UNT-007',
+    message: 'O áudio desta faixa não está em MP3.',
+  },
+  LINK_EXPIRED: {
+    id: 'UNT-008',
+    message:
+      'O link desta faixa venceu. Recarregue o projeto no site, rode o script e cole a nova lista.',
+  },
+  VERIFICATION_ASKED: {
+    id: 'UNT-009',
+    message: 'O site pediu uma verificação, e o download parou. Tente de novo mais tarde.',
+  },
+  NO_ANSWER: {
+    id: 'ONL-003',
+    message:
+      'Não foi possível falar com o servidor. Confira sua internet e tente de novo. Se continuar, a versão online pode estar indisponível: tente mais tarde ou instale o app no computador.',
   },
 } satisfies Record<string, OnlineError>
 
