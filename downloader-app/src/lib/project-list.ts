@@ -18,8 +18,8 @@ export type ReadResult = { list: ProjectList } | { error: string }
 
 const NOT_A_LIST =
   'Isso não parece uma lista do projeto. Copie do console a linha inteira que começa com { e cole aqui.'
-const NO_TRACKS = 'Este projeto não tem faixas para baixar.'
-const NO_LINKS =
+export const NO_TRACKS = 'Este projeto não tem faixas para baixar.'
+export const NO_LINKS =
   'Nenhuma faixa desta lista tem link. Recarregue o projeto no site, rode o script de novo e cole a nova lista.'
 
 const PROJECT_ID = /^[A-Za-z0-9_-]+$/

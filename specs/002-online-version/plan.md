@@ -91,6 +91,7 @@ downloader-app/
     │       ├── fetch-audio.ts       # a link -> a Blob, or an error of the contract
     │       ├── file-names.ts        # the rules of the local app
     │       ├── settle-tracks.ts     # which tracks are ready, missing or not identified
+    │       ├── online-errors.ts     # ids and messages, as CLAUDE.md asks of every error (added in T008)
     │       ├── online-run.ts        # the run: one track at a time, new tries, cancel
     │       ├── zip-parts.ts         # the parts, their names and limit
     │       └── save-file.ts         # hands a Blob to the browser
