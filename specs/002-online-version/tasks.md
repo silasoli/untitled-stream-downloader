@@ -20,7 +20,7 @@
 - [ ] T001 Amend `.specify/memory/constitution.md` to version 5.0.0, as plan.md drafts and the owner approved on 2027-01-01: principles I, III, IV, V and VI. In the same commit, change what `CLAUDE.md` says against it: the opening, the decision that only `untitled` knows the site, and the contract that every API route follows. No tests: docs only
 - [ ] T002 Create the function: the address check in `downloader-app/src/lib/site/audio-link.ts` (`isAudioLink`), the code in `downloader-app/src/lib/online/audio-handler.ts`, which takes the audio server's origin, and `downloader-app/api/audio.ts`, which only exports `POST`. Every row and rule of contracts/audio.md, tested against a fake audio server in `downloader-app/src/lib/online/fake-audio-server.ts`, with signed addresses, a recognizable fake token and a switch for each failure: a foreign or missing `Origin`, addresses that only look right (port, credentials, similar host, encoded slash, HTTP), a redirect, a verification, the abort reaching the audio server, and no token in an answer or in the console. Include `api` in `downloader-app/tsconfig.json` (FR-006, FR-007, FR-008)
 - [ ] T003 Prepare the online build: `downloader-app/vercel.json` (`build:online`, `maxDuration` 300, `supportsCancellation`), the script in `downloader-app/package.json`, the mode in `downloader-app/vite.config.ts` and `IS_ONLINE` in `downloader-app/src/lib/version.ts` (research.md sections 2 and 3)
-- [ ] T004 Check a real track over 4.5 MB by hand on a preview deploy, which the owner creates (quickstart.md "Deploy" and check 1), and record the result in `specs/002-online-version/quickstart.md` and `specs/002-online-version/research.md` section 1. **If it does not arrive whole, stop: the plan changes before any other task**
+- [ ] T004 Check a real track over 4.5 MB by hand on a preview deploy, which the owner creates (quickstart.md "Deploy" and "How to do check 1"), and record the result in `specs/002-online-version/quickstart.md` and `specs/002-online-version/research.md` section 1. **If it does not arrive whole, stop: the plan changes before any other task**
 
 **Checkpoint**: the constitution allows it, and a large track arrives
 
@@ -73,7 +73,7 @@
 
 - [ ] T015 [US2] End early and try again in `downloader-app/src/lib/online/online-run.ts`: `UNT-009` and `ONL-003` end the run and leave the rest to try again, except the expired ones; a new try of one track or of all goes on with the same run; only the links with `canRetry` stay; what arrived makes the next file, as data-model.md "Parts" says for before and after a split (FR-003, FR-009, FR-012, FR-016)
 - [ ] T016 [US2] Cancel and clear in `downloader-app/src/lib/online/online-run.ts`: the request and the pause are aborted, the audio and the links dropped, nothing saved, and a late answer changes nothing (FR-014)
-- [ ] T017 [US2] Offer the file in `downloader-app/src/routes/-components/zip-actions.tsx`, inside the summary: "Baixar .zip com 11 faixas", "Baixar de novo", none when nothing arrived, and "Tentar de novo" as the secondary button (US2 scenarios 2, 3, 4 and 7 of the saved file, FR-012, FR-013)
+- [ ] T017 [US2] Offer the file in `downloader-app/src/routes/-components/zip-actions.tsx`, inside the summary: "Baixar .zip com 11 faixas", "Baixar de novo", none when nothing arrived, and "Tentar de novo" as the secondary button (US2 scenarios 2, 3, 4 and 8, FR-012, FR-013)
 - [ ] T018 [US2] Ask before dropping tracks in `downloader-app/src/routes/-components/discard-question.tsx`, for "Cancelar", "Limpar" and another run, as the spec's "Confirmation" describes: the download goes on, "Voltar" has the focus, Esc closes it, and it closes by itself once the file is saved. Nothing is asked without such tracks, nor in the local app (US2 scenarios 5 and 7, FR-019)
 - [ ] T019 [US2] Ask for the browser's confirmation on leaving in `downloader-app/src/routes/useOnlineDownloader.ts`, only during a run or with tracks in no saved file (US2 scenario 6, FR-015)
 
@@ -85,9 +85,9 @@
 
 **Goal**: visitors do not meet, and the server remembers nothing
 
-**Independent Test**: two runs at once, and a search for the fake token everywhere
+**Independent Test**: five runs at once, and a search for the fake token everywhere
 
-- [ ] T020 [US3] Prove it in `downloader-app/src/routes/online-version.test.tsx`: two runs of different projects at once over the same handler, each `.zip` with its own tracks only; each request carries one link and nothing else of the list; and no fake token on the page, in the log, in the console or in the browser's storage, after a run with every kind of failure (US3, FR-005, FR-008, FR-016, FR-018, SC-003, SC-004)
+- [ ] T020 [US3] Prove it in `downloader-app/src/routes/online-version.test.tsx`: five runs of different projects at once over the same handler, each `.zip` with its own tracks only; each request carries one link and nothing else of the list; and no fake token on the page, in the log, in the console or in the browser's storage, after a run with every kind of failure (US3, FR-005, FR-008, FR-016, FR-018, SC-003, SC-004)
 
 ---
 

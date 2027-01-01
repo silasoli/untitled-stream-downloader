@@ -253,7 +253,8 @@ browser's own confirmation, whose text the page does not choose.
 
 - **List**: the one of 001. Here it never leaves the visitor's browser as a whole.
 - **Download run**: one attempt, which belongs to one open page and ends with it.
-- **Track**: the one of 001, without the state "já existia". It holds its audio until the run is dropped.
+- **Track**: the one of 001, without the state "já existia". It holds its audio until the part that has it
+  is saved and another track arrives, or the run is dropped.
 - **Zip file**: a name, the tracks that arrived and, when the project has more than one, its part number.
 
 ## Success Criteria *(mandatory)*

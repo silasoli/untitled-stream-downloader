@@ -35,3 +35,26 @@ Use a project you can open. Record the date and the result. Never paste a list, 
 | 10 | Two browsers, two projects, at once | Each `.zip` has only its own tracks | |
 | 11 | The page at 360 px and at full width, in both themes | As "Page and Messages" says | |
 | 12 | `npm start`, and a download in the local app | As before | |
+
+### How to do check 1
+
+The online page does not download anything yet, so the request is made from the console of the preview page, which has
+the right `Origin`:
+
+1. Get the list of a project with a long track, over about 5 minutes, and copy it. Note the track's position.
+2. Open the preview address, paste this in its console and press Enter. Then click on the page within 3 seconds, and
+   allow it to read the clipboard, so that the list is never typed in the console.
+
+```js
+setTimeout(async () => {
+  const position = 1 // the track's position
+  const { tracks } = JSON.parse(await navigator.clipboard.readText())
+  const body = tracks[position - 1].url
+  const answer = await fetch('/api/audio', { method: 'POST', body })
+  const { size } = await answer.blob()
+  console.log(answer.status, size, answer.headers.get('x-audio-size'))
+}, 3000)
+```
+
+It passes with a `200`, a size over 4,500,000 and the same number twice. If the last one is `null`, the audio server did not
+give the size: compare with the size of the same track saved by the local app. Record only the numbers.
