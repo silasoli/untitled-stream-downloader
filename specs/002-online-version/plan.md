@@ -98,6 +98,7 @@ downloader-app/
         ├── index.tsx                # the page, for both versions
         ├── useDownloader.ts         # picks one of the two below
         ├── useLocalDownloader.ts    # the hooks of today, joined
+        ├── usePlace.ts              # "Salvar em", which only the local app has
         ├── useOnlineDownloader.ts   # online-run.ts for React, and the browser's question on leaving
         └── -components/             # + file-name-field, online-notice, discard-question, zip-actions
 ```

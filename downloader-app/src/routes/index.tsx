@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
+import { DestinationFields } from './-components/destination-fields'
 import { DownloadForm } from './-components/download-form'
 import { ListSteps, STEPS_ID } from './-components/list-steps'
 import { OfflineNotice } from './-components/notice'
@@ -9,16 +10,13 @@ import { RunLog } from './-components/run-log'
 import { RunProgress } from './-components/run-progress'
 import { RunSummary } from './-components/run-summary'
 import { TrackList } from './-components/track-list'
-import { useDefaultPlace } from './useDefaultPlace'
-import { useDownloadRun } from './useDownloadRun'
-import { useRetryTracks } from './useRetryTracks'
+import { useDownloader } from './useDownloader'
 
 export const Route = createFileRoute('/')({ component: HomeComponent })
 
 function HomeComponent() {
-  const { run, isOffline } = useDownloadRun()
-  const { retry, isRetrying, error: retryError } = useRetryTracks(run)
-  const defaultPlace = useDefaultPlace()
+  const { run, isOffline, start, retry: retrying, clear, place } = useDownloader()
+  const { retry, isRetrying, error: retryError } = retrying
   const [hasList, setHasList] = useState(false)
   const hasRun = run !== null
   const isRunning = run?.state === 'downloading'
@@ -56,7 +54,17 @@ function HomeComponent() {
         <DownloadForm
           isRunning={isRunning}
           hasRun={hasRun}
-          defaultPlace={defaultPlace}
+          start={start}
+          clear={clear}
+          describeTarget={place.folderOf}
+          renderTarget={(name) => (
+            <DestinationFields
+              place={place.value}
+              defaultPlace={place.defaultValue}
+              onPlaceChange={place.change}
+              {...name}
+            />
+          )}
           onListChange={setHasList}
           steps={steps}
         />

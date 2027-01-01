@@ -3,22 +3,31 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { readLastPlace, rememberPlace } from '@/lib/last-place'
 import { countLinks, readPastedList, type ProjectList } from '@/lib/project-list'
 import { cn } from '@/lib/utils'
-import { useClearRun } from '../useClearRun'
-import { useStartDownload } from '../useStartDownload'
-import { DestinationFields } from './destination-fields'
+import type { Downloader } from '../useDownloader'
 import { RunLog } from './run-log'
 import { TrackPicker } from './track-picker'
 
 const FIELD_ID = 'project-list'
 const ERROR_ID = 'project-list-error'
 
+export interface NameFieldProps {
+  name: string
+  defaultName: string
+  onNameChange: (name: string) => void
+  disabled: boolean
+}
+
 interface DownloadFormProps {
   isRunning: boolean
-  hasRun?: boolean
-  defaultPlace?: string
+  hasRun: boolean
+  start: Downloader['start']
+  clear: Downloader['clear']
+  /** The fields that say where the tracks go. */
+  renderTarget: (name: NameFieldProps) => ReactNode
+  /** What the tracks become, shown below them. */
+  describeTarget: (name: string) => string
   onListChange?: (hasList: boolean) => void
   /** Shown beside the tracks to choose. */
   steps?: ReactNode
@@ -26,26 +35,19 @@ interface DownloadFormProps {
 
 export function DownloadForm({
   isRunning,
-  hasRun = false,
-  defaultPlace = '',
+  hasRun,
+  start: { start, isStarting, error: startError, hasMissingTracks, clearError: clearStartError },
+  clear: { clear: clearRun, isClearing, error: clearRunError, clearError },
+  renderTarget,
+  describeTarget,
   onListChange,
   steps,
 }: DownloadFormProps) {
   const [list, setList] = useState<ProjectList | null>(null)
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set())
   // Null until the user writes, so that an emptied field stays empty.
-  const [writtenPlace, setWrittenPlace] = useState<string | null>(null)
   const [writtenName, setWrittenName] = useState<string | null>(null)
   const [readError, setReadError] = useState<string | null>(null)
-  const {
-    start,
-    isStarting,
-    error: startError,
-    hasMissingTracks,
-    clearError: clearStartError,
-  } = useStartDownload()
-  const { clear: clearRun, isClearing, error: clearRunError, clearError } = useClearRun()
-  const place = writtenPlace ?? (readLastPlace() || defaultPlace)
   const isBusy = isRunning || isStarting
   const error = readError ?? startError ?? clearRunError
   const selected = list?.tracks.filter(({ id }) => selectedIds.has(id)) ?? []
@@ -66,14 +68,13 @@ export function DownloadForm({
 
   const dropList = () => {
     setList(null)
-    setWrittenPlace(null)
     setWrittenName(null)
   }
 
   const clear = async () => {
     clearErrors()
     dropList()
-    if (hasRun) await clearRun()
+    await clearRun()
   }
 
   const read = (text: string) => {
@@ -94,11 +95,9 @@ export function DownloadForm({
     const isAccepted = await start(
       list,
       selected.map(({ id }) => id),
-      { place: place.trim() || undefined, folderName: writtenName?.trim() || undefined },
+      writtenName?.trim() || undefined,
     )
-    if (!isAccepted) return
-    rememberPlace(place.trim() === defaultPlace ? '' : place.trim())
-    dropList()
+    if (isAccepted) dropList()
   }
 
   return (
@@ -175,15 +174,12 @@ export function DownloadForm({
         <div className="grid gap-5 lg:grid-cols-[25rem_minmax(0,1fr)] fit:min-h-0 fit:flex-1 fit:grid-rows-[minmax(0,1fr)]">
           {/* On a narrow screen the tracks come before the steps. */}
           <div className="contents lg:block lg:space-y-5 fit:-mr-3 fit:space-y-3 fit:overflow-y-auto fit:pr-3 fit:[scrollbar-width:thin]">
-            <DestinationFields
-              place={place}
-              defaultPlace={defaultPlace}
-              onPlaceChange={setWrittenPlace}
-              name={writtenName ?? nameOf(list)}
-              defaultName={nameOf(list)}
-              onNameChange={setWrittenName}
-              disabled={isBusy}
-            />
+            {renderTarget({
+              name: writtenName ?? nameOf(list),
+              defaultName: nameOf(list),
+              onNameChange: setWrittenName,
+              disabled: isBusy,
+            })}
             <div className="min-w-0 max-lg:order-last">{steps}</div>
           </div>
           <TrackPicker
@@ -191,7 +187,7 @@ export function DownloadForm({
             selectedIds={selectedIds}
             onChange={setSelectedIds}
             disabled={isBusy}
-            folder={folderOf(place.trim() || defaultPlace, writtenName?.trim() || nameOf(list))}
+            folder={describeTarget(writtenName?.trim() || nameOf(list))}
             log={!hasRun && <RunLog log={[]} />}
             notice={
               hasMissingTracks && (
@@ -230,10 +226,6 @@ function chooseTracks(
 function describeAction(count: number, total: number): string {
   if (count === total) return 'Baixar projeto'
   return count === 1 ? 'Baixar 1 faixa' : `Baixar ${count} faixas`
-}
-
-function folderOf(place: string, name: string): string {
-  return place && `${place.replace(/[\\/]+$/, '')}\\${name}`
 }
 
 function nameOf(list: ProjectList): string {

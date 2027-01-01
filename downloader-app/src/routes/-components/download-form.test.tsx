@@ -8,7 +8,14 @@ import {
   within,
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Run } from '@/lib/run'
+import { useDownloader } from '../useDownloader'
+import { DestinationFields } from './destination-fields'
 import { DownloadForm } from './download-form'
+
+const api = vi.hoisted(() => ({ run: null as Run | null, defaultPlace: '' }))
+vi.mock('../useDownloadRun', () => ({ useDownloadRun: () => ({ run: api.run, isOffline: false }) }))
+vi.mock('../useDefaultPlace', () => ({ useDefaultPlace: () => api.defaultPlace }))
 
 const PLACEHOLDER = 'Cole aqui a lista do projeto'
 const NOT_A_LIST =
@@ -31,6 +38,36 @@ const textOf = (urls: (string | null)[], overrides: object = {}) =>
   })
 const LINK_1 = `one?${SECRET}`
 const LINK_2 = `two?${SECRET}`
+
+interface LocalFormProps {
+  isRunning: boolean
+  hasRun?: boolean
+  defaultPlace?: string
+}
+
+/** The form with the local downloader, joined as the page does. */
+function LocalForm({ isRunning, hasRun = isRunning, defaultPlace = '' }: LocalFormProps) {
+  api.run = hasRun ? ({ state: isRunning ? 'downloading' : 'finished' } as Run) : null
+  api.defaultPlace = defaultPlace
+  const { start, clear, place } = useDownloader()
+  return (
+    <DownloadForm
+      isRunning={isRunning}
+      hasRun={hasRun}
+      start={start}
+      clear={clear}
+      describeTarget={place.folderOf}
+      renderTarget={(name) => (
+        <DestinationFields
+          place={place.value}
+          defaultPlace={place.defaultValue}
+          onPlaceChange={place.change}
+          {...name}
+        />
+      )}
+    />
+  )
+}
 
 describe('DownloadForm', () => {
   let request: ReturnType<typeof vi.fn>
@@ -74,7 +111,7 @@ describe('DownloadForm', () => {
   })
 
   it('should start empty, with the button disabled', () => {
-    render(<DownloadForm isRunning={false} />)
+    render(<LocalForm isRunning={false} />)
 
     expect(field().value).toBe('')
     expect(field().placeholder).toBe(PLACEHOLDER)
@@ -84,7 +121,7 @@ describe('DownloadForm', () => {
   })
 
   it('should show the count of a pasted list, and never its text', () => {
-    const { container } = render(<DownloadForm isRunning={false} />)
+    const { container } = render(<LocalForm isRunning={false} />)
     const event = paste(textOf([LINK_1, null]))
 
     expect(event.defaultPrevented).toBe(true)
@@ -94,13 +131,13 @@ describe('DownloadForm', () => {
   })
 
   it('should tell a single track in the singular, and a project with no name', () => {
-    render(<DownloadForm isRunning={false} />)
+    render(<LocalForm isRunning={false} />)
     paste(textOf([LINK_1], { project: null }))
     expect(field().value).toBe('Projeto sem nome: 1 de 1 faixa com link')
   })
 
   it('should read a dropped text like a pasted one', () => {
-    render(<DownloadForm isRunning={false} />)
+    render(<LocalForm isRunning={false} />)
     const event = createEvent.drop(field())
     Object.defineProperty(event, 'dataTransfer', { value: { getData: () => textOf([LINK_1]) } })
     fireEvent(field(), event)
@@ -110,7 +147,7 @@ describe('DownloadForm', () => {
   })
 
   it('should not take what is typed', () => {
-    render(<DownloadForm isRunning={false} />)
+    render(<LocalForm isRunning={false} />)
     fireEvent.change(field(), { target: { value: 'typed' } })
 
     expect(field().value).toBe('')
@@ -118,7 +155,7 @@ describe('DownloadForm', () => {
   })
 
   it('should refuse any other text below the field, and stay empty', () => {
-    const { container } = render(<DownloadForm isRunning={false} />)
+    const { container } = render(<LocalForm isRunning={false} />)
     const event = paste(`${SECRET} {`)
 
     expect(event.defaultPrevented).toBe(true)
@@ -133,7 +170,7 @@ describe('DownloadForm', () => {
   it('should bring an error into view, since the button may be far from it', () => {
     const scrollIntoView = vi.fn()
     Element.prototype.scrollIntoView = scrollIntoView
-    render(<DownloadForm isRunning={false} />)
+    render(<LocalForm isRunning={false} />)
     expect(scrollIntoView).not.toHaveBeenCalled()
 
     paste('anything')
@@ -145,7 +182,7 @@ describe('DownloadForm', () => {
     request.mockImplementation(async () =>
       Response.json({ id: 'DWN-005', message: MISSING }, { status: 422 }),
     )
-    render(<DownloadForm isRunning={false} />)
+    render(<LocalForm isRunning={false} />)
     paste(textOf([LINK_1, null]))
     await submit()
     expect(within(picker()!).getByRole('alert').textContent).toBe(MISSING)
@@ -160,7 +197,7 @@ describe('DownloadForm', () => {
   })
 
   it('should sum up what is ready and where it goes', () => {
-    render(<DownloadForm isRunning={false} defaultPlace={'C:\\Músicas\\'} />)
+    render(<LocalForm isRunning={false} defaultPlace={'C:\\Músicas\\'} />)
     paste(textOf([LINK_1, LINK_2, null]))
     const summary = () => within(picker()!).getByText(/para download/).textContent
 
@@ -172,7 +209,7 @@ describe('DownloadForm', () => {
   })
 
   it('should keep the list before when the next text is refused', async () => {
-    render(<DownloadForm isRunning={false} />)
+    render(<LocalForm isRunning={false} />)
     paste(textOf([LINK_1]))
     paste('other')
 
@@ -184,7 +221,7 @@ describe('DownloadForm', () => {
   })
 
   it('should send the list, then drop it', async () => {
-    render(<DownloadForm isRunning={false} />)
+    render(<LocalForm isRunning={false} />)
     paste(textOf([LINK_1, LINK_2]))
     await submit()
 
@@ -201,7 +238,7 @@ describe('DownloadForm', () => {
     request.mockResolvedValueOnce(
       Response.json({ id: 'DWN-005', message: MISSING }, { status: 422 }),
     )
-    render(<DownloadForm isRunning={false} />)
+    render(<LocalForm isRunning={false} />)
     paste(textOf([LINK_1, null]))
     await submit()
 
@@ -218,7 +255,7 @@ describe('DownloadForm', () => {
   })
 
   it('should replace the list with one of another project', async () => {
-    render(<DownloadForm isRunning={false} />)
+    render(<LocalForm isRunning={false} />)
     paste(textOf([LINK_1, null]))
     paste(textOf([null, LINK_2], { id: 'other', project: 'Outro' }))
 
@@ -229,7 +266,7 @@ describe('DownloadForm', () => {
 
   describe('choosing the tracks', () => {
     it('should list them only while there is a list, all chosen', async () => {
-      render(<DownloadForm isRunning={false} />)
+      render(<LocalForm isRunning={false} />)
       expect(picker()).toBeNull()
 
       paste(textOf([LINK_1, LINK_2]))
@@ -243,7 +280,7 @@ describe('DownloadForm', () => {
     })
 
     it('should send the chosen ones with the whole list, in its order', async () => {
-      render(<DownloadForm isRunning={false} />)
+      render(<LocalForm isRunning={false} />)
       paste(textOf([LINK_1, null, LINK_2]))
       toggle(/Track 1/)
       toggle(/Track 2/)
@@ -258,7 +295,7 @@ describe('DownloadForm', () => {
     })
 
     it('should not start with none chosen', async () => {
-      render(<DownloadForm isRunning={false} />)
+      render(<LocalForm isRunning={false} />)
       paste(textOf([LINK_1, LINK_2]))
       toggle('Todas as faixas')
 
@@ -271,7 +308,7 @@ describe('DownloadForm', () => {
       request.mockResolvedValueOnce(
         Response.json({ id: 'DWN-005', message: MISSING }, { status: 422 }),
       )
-      render(<DownloadForm isRunning={false} />)
+      render(<LocalForm isRunning={false} />)
       paste(textOf([LINK_1, null, LINK_2]))
       toggle(/Track 1/)
       await submit()
@@ -286,7 +323,7 @@ describe('DownloadForm', () => {
     })
 
     it('should keep the choice in a new list of the project, with its new tracks chosen', () => {
-      render(<DownloadForm isRunning={false} />)
+      render(<LocalForm isRunning={false} />)
       paste(textOf([LINK_1, null]))
       toggle(/Track 1/)
       paste(textOf([LINK_1, LINK_2, null]))
@@ -295,7 +332,7 @@ describe('DownloadForm', () => {
     })
 
     it('should choose all the tracks of another project', () => {
-      render(<DownloadForm isRunning={false} />)
+      render(<LocalForm isRunning={false} />)
       paste(textOf([LINK_1, LINK_2]))
       toggle(/Track 1/)
       paste(textOf([LINK_1, LINK_2], { id: 'other' }))
@@ -311,7 +348,7 @@ describe('DownloadForm', () => {
     const write = (input: HTMLInputElement | null, value: string) =>
       fireEvent.change(input!, { target: { value } })
     const sent = (call = 0) => JSON.parse(request.mock.calls[call][1].body)
-    const show = () => render(<DownloadForm isRunning={false} defaultPlace={DEFAULT} />)
+    const show = () => render(<LocalForm isRunning={false} defaultPlace={DEFAULT} />)
 
     it('should be asked only while there is a list, already filled in', () => {
       show()
@@ -434,17 +471,17 @@ describe('DownloadForm', () => {
     const cancel = () => act(async () => void fireEvent.click(cancelButton()!))
 
     it('should be offered only during a run', () => {
-      const { rerender } = render(<DownloadForm isRunning={false} hasRun />)
+      const { rerender } = render(<LocalForm isRunning={false} hasRun />)
       expect(cancelButton()).toBeNull()
 
-      rerender(<DownloadForm isRunning hasRun />)
+      rerender(<LocalForm isRunning hasRun />)
       expect(cancelButton()!.disabled).toBe(false)
     })
 
     it('should ask the API once, and wait for the answer', async () => {
       let respond = (_: Response) => {}
       request.mockReturnValueOnce(new Promise<Response>((resolve) => (respond = resolve)))
-      render(<DownloadForm isRunning hasRun />)
+      render(<LocalForm isRunning hasRun />)
       await cancel()
 
       expect(request).toHaveBeenCalledExactlyOnceWith('/api/downloads', { method: 'DELETE' })
@@ -455,9 +492,9 @@ describe('DownloadForm', () => {
 
     it('should leave the empty field ready for another list', async () => {
       request.mockResolvedValueOnce(new Response(null, { status: 204 }))
-      const { rerender } = render(<DownloadForm isRunning hasRun />)
+      const { rerender } = render(<LocalForm isRunning hasRun />)
       await cancel()
-      rerender(<DownloadForm isRunning={false} />)
+      rerender(<LocalForm isRunning={false} />)
 
       expect(field().value).toBe('')
       expect(field().disabled).toBe(false)
@@ -467,7 +504,7 @@ describe('DownloadForm', () => {
 
     it('should say why it could not cancel', async () => {
       request.mockRejectedValueOnce(new TypeError('Failed to fetch'))
-      render(<DownloadForm isRunning hasRun />)
+      render(<LocalForm isRunning hasRun />)
       await cancel()
       expect(alert()).toMatch(/^Não foi possível falar com o aplicativo/)
     })
@@ -475,22 +512,22 @@ describe('DownloadForm', () => {
 
   describe('clearing', () => {
     it('should be offered only when there is something to clear', () => {
-      const { rerender } = render(<DownloadForm isRunning={false} />)
+      const { rerender } = render(<LocalForm isRunning={false} />)
       expect(clearButton()).toBeNull()
 
-      rerender(<DownloadForm isRunning={false} hasRun />)
+      rerender(<LocalForm isRunning={false} hasRun />)
       expect(clearButton()).not.toBeNull()
 
-      rerender(<DownloadForm isRunning hasRun />)
+      rerender(<LocalForm isRunning hasRun />)
       expect(clearButton()).toBeNull()
 
-      rerender(<DownloadForm isRunning={false} />)
+      rerender(<LocalForm isRunning={false} />)
       paste(textOf([LINK_1]))
       expect(clearButton()).not.toBeNull()
     })
 
     it('should drop the list, the choice and the error, without a request', async () => {
-      render(<DownloadForm isRunning={false} />)
+      render(<LocalForm isRunning={false} />)
       paste(textOf([LINK_1, LINK_2]))
       toggle(/Track 1/)
       paste('other')
@@ -510,7 +547,7 @@ describe('DownloadForm', () => {
 
     it('should also forget the last run', async () => {
       request.mockResolvedValueOnce(new Response(null, { status: 204 }))
-      render(<DownloadForm isRunning={false} hasRun />)
+      render(<LocalForm isRunning={false} hasRun />)
       paste(textOf([LINK_1]))
       await clear()
 
@@ -522,7 +559,7 @@ describe('DownloadForm', () => {
       request.mockResolvedValueOnce(
         Response.json({ id: 'DWN-002', message: 'Espere ele terminar.' }, { status: 409 }),
       )
-      render(<DownloadForm isRunning={false} hasRun />)
+      render(<LocalForm isRunning={false} hasRun />)
       await clear()
       expect(alert()).toBe('Espere ele terminar.')
 
@@ -535,7 +572,7 @@ describe('DownloadForm', () => {
   it('should be busy while the request is on its way, and send it once', async () => {
     let respond = (_: Response) => {}
     request.mockReturnValueOnce(new Promise<Response>((resolve) => (respond = resolve)))
-    render(<DownloadForm isRunning={false} />)
+    render(<LocalForm isRunning={false} />)
     paste(textOf([LINK_1]))
     await submit()
 
@@ -551,7 +588,7 @@ describe('DownloadForm', () => {
   })
 
   it('should be disabled during a run', () => {
-    render(<DownloadForm isRunning />)
+    render(<LocalForm isRunning />)
 
     expect(field().disabled).toBe(true)
     expect(button().disabled).toBe(true)
