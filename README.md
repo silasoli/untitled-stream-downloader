@@ -1,8 +1,12 @@
 # Untitled Stream Downloader
 
+**English** | [Português](README.pt-BR.md)
+
 A web app that runs only on your computer and archives the audio tracks of an
 [untitled.stream](https://untitled.stream) project you have access to, for
 personal use.
+
+![The app downloading a project: the progress on the left and the state of each track on the right](docs/images/downloading.webp)
 
 **This is a student project, made to learn.** It is non-profit and has no
 commercial purpose: the author does not sell it, charge for it or earn anything
@@ -19,6 +23,7 @@ break the law. See [Responsible use](#responsible-use).
 - Choose which tracks to download, where to save them and the folder's name.
 - Follow each track live, cancel at any moment and try a failed track again.
 - Run it again to complete a project: what is already saved is skipped.
+- Use it in the dark or in the light theme.
 
 The page is in Brazilian Portuguese.
 
@@ -41,8 +46,8 @@ terminal. Next time, only `npm start` is needed.
 
 1. **Get the list.** Open the project in your own browser, reload the page and
    click the project's cover to open it.
-   In the app, "Como conseguir a lista" has the steps and the "Copiar script"
-   button. Paste the script in the console (`F12`) of the project's page. It
+   In the app, "Como conseguir a lista" has the "Copiar script" button, and
+   "Saber mais" shows each step with pictures. Paste the script in the console (`F12`) of the project's page. It
    clicks the tracks one by one and, at the end, prints one line that starts
    with `{`. Copy the whole line.
 2. **Paste it** in the app, in "Cole aqui a lista do projeto".
@@ -51,6 +56,10 @@ terminal. Next time, only `npm start` is needed.
    `downloads/`, in the folder of this repository.
 4. **Press "Baixar projeto".** At the end, a summary shows what was saved and
    where.
+
+![The steps of the app, at the one that pastes the script in the console](docs/images/steps.webp)
+
+![The pasted list: the destination on the left and the tracks to choose on the right](docs/images/choosing.webp)
 
 The script clicks on the site for you, and running it is your responsibility.
 If the site asks for a verification, stop the script. The app never tries to

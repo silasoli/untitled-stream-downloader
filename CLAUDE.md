@@ -70,7 +70,8 @@ npm run dev          # downloader-app, port 5173, proxies /api to 3000
   and workarounds. No comments that restate the code, and no JSDoc on
   self-explanatory methods.
 - GitHub issues, sub-issues and the project board are written in Brazilian
-  Portuguese. Code, commits, PRs and docs stay in English.
+  Portuguese. Code, commits, PRs and docs stay in English. The one exception is
+  `README.pt-BR.md`, the translation of `README.md`: a change to one changes both.
 - Starting a feature: after a `/clear`, `/feature` takes an issue (`#N`), or
   a description it turns into one, from `/speckit-specify` to
   `/speckit-analyze` on a `feat/N-<name>` branch, with the `spec-reviewer` and,
