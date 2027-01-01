@@ -9,7 +9,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Run } from '@/lib/run'
-import { useDownloader } from '../useDownloader'
+import { useLocalDownloader } from '../useLocalDownloader'
 import { DestinationFields } from './destination-fields'
 import { DownloadForm } from './download-form'
 
@@ -49,7 +49,7 @@ interface LocalFormProps {
 function LocalForm({ isRunning, hasRun = isRunning, defaultPlace = '' }: LocalFormProps) {
   api.run = hasRun ? ({ state: isRunning ? 'downloading' : 'finished' } as Run) : null
   api.defaultPlace = defaultPlace
-  const { start, clear, place } = useDownloader()
+  const { start, clear, place } = useLocalDownloader()
   return (
     <DownloadForm
       isRunning={isRunning}

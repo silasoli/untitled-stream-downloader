@@ -35,5 +35,6 @@ export function useLocalDownloader() {
     retry,
     clear: { ...clearRun, clear },
     place,
+    describeTarget: place.folderOf,
   }
 }

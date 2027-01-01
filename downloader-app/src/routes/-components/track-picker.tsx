@@ -12,8 +12,8 @@ interface TrackPickerProps {
   selectedIds: ReadonlySet<string>
   onChange: (selectedIds: ReadonlySet<string>) => void
   disabled?: boolean
-  /** Full path of the folder. */
-  folder?: string
+  /** What the tracks become: the full path of the folder, or the name of the .zip. */
+  target?: string
   notice?: ReactNode
   log?: ReactNode
 }
@@ -23,7 +23,7 @@ export function TrackPicker({
   selectedIds,
   onChange,
   disabled,
-  folder,
+  target,
   notice,
   log,
 }: TrackPickerProps) {
@@ -68,9 +68,9 @@ export function TrackPicker({
               <span className="font-semibold text-success-text tabular-nums">{ready}</span>
               {ready === 1 ? ' faixa pronta para download' : ' faixas prontas para download'}
             </p>
-            {folder && (
+            {target && (
               <p className="min-w-0 break-words before:mr-2 before:content-['•']">
-                Destino: <span className="font-medium break-words text-foreground">{folder}</span>
+                Destino: <span className="font-medium break-words text-foreground">{target}</span>
               </p>
             )}
             {log}

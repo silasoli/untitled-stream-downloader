@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { DestinationFields } from './-components/destination-fields'
 import { DownloadForm } from './-components/download-form'
+import { FileNameField } from './-components/file-name-field'
 import { ListSteps, STEPS_ID } from './-components/list-steps'
 import { OfflineNotice } from './-components/notice'
 import { PageHeader } from './-components/page-header'
@@ -15,7 +16,7 @@ import { useDownloader } from './useDownloader'
 export const Route = createFileRoute('/')({ component: HomeComponent })
 
 function HomeComponent() {
-  const { run, isOffline, start, retry: retrying, clear, place } = useDownloader()
+  const { run, isOffline, start, retry: retrying, clear, place, describeTarget } = useDownloader()
   const { retry, isRetrying, error: retryError } = retrying
   const [hasList, setHasList] = useState(false)
   const hasRun = run !== null
@@ -56,15 +57,19 @@ function HomeComponent() {
           hasRun={hasRun}
           start={start}
           clear={clear}
-          describeTarget={place.folderOf}
-          renderTarget={(name) => (
-            <DestinationFields
-              place={place.value}
-              defaultPlace={place.defaultValue}
-              onPlaceChange={place.change}
-              {...name}
-            />
-          )}
+          describeTarget={describeTarget}
+          renderTarget={(name) =>
+            place ? (
+              <DestinationFields
+                place={place.value}
+                defaultPlace={place.defaultValue}
+                onPlaceChange={place.change}
+                {...name}
+              />
+            ) : (
+              <FileNameField {...name} />
+            )
+          }
           onListChange={setHasList}
           steps={steps}
         />

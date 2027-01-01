@@ -187,7 +187,7 @@ export function DownloadForm({
             selectedIds={selectedIds}
             onChange={setSelectedIds}
             disabled={isBusy}
-            folder={describeTarget(writtenName?.trim() || nameOf(list))}
+            target={describeTarget(writtenName?.trim() || nameOf(list))}
             log={!hasRun && <RunLog log={[]} />}
             notice={
               hasMissingTracks && (
