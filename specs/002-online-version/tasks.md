@@ -32,7 +32,7 @@
 
 - [X] T005 Move what calls the API out of the components, with no change that the user sees: `downloader-app/src/routes/useDownloader.ts` and `downloader-app/src/routes/useLocalDownloader.ts` give `run`, `isOffline`, `start`, `retry` and `clear` to `downloader-app/src/routes/index.tsx`, and `downloader-app/src/routes/-components/download-form.tsx` takes them, and the fields of the destination, from the page. The tests of 001 keep their expectations (plan.md "Structure Decision", FR-002)
 - [X] T006 [P] Bring the rules of names to `downloader-app/src/lib/online/file-names.ts`, with the cases of the API's tests, and the `.zip` name: from "Nome do arquivo" or the project, valid on Windows, with no repeated `.zip` (FR-010, FR-011)
-- [ ] T007 [P] Add to `downloader-app/src/lib/site/audio-link.ts` whether a link leads to a track's own file and whether it expired, and create `downloader-app/src/lib/site/mp3.ts`, with the cases of the API's tests (FR-003)
+- [X] T007 [P] Add to `downloader-app/src/lib/site/audio-link.ts` whether a link leads to a track's own file and whether it expired, and create `downloader-app/src/lib/site/mp3.ts`, with the cases of the API's tests (FR-003)
 - [ ] T008 Settle the tracks in `downloader-app/src/lib/online/settle-tracks.ts`: which are queued, which fail as not identified, and the refusals `UNT-002`, `DWN-004` and `DWN-005` with the texts of the local app (data-model.md "Errors", FR-004)
 
 **Checkpoint**: the local app is the same, and the page knows the rules
