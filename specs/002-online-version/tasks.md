@@ -20,9 +20,9 @@
 - [X] T001 Amend `.specify/memory/constitution.md` to version 5.0.0, as plan.md drafts and the owner approved on 2027-01-01: principles I, III, IV, V and VI. In the same commit, change what `CLAUDE.md` says against it: the opening, the decision that only `untitled` knows the site, and the contract that every API route follows. No tests: docs only
 - [X] T002 Create the function: the address check in `downloader-app/src/lib/site/audio-link.ts` (`isAudioLink`), the code in `downloader-app/src/lib/online/audio-handler.ts`, which takes the audio server's origin, and `downloader-app/api/audio.ts`, which only exports `POST`. Every row and rule of contracts/audio.md, tested against a fake audio server in `downloader-app/src/lib/online/fake-audio-server.ts`, with signed addresses, a recognizable fake token and a switch for each failure: a foreign or missing `Origin`, addresses that only look right (port, credentials, similar host, encoded slash, HTTP), a redirect, a verification, the abort reaching the audio server, and no token in an answer or in the console. Include `api` in `downloader-app/tsconfig.json` (FR-006, FR-007, FR-008)
 - [X] T003 Prepare the online build: `downloader-app/vercel.json` (`build:online`, `maxDuration` 300, `supportsCancellation`), the script in `downloader-app/package.json`, the mode in `downloader-app/vite.config.ts` and `IS_ONLINE` in `downloader-app/src/lib/version.ts` (research.md sections 2 and 3)
-- [ ] T004 Check a real track over 4.5 MB by hand on a preview deploy, which the owner creates (quickstart.md "Deploy" and "How to do check 1"), and record the result in `specs/002-online-version/quickstart.md` and `specs/002-online-version/research.md` section 1. **If it does not arrive whole, stop: the plan changes before any other task**
+- [X] T004 **Skipped by the owner on 2027-01-01: check 1 moves to T022, before the release.** Only the function was checked on the preview: it runs, and refuses an invalid link. The task was: check a real track over 4.5 MB by hand on a preview deploy, which the owner creates (quickstart.md "Deploy" and "How to do check 1"), and record the result in `specs/002-online-version/quickstart.md` and `specs/002-online-version/research.md` section 1. **If it does not arrive whole, stop: the plan changes before any other task**
 
-**Checkpoint**: the constitution allows it, and a large track arrives
+**Checkpoint**: the constitution allows it, and the function runs at Vercel. Whether a large track arrives is still unknown
 
 ---
 
@@ -94,13 +94,13 @@
 ## Phase 7: Polish
 
 - [ ] T021 [P] Tell about the online version in `README.md` and `README.pt-BR.md`: what it is, its address, what it does not do, how to publish one's own, and the sentences that say that the app runs only on the user's computer. Add its commands and pitfalls to `CLAUDE.md`
-- [ ] T022 Do checks 2 to 12 of `specs/002-online-version/quickstart.md` with the owner, on a preview deploy, and record them there. Adjust the limit of a part in `downloader-app/src/lib/online/zip-parts.ts` if check 5 asks for it (SC-001, SC-007)
+- [ ] T022 Do checks 1 to 12 of `specs/002-online-version/quickstart.md` with the owner, on a preview deploy, and record them there. Adjust the limit of a part in `downloader-app/src/lib/online/zip-parts.ts` if check 5 asks for it (SC-001, SC-007)
 
 ---
 
 ## Dependencies & Execution Order
 
-- **Phase 1** first, in order. T004 needs the owner's account at Vercel, and decides whether the rest goes on.
+- **Phase 1** first, in order. T004 was skipped: a large track is only proved in T022, and a failure there changes the plan.
 - **Phase 2**: T005, T006 and T007 in any order. T008 needs T007.
 - **US1**: T009 needs T007. T010 needs T006. T011 needs T008, T009 and T010. T012 needs T005 and T011. T013 needs T012.
 - **US4** needs T012, when the online build first has its own code.

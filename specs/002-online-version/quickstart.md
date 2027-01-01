@@ -23,7 +23,7 @@ Use a project you can open. Record the date and the result. Never paste a list, 
 
 | # | Check | Expected | Date and result |
 | --- | --- | --- | --- |
-| 1 | **Before the other tasks**: one real track over 4.5 MB through the function | It arrives whole | |
+| 1 | **Before the release**: one real track over 4.5 MB through the function | It arrives whole | 2027-01-01: postponed by the owner. Only an invalid link was tried on the preview, answered with `400` and `ONL-002` |
 | 2 | Download a project of about 10 tracks | One `.zip`, which Windows opens, with every track playing under its own name. Listen to at least 5 | |
 | 3 | A project with more than 100 tracks | It ends without a verification, or the page says that one was asked | |
 | 4 | Vercel's usage page before and after check 3 | The traffic per project, written here | |
@@ -38,8 +38,7 @@ Use a project you can open. Record the date and the result. Never paste a list, 
 
 ### How to do check 1
 
-The online page does not download anything yet, so the request is made from the console of the preview page, which has
-the right `Origin`:
+The request is made from the console of the preview page, which has the right `Origin`:
 
 1. Get the list of a project with a long track, over about 5 minutes, and copy it. Note the track's position.
 2. Open the preview address, paste this in its console and press Enter. Then click on the page within 3 seconds, and

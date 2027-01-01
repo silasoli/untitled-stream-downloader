@@ -110,10 +110,11 @@ the tests of 001 as its safety net, and changes nothing that the user sees.
 
 ### Points that need care
 
-- The order of the work is: the constitution, check 1 of the quickstart, the refactor, then the online version. If check
-  1 fails, the plan comes back before anything else is built.
-- `api/audio.ts` imports from `src/`. Its imports need the `.js` ending, because Vercel runs it as an ES module. Check 1
-  uses this same file, so it proves that too.
+- The order of the work is: the constitution, the refactor, then the online version. Check 1 of the quickstart came before
+  the refactor, but the owner postponed it to T022 on 2027-01-01 (T004). The risk: if it fails, the way the page gets an
+  audio changes after it was built (research.md section 1).
+- `api/audio.ts` imports from `src/`. Its imports need the `.js` ending, because Vercel runs it as an ES module. The
+  preview of 2027-01-01 proved it: the function ran and refused an invalid link.
 - The names come from the whole list, not from the chosen tracks, as in the local app.
 - Cancelling has to abort the request and the pause, and a late answer must not touch a run that was dropped.
 - The browser's question on leaving is on only when FR-015 asks for it: an unneeded one keeps the page from being

@@ -9,7 +9,8 @@ Checked on 2027-01-01. Sources: Vercel's pages on
 
 ## 1. Tracks over 4.5 MB
 
-- **Decision**: the function streams the audio, as the test did. The first task tries it with a real large track.
+- **Decision**: the function streams the audio, as the test did. A real large track is tried before the release: the
+  owner postponed it on 2027-01-01 (T004).
 - **Rationale**: the 4.5 MB limit is for responses that are not streamed. The test only reached 2.2 MB, so the
   documentation says yes and nothing has proved it yet.
 - **Alternatives considered**: asking for the audio in pieces with `Range`. It is the way out if the check fails, and
