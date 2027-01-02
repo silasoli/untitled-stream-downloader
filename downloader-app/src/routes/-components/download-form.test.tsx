@@ -9,6 +9,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Run } from '@/lib/run'
+import { SCRIPT_VERSION } from '@/lib/script-version'
 import { useLocalDownloader } from '../useLocalDownloader'
 import { DestinationFields } from './destination-fields'
 import { DownloadForm } from './download-form'
@@ -21,6 +22,8 @@ const PLACEHOLDER = 'Cole aqui a lista do projeto'
 const NOT_A_LIST =
   'Isso não parece uma lista do projeto. Copie do console a linha inteira que começa com { e cole aqui.'
 const MISSING = 'Falta 1 faixa: Fim. Rode o script de novo.'
+const OLD_SCRIPT =
+  'Esta lista veio de uma versão antiga do script. Ela ainda serve, mas copie o script de novo na próxima vez.'
 const SECRET = 'secret-token'
 
 const textOf = (urls: (string | null)[], overrides: object = {}) =>
@@ -218,6 +221,21 @@ describe('DownloadForm', () => {
 
     paste(textOf([LINK_1]))
     expect(alert()).toBeNull()
+  })
+
+  it('should tell that the script of the list is old, and download it all the same', async () => {
+    const current = { scriptVersion: SCRIPT_VERSION }
+    render(<LocalForm isRunning={false} />)
+    paste(textOf([LINK_1]))
+    expect(screen.getByRole('status').textContent).toBe(OLD_SCRIPT)
+    paste(textOf([LINK_1], current))
+    expect(screen.queryByRole('status')).toBeNull()
+
+    paste(textOf([LINK_1]))
+    await submit()
+    expect(sentUrls(0)).toEqual([LINK_1])
+    expect(request.mock.calls[0][1].body).not.toContain('Script')
+    expect(screen.queryByRole('status')).toBeNull()
   })
 
   it('should send the list, then drop it', async () => {

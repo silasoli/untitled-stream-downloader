@@ -1,3 +1,5 @@
+import { SCRIPT_VERSION } from './script-version'
+
 // The list of specs/001-project-download/contracts/project-list.md. It holds
 // signed links: never show, log or store it.
 export interface ProjectList {
@@ -14,7 +16,7 @@ export interface ListedTrack {
   url: string | null
 }
 
-export type ReadResult = { list: ProjectList } | { error: string }
+export type ReadResult = { list: ProjectList; isFromOldScript: boolean } | { error: string }
 
 const NOT_A_LIST =
   'Isso não parece uma lista do projeto. Copie do console a linha inteira que começa com { e cole aqui.'
@@ -27,12 +29,14 @@ const AUDIO_FILE = /^[^/\\]+\.mp3$/i
 
 /** Reads a pasted text and joins it with the list pasted before, if any. */
 export function readPastedList(text: string, previous: ProjectList | null): ReadResult {
-  const pasted = parseList(text)
-  if (!pasted) return { error: NOT_A_LIST }
+  const value = parseJson(text)
+  const pasted = parseList(value)
+  if (!isRecord(value) || !pasted) return { error: NOT_A_LIST }
   if (!pasted.tracks.length) return { error: NO_TRACKS }
 
   const list = previous?.id === pasted.id ? joinLists(pasted, previous) : pasted
-  return countLinks(list) ? { list } : { error: NO_LINKS }
+  if (!countLinks(list)) return { error: NO_LINKS }
+  return { list, isFromOldScript: isOldVersion(value.scriptVersion) }
 }
 
 export function countLinks({ tracks }: ProjectList): number {
@@ -49,8 +53,12 @@ function joinLists(newest: ProjectList, previous: ProjectList): ProjectList {
   return { ...newest, tracks }
 }
 
-function parseList(text: string): ProjectList | null {
-  const value = parseJson(text)
+/** The first version had no number. */
+function isOldVersion(version: unknown): boolean {
+  return typeof version !== 'number' || version < SCRIPT_VERSION
+}
+
+function parseList(value: unknown): ProjectList | null {
   if (!isRecord(value)) return null
   const { project, id, tracks } = value
   if (project !== null && typeof project !== 'string') return null

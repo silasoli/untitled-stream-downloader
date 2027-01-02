@@ -8,6 +8,7 @@ signed links: the app never logs, shows, stores or commits it.
   "project": "Meu Projeto",
   "id": "abc123",
   "collectedAt": "2026-12-29T15:00:00.000Z",
+  "scriptVersion": 2,
   "tracks": [
     { "position": 1, "id": "trck_1", "title": "Intro", "file": "a1.mp3", "url": "https://sb.untitled.stream/..." },
     { "position": 2, "id": "trck_2", "title": "Fim", "file": "b2.mp3", "url": null }
@@ -19,6 +20,7 @@ signed links: the app never logs, shows, stores or commits it.
 | --- | --- |
 | `project` | The project's name: string, may be empty, or null |
 | `id` | `[A-Za-z0-9_-]+` |
+| `scriptVersion` | The number of the script that printed the list. Never refuses it: without a number, or with one lower than the page's own script, the page warns that the script is old. Not sent to the API |
 | `tracks` | Array in the project's order |
 | `tracks[].position` | 1, 2, 3... in the array's order |
 | `tracks[].id` | Non-empty string, unique in the list |

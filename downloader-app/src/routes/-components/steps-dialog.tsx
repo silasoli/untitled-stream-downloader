@@ -43,7 +43,7 @@ const STEPS = [
     text: 'Espere o script clicar em todas as faixas, sem recarregar nem sair da página.',
     notice: 'Se o site pedir uma verificação, pare o script com __stopCollection() no console.',
     Picture: TracksPicture,
-    caption: 'O console mostra as faixas já clicadas.',
+    caption: 'O console mostra o andamento a cada 10 faixas.',
   },
   {
     name: 'Copiar JSON',

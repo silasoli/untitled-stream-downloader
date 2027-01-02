@@ -233,6 +233,8 @@ way the player does, and check the tracks it clicked and the list and texts it p
   reload before running the script.
 - The user goes from one project to another without reloading, before or while the script runs: the page
   still holds the first project's data. The script stops clicking, asks for a reload and prints no list.
+- The user reaches the project from another page of the site, without reloading: the page has no data of
+  the project. The script clicks nothing, asks for a reload and prints no list.
 - The disk is full or the folder cannot be written: the run ends, the track in progress and the ones
   in the queue are marked "falhou", and the message says why.
 - The page loses contact with the app: it says so and shows the current state once contact is back.
@@ -290,6 +292,9 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
   file name, never by the order in which it was loaded. It takes the project's name and tracks from the
   page's data, and its id from the address, and MUST print no list when the two are of different projects.
   A button "Saber mais", beside the one that copies, MUST open the steps in a dialog, one at a time.
+- **FR-035**: The script MUST have a version number, raised with each change, that it prints when it runs and
+  puts in the list. The button MUST copy the version that came with the page. The page MUST accept a list
+  made by an older script, and warn about it while it keeps the list.
 
 **Downloading**
 
@@ -463,6 +468,7 @@ if any, stays.
 | --- | --- |
 | Text that is not a list | "Isso não parece uma lista do projeto. Copie do console a linha inteira que começa com { e cole aqui." |
 | List with no tracks | "Este projeto não tem faixas para baixar." |
+| List from an older script, which is accepted | "Esta lista veio de uma versão antiga do script. Ela ainda serve, mas copie o script de novo na próxima vez." |
 | No track has a link | "Nenhuma faixa desta lista tem link. Recarregue o projeto no site, rode o script de novo e cole a nova lista." |
 | Incomplete list | "Faltam 2 faixas: Paypal (Remix), Auge. Rode o script de novo na página do projeto e cole a nova lista. Se os links venceram, recarregue a página antes. Se preferir, desmarque essas faixas e baixe as outras." With 1, "Falta 1 faixa: Auge." and "essa faixa", the rest the same |
 | Another run in progress | "Já existe um download em andamento. Espere ele terminar." |
@@ -482,13 +488,15 @@ if any, stays.
 
 | Printed by the script | Text |
 | --- | --- |
-| Before each round | "Attempt 1/2: processing 38 tracks." |
-| Each track clicked | "[1/38] <track>" |
-| End | The list in one line, "Missing tracks:" with the position and title of the ones without a link, when there are any, and "With link: 36 of 38" |
+| Start, always first | "List script, version 2." |
+| First round | "Clicking 38 tracks. To stop, type __stopCollection()" |
+| Second round, when some have no link | "Trying again: 2 tracks.", or "1 track" |
+| At each 10 tracks, and at the last one | "10 of 38" |
+| End | "With link: 36 of 38", followed by ". Missing: 24 - Terra Redonda, 38 - Auge" when some have no link, with up to 10 names "and 2 more". Then "Copy the line below and paste it in the app:" and, last, the list in one line |
 | Stopped by the user | "Collection stop requested." |
 | Data of another project | "This page still holds the data of another project. Reload it and run the script again." |
 | Project not opened yet, its cover still there | "The tracks are not on the page yet. Click the project cover to open it and run the script again." |
-| Page not recognized | "Could not read project/tracks from __remixContext." |
+| No project data on the page | "Could not find the project's tracks on this page. Reload it and run the script again. If it happens again, the site may have changed." |
 
 | Event in the log | Text |
 | --- | --- |

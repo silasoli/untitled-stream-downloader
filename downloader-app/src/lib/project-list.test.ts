@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { countLinks, readPastedList, type ProjectList } from './project-list'
+import { SCRIPT_VERSION } from './script-version'
 
 const NOT_A_LIST =
   'Isso não parece uma lista do projeto. Copie do console a linha inteira que começa com { e cole aqui.'
@@ -34,11 +35,27 @@ const urlsOf = (result: ReturnType<typeof readPastedList>) =>
 
 describe('readPastedList', () => {
   it('should give the list, without the fields it does not know', () => {
-    const extra = { collectedAt: '2026-12-29T15:00:00.000Z', other: 1 }
+    const extra = {
+      collectedAt: '2026-12-29T15:00:00.000Z',
+      scriptVersion: SCRIPT_VERSION,
+      other: 1,
+    }
 
     expect(read({ ...list({ tracks: [track(1, { extra: 1 })] }), ...extra })).toEqual({
       list: list({ tracks: [track(1)] }),
+      isFromOldScript: false,
     })
+  })
+
+  it.each([
+    ['the version before', SCRIPT_VERSION - 1, true],
+    // The first version had no number.
+    ['no version', undefined, true],
+    ['a version that is not a number', String(SCRIPT_VERSION), true],
+    // The local app may be older than the online page that gave the script.
+    ['a version still unknown here', SCRIPT_VERSION + 1, false],
+  ])('should accept a list of %s, and tell if its script is old', (_, scriptVersion, isOld) => {
+    expect(read(list({ scriptVersion }))).toEqual({ list: list(), isFromOldScript: isOld })
   })
 
   it('should read an indented text with spaces around it', () => {

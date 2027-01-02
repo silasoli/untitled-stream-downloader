@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import consolePrint from '@/assets/steps/console.webp'
 import coverPrint from '@/assets/steps/cover.webp'
 import pastePrint from '@/assets/steps/paste.webp'
-import tracksPrint from '@/assets/steps/tracks.webp'
 
 const TEXT = 'fill-muted-foreground text-[9px]'
 const CODE = 'fill-foreground font-mono text-[9px]'
@@ -81,31 +80,45 @@ export function ReloadPicture() {
   )
 }
 
+export function TracksPicture() {
+  const lines = ['Clicking 38 tracks. To stop, type ...', '10 of 38', '20 of 38']
+  return (
+    <Picture>
+      {lines.map((line, index) => (
+        <text key={line} x="12" y={24 + index * 18} className={CODE}>
+          {line}
+        </text>
+      ))}
+      <rect x="12" y="92" width="216" height="8" rx="4" className="fill-muted" />
+      <rect x="12" y="92" width="114" height="8" rx="4" className="fill-primary" />
+    </Picture>
+  )
+}
+
 // Drawn, since a screenshot of this step would show the signed links.
 export function CopyPicture() {
   return (
     <Picture>
-      <text x="12" y="22" className={TEXT}>
-        [4/4] ...
+      <text x="12" y="20" className={TEXT}>
+        With link: 38 of 38
       </text>
-      <rect x="8" y="34" width="224" height="22" rx="3" className="fill-primary/25" />
-      <text x="14" y="48" className={CODE}>
+      <text x="12" y="36" className={TEXT}>
+        Copy the line below and paste it in the app:
+      </text>
+      <rect x="8" y="46" width="224" height="22" rx="3" className="fill-primary/25" />
+      <text x="14" y="60" className={CODE}>
         {'{"project":"...","tracks":[...'}
       </text>
-      <rect x="186" y="37" width="42" height="16" rx="3" className="fill-primary" />
-      <text x="207" y="48" textAnchor="middle" className="fill-primary-foreground text-[9px]">
+      <rect x="186" y="49" width="42" height="16" rx="3" className="fill-primary" />
+      <text x="207" y="60" textAnchor="middle" className="fill-primary-foreground text-[9px]">
         Copy
       </text>
-      <Pointer x={221} y={50} />
-      <text x="12" y="82" className={TEXT}>
-        With link: 4 of 4
-      </text>
-      <Key x={92} y={98} width={56} name="Ctrl + C" />
+      <Pointer x={221} y={62} />
+      <Key x={92} y={96} width={56} name="Ctrl + C" />
     </Picture>
   )
 }
 
 export const CoverPicture = () => <img src={coverPrint} alt="" className={PRINT} />
 export const ConsolePicture = () => <img src={consolePrint} alt="" className={PRINT} />
-export const TracksPicture = () => <img src={tracksPrint} alt="" className={PRINT} />
 export const PastePicture = () => <img src={pastePrint} alt="" className={PRINT} />

@@ -47,6 +47,7 @@ export function DownloadForm({
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set())
   // Null until the user writes, so that an emptied field stays empty.
   const [writtenName, setWrittenName] = useState<string | null>(null)
+  const [isFromOldScript, setIsFromOldScript] = useState(false)
   const [readError, setReadError] = useState<string | null>(null)
   const isBusy = isRunning || isStarting
   const error = readError ?? startError ?? clearRunError
@@ -85,6 +86,7 @@ export function DownloadForm({
       setSelectedIds(chooseTracks(result.list, list, selectedIds))
       if (result.list.id !== list?.id) setWrittenName(null)
       setList(result.list)
+      setIsFromOldScript(result.isFromOldScript)
     }
   }
 
@@ -167,6 +169,12 @@ export function DownloadForm({
             className="text-sm break-words text-destructive"
           >
             {error}
+          </p>
+        )}
+        {list && isFromOldScript && (
+          <p role="status" className="text-sm break-words text-warning-text">
+            Esta lista veio de uma versão antiga do script. Ela ainda serve, mas copie o script de
+            novo na próxima vez.
           </p>
         )}
       </div>
