@@ -7,6 +7,8 @@ const FOLDER = 'private-transcoded-audio/owner'
 const TOKEN = 'secret-token'
 const OTHER_PROJECT =
   'This page still holds the data of another project. Reload it and run the script again.'
+const NO_PROJECT =
+  "Could not find the project's tracks on this page. Reload it and run the script again. If it happens again, the site may have changed."
 
 const linkTo = (file: string, version = 1) =>
   `https://sb.untitled.stream/storage/v1/object/sign/${FOLDER}/${file}?token=${TOKEN}${version}`
@@ -407,12 +409,21 @@ describe('the collector script that clicks tracks and prints minified JSON', () 
     expect(page.clicks.length).toBeLessThan(10)
   })
 
-  it('should warn about missing tracks and handle missing project metadata gracefully', async () => {
-    page.window.__remixContext.state.loaderData = {}
+  // The site fills the data only when the page loads, not when the user moves to the project.
+  it.each([
+    ['no context', undefined],
+    ['the data of another route', { state: { loaderData: { 'routes/library': {} } } }],
+    [
+      'a project without its tracks',
+      { state: { loaderData: { [ROUTE]: { project: { project: { slug: 'abc123' } } } } } },
+    ],
+  ])('should click nothing and ask for a reload when the page has %s', async (_, context) => {
+    page.window.__remixContext = context
     await page.run()
 
-    expect(page.warned).toContain('Could not read project/tracks from __remixContext.')
-    expect(page.printedPayload).toBeNull()
+    expect(page.warned).toEqual([NO_PROJECT])
+    expect(page.clicks).toEqual([])
+    expect(page.printed).toEqual([])
   })
 
   it('should ask to open the project when its cover still hides the tracks', async () => {

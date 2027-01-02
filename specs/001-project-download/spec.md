@@ -233,6 +233,8 @@ way the player does, and check the tracks it clicked and the list and texts it p
   reload before running the script.
 - The user goes from one project to another without reloading, before or while the script runs: the page
   still holds the first project's data. The script stops clicking, asks for a reload and prints no list.
+- The user reaches the project from another page of the site, without reloading: the page has no data of
+  the project. The script clicks nothing, asks for a reload and prints no list.
 - The disk is full or the folder cannot be written: the run ends, the track in progress and the ones
   in the queue are marked "falhou", and the message says why.
 - The page loses contact with the app: it says so and shows the current state once contact is back.
@@ -488,7 +490,7 @@ if any, stays.
 | Stopped by the user | "Collection stop requested." |
 | Data of another project | "This page still holds the data of another project. Reload it and run the script again." |
 | Project not opened yet, its cover still there | "The tracks are not on the page yet. Click the project cover to open it and run the script again." |
-| Page not recognized | "Could not read project/tracks from __remixContext." |
+| No project data on the page | "Could not find the project's tracks on this page. Reload it and run the script again. If it happens again, the site may have changed." |
 
 | Event in the log | Text |
 | --- | --- |

@@ -107,7 +107,9 @@
 
     const { projectTitle, tracks, ready, missing } = buildTracksReport()
     if (!tracks.length) {
-      console.warn('Could not read project/tracks from __remixContext.')
+      console.warn(
+        "Could not find the project's tracks on this page. Reload it and run the script again. If it happens again, the site may have changed.",
+      )
       return { ready: 0, total: 0 }
     }
 
@@ -154,16 +156,17 @@
     retriesForMissing = 1,
     onlyMissing = true,
   } = {}) => {
-    if (isOtherProject()) return printJson()
+    const tracksMeta = getProjectData()?.tracks || []
+    // The site fills the data only when the page loads, so who moved to the
+    // project has none. Without it, no audio can be matched to its track.
+    if (isOtherProject() || !tracksMeta.length) return printJson()
 
-    const projectData = getProjectData()
-    const tracksMeta = projectData?.tracks || []
     let buttons = []
 
     const hasButtons = document.querySelectorAll(
       'button[data-testid="project-detail-track-button"]',
     ).length
-    if (tracksMeta.length && !hasButtons) {
+    if (!hasButtons) {
       console.warn(
         'The tracks are not on the page yet. Click the project cover to open it and run the script again.',
       )

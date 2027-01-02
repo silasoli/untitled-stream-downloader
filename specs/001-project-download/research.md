@@ -46,7 +46,8 @@ site wraps `console.log`. What follows describes the first script, which only re
   only reads, as FR-025 asks: no click, no request, no cookie.
 - **Page data after moving between projects without a reload**: `__remixContext` keeps the first page.
   Its `project.slug` is the last part of the first project's address, so the script asks for it to be the
-  same as in the current address (checked by hand on 2026-12-29, quickstart, check 2).
+  same as in the current address (checked by hand on 2026-12-29, quickstart, check 2). When the first page
+  was not a project's, there is no project data at all, and only a reload brings it (seen on 2027-01-02).
 - **What it prints**: only counts and titles. The site wraps `console.log`, so a printed text may leave
   the browser.
 - **Alternatives considered**: a bookmarklet (the site's security policy may block it, and it has no
