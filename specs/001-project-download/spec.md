@@ -292,6 +292,9 @@ Numbers are kept from the first version, so FR-024 to FR-026 appear next to what
   file name, never by the order in which it was loaded. It takes the project's name and tracks from the
   page's data, and its id from the address, and MUST print no list when the two are of different projects.
   A button "Saber mais", beside the one that copies, MUST open the steps in a dialog, one at a time.
+- **FR-035**: The script MUST have a version number, raised with each change, that it prints when it runs and
+  puts in the list. The button MUST copy the version that came with the page. The page MUST accept a list
+  made by an older script, and warn about it while it keeps the list.
 
 **Downloading**
 
@@ -465,6 +468,7 @@ if any, stays.
 | --- | --- |
 | Text that is not a list | "Isso não parece uma lista do projeto. Copie do console a linha inteira que começa com { e cole aqui." |
 | List with no tracks | "Este projeto não tem faixas para baixar." |
+| List from an older script, which is accepted | "Esta lista veio de uma versão antiga do script. Ela ainda serve, mas copie o script de novo na próxima vez." |
 | No track has a link | "Nenhuma faixa desta lista tem link. Recarregue o projeto no site, rode o script de novo e cole a nova lista." |
 | Incomplete list | "Faltam 2 faixas: Paypal (Remix), Auge. Rode o script de novo na página do projeto e cole a nova lista. Se os links venceram, recarregue a página antes. Se preferir, desmarque essas faixas e baixe as outras." With 1, "Falta 1 faixa: Auge." and "essa faixa", the rest the same |
 | Another run in progress | "Já existe um download em andamento. Espere ele terminar." |
@@ -484,6 +488,7 @@ if any, stays.
 
 | Printed by the script | Text |
 | --- | --- |
+| Start, always first | "List script, version 2." |
 | Before each round | "Attempt 1/2: processing 38 tracks." |
 | Each track clicked | "[1/38] <track>" |
 | End | The list in one line, "Missing tracks:" with the position and title of the ones without a link, when there are any, and "With link: 36 of 38" |

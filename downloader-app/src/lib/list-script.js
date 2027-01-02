@@ -1,4 +1,7 @@
 ;(() => {
+  const VERSION = 2
+  console.log(`List script, version ${VERSION}.`)
+
   performance.setResourceTimingBufferSize(10000)
 
   const state = {
@@ -117,6 +120,7 @@
       project: projectTitle,
       id: location.pathname.split('/').pop(),
       collectedAt: new Date().toISOString(),
+      scriptVersion: VERSION,
       tracks,
     }
 
