@@ -489,9 +489,10 @@ if any, stays.
 | Printed by the script | Text |
 | --- | --- |
 | Start, always first | "List script, version 2." |
-| Before each round | "Attempt 1/2: processing 38 tracks." |
-| Each track clicked | "[1/38] <track>" |
-| End | The list in one line, "Missing tracks:" with the position and title of the ones without a link, when there are any, and "With link: 36 of 38" |
+| First round | "Clicking 38 tracks. To stop, type __stopCollection()" |
+| Second round, when some have no link | "Trying again: 2 tracks.", or "1 track" |
+| At each 10 tracks, and at the last one | "10 of 38" |
+| End | "With link: 36 of 38", followed by ". Missing: 24 - Terra Redonda, 38 - Auge" when some have no link, with up to 10 names "and 2 more". Then "Copy the line below and paste it in the app:" and, last, the list in one line |
 | Stopped by the user | "Collection stop requested." |
 | Data of another project | "This page still holds the data of another project. Reload it and run the script again." |
 | Project not opened yet, its cover still there | "The tracks are not on the page yet. Click the project cover to open it and run the script again." |

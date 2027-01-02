@@ -4,7 +4,7 @@ import source from './list-script.js?raw'
 import { SCRIPT_VERSION } from './script-version'
 
 /** Of the script as it is in the current version. */
-const FINGERPRINT = '89fcdce4da3be3fe'
+const FINGERPRINT = '02624df4b1e56610'
 
 // Who keeps a copy of the script only knows that it is old by its number.
 it('should have a new number whenever the script changes', () => {

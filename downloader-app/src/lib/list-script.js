@@ -1,5 +1,7 @@
 ;(() => {
   const VERSION = 2
+  const PROGRESS_EVERY = 10
+  const NAMED_MISSING = 10
   console.log(`List script, version ${VERSION}.`)
 
   performance.setResourceTimingBufferSize(10000)
@@ -100,6 +102,15 @@
     }
   }
 
+  const describeMissing = (missing) => {
+    if (!missing.length) return ''
+    const names = missing
+      .slice(0, NAMED_MISSING)
+      .map(({ position, title }) => `${position} - ${title.trim() || `Track ${position}`}`)
+    const others = missing.length - names.length
+    return `. Missing: ${names.join(', ')}${others ? ` and ${others} more` : ''}`
+  }
+
   const printJson = () => {
     if (isOtherProject()) {
       console.warn(
@@ -124,15 +135,10 @@
       tracks,
     }
 
-    // In one line, so that the user copies it whole.
+    console.log(`With link: ${ready.length} of ${tracks.length}${describeMissing(missing)}`)
+    console.log('Copy the line below and paste it in the app:')
+    // In one line, so that the user copies it whole, and last, so that it is easy to find.
     console.log(JSON.stringify(payload))
-    if (missing.length) {
-      console.warn(
-        'Missing tracks:',
-        missing.map((t) => `${t.position}: ${t.title}`),
-      )
-    }
-    console.log(`With link: ${ready.length} of ${tracks.length}`)
     return { ready: ready.length, total: tracks.length, missing: missing.length }
   }
 
@@ -185,33 +191,37 @@
       )
 
       const queue = buttons
-        .map((btn, idx) => {
+        .map((btn) => {
           const trackId = btn.getAttribute('data-project-track-id')
           const meta = tracksMeta.find((t) => t.id === trackId)
           const key = meta?.audio_fallback_url ? normalizeKey(meta.audio_fallback_url) : null
           const hasLink = Boolean(key && state.linkCache.has(key))
-          const title = btn.querySelector('h3')?.textContent?.trim() || `Track ${idx + 1}`
-          return { btn, idx, key, hasLink, title }
+          return { btn, key, hasLink }
         })
         .filter((item) => !(onlyMissing && item.hasLink))
 
       if (!queue.length) break
 
+      const count = `${queue.length} ${queue.length === 1 ? 'track' : 'tracks'}`
       console.log(
-        `Attempt ${attempt + 1}/${retriesForMissing + 1}: processing ${queue.length} tracks.`,
+        attempt ? `Trying again: ${count}.` : `Clicking ${count}. To stop, type __stopCollection()`,
       )
 
       for (let i = 0; i < queue.length; i++) {
         if (state.abort || isOtherProject()) break
-        const { btn, key, title } = queue[i]
+        const { btn, key } = queue[i]
         const prevSize = state.linkCache.size
 
         btn.scrollIntoView({ behavior: 'instant', block: 'center' })
         btn.click()
-        console.log(`[${i + 1}/${queue.length}] ${title}`)
 
         await waitForTrackKey(key, prevSize, timeoutPerTrackMs)
         await sleep(minDelayMs)
+
+        const clicked = i + 1
+        if (clicked % PROGRESS_EVERY === 0 || clicked === queue.length) {
+          console.log(`${clicked} of ${queue.length}`)
+        }
       }
     }
 

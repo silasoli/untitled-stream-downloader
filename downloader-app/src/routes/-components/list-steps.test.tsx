@@ -50,7 +50,7 @@ describe('ListSteps', () => {
       expect(step.querySelectorAll('svg[aria-hidden="true"], img[alt=""]')).toHaveLength(1)
     }
     const names = steps().map((step) => step.querySelector('img')?.src.match(/\w+(?=\.webp)/)?.[0])
-    expect(names).toEqual([undefined, 'cover', 'console', 'tracks', undefined, 'paste'])
+    expect(names).toEqual([undefined, 'cover', 'console', undefined, undefined, 'paste'])
   })
 
   it('should warn that the script clicks for the user, before the button', () => {

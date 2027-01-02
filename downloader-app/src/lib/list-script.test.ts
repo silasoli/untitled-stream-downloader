@@ -11,6 +11,7 @@ const OTHER_PROJECT =
 const NO_PROJECT =
   "Could not find the project's tracks on this page. Reload it and run the script again. If it happens again, the site may have changed."
 const GREETING = `List script, version ${SCRIPT_VERSION}.`
+const COPY = 'Copy the line below and paste it in the app:'
 
 const linkTo = (file: string, version = 1) =>
   `https://sb.untitled.stream/storage/v1/object/sign/${FOLDER}/${file}?token=${TOKEN}${version}`
@@ -277,14 +278,14 @@ describe('the collector script that clicks tracks and prints minified JSON', () 
         ['a1.mp3', 'a2.mp3', 'a3.mp3'].map((it) => linkTo(it)),
       )
       expect(page.clicks).toEqual(['trck_1', 'trck_2', 'trck_3'])
-      expect(page.printed.slice(0, 5)).toEqual([
+      expect(page.printed).toEqual([
         GREETING,
-        'Attempt 1/2: processing 3 tracks.',
-        '[1/3] Track 1',
-        '[2/3] Track 2',
-        '[3/3] Track 3',
+        'Clicking 3 tracks. To stop, type __stopCollection()',
+        '3 of 3',
+        'With link: 3 of 3',
+        COPY,
+        expect.stringMatching(/^\{.*\}$/),
       ])
-      expect(page.printed.at(-1)).toBe('With link: 3 of 3')
       expect(page.warned).toEqual([])
     })
 
@@ -295,9 +296,27 @@ describe('the collector script that clicks tracks and prints minified JSON', () 
         await page.run()
 
         expect(linksOf(page.printedPayload)).not.toContain(null)
-        expect(page.printed.at(-1)).toBe('With link: 3 of 3')
+        expect(page.printed).toContain('With link: 3 of 3')
       },
     )
+
+    it('should tell the progress at each 10 tracks, and name only what is missing', async () => {
+      page = new FakePage(Array.from({ length: 25 }, (_, i) => trackOf(i + 1)))
+      page.plays = true
+      page.slow = { 'a24.mp3': Infinity }
+      await page.run()
+
+      expect(page.printed.slice(1, -1)).toEqual([
+        'Clicking 25 tracks. To stop, type __stopCollection()',
+        '10 of 25',
+        '20 of 25',
+        '25 of 25',
+        'Trying again: 1 track.',
+        '1 of 1',
+        'With link: 24 of 25. Missing: 24 - Track 24',
+        COPY,
+      ])
+    })
 
     it('should not go to the next track before the clicked one has loaded', async () => {
       page.slow = { 'a1.mp3': 5_000 }
@@ -464,10 +483,23 @@ describe('the collector script that clicks tracks and prints minified JSON', () 
     expect(page.printedPayload).toBeNull()
   })
 
-  it('should log missing tracks summary when some tracks have no url', async () => {
+  it('should name the missing tracks, even the ones with no title', async () => {
+    page = new FakePage([trackOf(1), trackOf(2, { title: null })])
     await page.run()
 
-    expect(page.warned.some((w) => w.startsWith('Missing tracks:'))).toBe(true)
-    expect(page.printed.at(-1)).toBe('With link: 0 of 3')
+    expect(page.printed).toContain('With link: 0 of 2. Missing: 1 - Track 1, 2 - Track 2')
+    expect(page.warned).toEqual([])
+  })
+
+  it('should name only the first 10 when many are missing', async () => {
+    page = new FakePage(Array.from({ length: 14 }, (_, i) => trackOf(i + 1)))
+    page.plays = true
+    const runPromise = page.run()
+    page.window.__stopCollection()
+    await runPromise
+
+    expect(page.printed.at(-3)).toMatch(
+      /^With link: 2 of 14\. Missing: 3 - Track 3, .*12 - Track 12 and 2 more$/,
+    )
   })
 })
