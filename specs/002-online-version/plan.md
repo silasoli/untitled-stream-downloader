@@ -113,8 +113,8 @@ the tests of 001 as its safety net, and changes nothing that the user sees.
 ### Points that need care
 
 - The order of the work is: the constitution, the refactor, then the online version. Check 1 of the quickstart came before
-  the refactor, but the owner postponed it to T022 on 2027-01-01 (T004). It passed on 2027-01-02, before T013. The risk: if it fails, the way the page gets an
-  audio changes after it was built (research.md section 1).
+  the refactor, but the owner postponed it to T022 on 2027-01-01 (T004). It passed on 2027-01-02, after T012,
+  so the way the page gets an audio stays (research.md section 1).
 - `api/audio.ts` imports from `src/`. Its imports need the `.js` ending, because Vercel runs it as an ES module. The
   preview of 2027-01-01 proved it: the function ran and refused an invalid link.
 - The names come from the whole list, not from the chosen tracks, as in the local app.
