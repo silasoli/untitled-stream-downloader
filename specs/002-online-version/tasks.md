@@ -22,7 +22,7 @@
 - [X] T003 Prepare the online build: `downloader-app/vercel.json` (`build:online`, `maxDuration` 300, `supportsCancellation`), the script in `downloader-app/package.json`, the mode in `downloader-app/vite.config.ts` and `IS_ONLINE` in `downloader-app/src/lib/version.ts` (research.md sections 2 and 3)
 - [X] T004 **Skipped by the owner on 2027-01-01: check 1 moves to T022, before the release.** Only the function was checked on the preview: it runs, and refuses an invalid link. The task was: check a real track over 4.5 MB by hand on a preview deploy, which the owner creates (quickstart.md "Deploy" and "How to do check 1"), and record the result in `specs/002-online-version/quickstart.md` and `specs/002-online-version/research.md` section 1. **If it does not arrive whole, stop: the plan changes before any other task**
 
-**Checkpoint**: the constitution allows it, and the function runs at Vercel. Whether a large track arrives is still unknown
+**Checkpoint**: the constitution allows it, and the function runs at Vercel. A large track was proved on 2027-01-02, on a preview (quickstart.md, check 1)
 
 ---
 
@@ -100,7 +100,7 @@
 
 ## Dependencies & Execution Order
 
-- **Phase 1** first, in order. T004 was skipped: a large track is only proved in T022, and a failure there changes the plan.
+- **Phase 1** first, in order. T004 was skipped, and its check passed on 2027-01-02, after T012.
 - **Phase 2**: T005, T006 and T007 in any order. T008 needs T007.
 - **US1**: T009 needs T007. T010 needs T006. T011 needs T008, T009 and T010. T012 needs T005 and T011. T013 needs T012.
 - **US4** needs T012, when the online build first has its own code.

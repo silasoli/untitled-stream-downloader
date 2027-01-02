@@ -9,12 +9,11 @@ Checked on 2027-01-01. Sources: Vercel's pages on
 
 ## 1. Tracks over 4.5 MB
 
-- **Decision**: the function streams the audio, as the test did. A real large track is tried before the release: the
-  owner postponed it on 2027-01-01 (T004).
-- **Rationale**: the 4.5 MB limit is for responses that are not streamed. The test only reached 2.2 MB, so the
-  documentation says yes and nothing has proved it yet.
-- **Alternatives considered**: asking for the audio in pieces with `Range`. It is the way out if the check fails, and
-  it makes several requests per track, so it is not built before it is needed.
+- **Decision**: the function streams the audio, as the test did.
+- **Rationale**: the 4.5 MB limit is for responses that are not streamed. On 2027-01-02, a
+  real project of 38 tracks arrived through the preview, with tracks of up to 10.0 MB (quickstart.md, check 1).
+- **Alternatives considered**: asking for the audio in pieces with `Range`. It would be the way out if
+  the check had failed, and it makes several requests per track, so it is not built.
 
 ## 2. Time and traffic
 
@@ -24,7 +23,7 @@ Checked on 2027-01-01. Sources: Vercel's pages on
   Without the cancellation, a cancelled track goes on spending traffic.
 - **Traffic**: the response of a function counts in Fast Origin Transfer, with 10 GB included. At about 2 MB per track,
   a project of 40 tracks takes about 80 MB, so the month holds about 125 of them. This is an estimate, and SC-007 measures
-  it. The documentation does not say whether the function's own request to the audio server counts too.
+  it. The project of 2027-01-02 had about 4 MB per track, or 160 MB in all: the month would hold about 60 like it. The documentation does not say whether the function's own request to the audio server counts too.
 - **Over the limit**: the feature stops, in most cases until 30 days have passed.
 
 ## 3. Where the code lives

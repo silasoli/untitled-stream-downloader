@@ -32,7 +32,7 @@ Use a project you can open. Record the date and the result. Never paste a list, 
 
 | # | Check | Expected | Date and result |
 | --- | --- | --- | --- |
-| 1 | **Before the release**: one real track over 4.5 MB through the function | It arrives whole | 2027-01-01: postponed by the owner. Only an invalid link was tried on the preview, answered with `400` and `ONL-002` |
+| 1 | **Before the release**: one real track over 4.5 MB through the function | It arrives whole | 2027-01-01: postponed by the owner. Only an invalid link was tried on the preview, answered with `400` and `ONL-002`. 2027-01-02: passed, through the page of the preview and not the console. A project of 38 tracks came in one `.zip`, with at least 12 tracks over 4.5 MB, the largest of 10.0 MB. The sizes are the ones Windows shows, and were not compared with the local app's |
 | 2 | Download a project of about 10 tracks | One `.zip`, which Windows opens, with every track playing under its own name. Listen to at least 5 | |
 | 3 | A project with more than 100 tracks | It ends without a verification, or the page says that one was asked | |
 | 4 | Vercel's usage page before and after check 3 | The traffic per project, written here | |
