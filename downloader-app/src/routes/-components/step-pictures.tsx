@@ -81,7 +81,7 @@ export function ReloadPicture() {
 }
 
 export function TracksPicture() {
-  const lines = ['Clicking 38 tracks. To stop, type ...', '10 of 38', '20 of 38']
+  const lines = ['Clicando em 38 faixas. Para parar, ...', '10 de 38', '20 de 38']
   return (
     <Picture>
       {lines.map((line, index) => (
@@ -100,10 +100,10 @@ export function CopyPicture() {
   return (
     <Picture>
       <text x="12" y="20" className={TEXT}>
-        With link: 38 of 38
+        Com link: 38 de 38
       </text>
       <text x="12" y="36" className={TEXT}>
-        Copy the line below and paste it in the app:
+        Copie a linha inteira abaixo e cole na página do app:
       </text>
       <rect x="8" y="46" width="224" height="22" rx="3" className="fill-primary/25" />
       <text x="14" y="60" className={CODE}>

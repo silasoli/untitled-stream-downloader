@@ -7,11 +7,11 @@ const ROUTE = 'routes/library.project.$projectSlug'
 const FOLDER = 'private-transcoded-audio/owner'
 const TOKEN = 'secret-token'
 const OTHER_PROJECT =
-  'This page still holds the data of another project. Reload it and run the script again.'
+  'Recarregue a página (F5), clique na capa do projeto e cole o script de novo. Você mudou de projeto sem recarregar, e a página ainda tem os dados do anterior.'
 const NO_PROJECT =
-  "Could not find the project's tracks on this page. Reload it and run the script again. If it happens again, the site may have changed."
-const GREETING = `List script, version ${SCRIPT_VERSION}.`
-const COPY = 'Copy the line below and paste it in the app:'
+  'Recarregue a página (F5), clique na capa do projeto e cole o script de novo. A página ainda não tem os dados deste projeto. Se o aviso continuar depois disso, o site pode ter mudado.'
+const GREETING = `Script da lista, versão ${SCRIPT_VERSION}.`
+const COPY = 'Copie a linha inteira abaixo e cole na página do app:'
 
 const linkTo = (file: string, version = 1) =>
   `https://sb.untitled.stream/storage/v1/object/sign/${FOLDER}/${file}?token=${TOKEN}${version}`
@@ -280,9 +280,9 @@ describe('the collector script that clicks tracks and prints minified JSON', () 
       expect(page.clicks).toEqual(['trck_1', 'trck_2', 'trck_3'])
       expect(page.printed).toEqual([
         GREETING,
-        'Clicking 3 tracks. To stop, type __stopCollection()',
-        '3 of 3',
-        'With link: 3 of 3',
+        'Clicando em 3 faixas. Para parar, digite __stopCollection() e aperte Enter.',
+        '3 de 3',
+        'Com link: 3 de 3',
         COPY,
         expect.stringMatching(/^\{.*\}$/),
       ])
@@ -296,7 +296,7 @@ describe('the collector script that clicks tracks and prints minified JSON', () 
         await page.run()
 
         expect(linksOf(page.printedPayload)).not.toContain(null)
-        expect(page.printed).toContain('With link: 3 of 3')
+        expect(page.printed).toContain('Com link: 3 de 3')
       },
     )
 
@@ -307,13 +307,13 @@ describe('the collector script that clicks tracks and prints minified JSON', () 
       await page.run()
 
       expect(page.printed.slice(1, -1)).toEqual([
-        'Clicking 25 tracks. To stop, type __stopCollection()',
-        '10 of 25',
-        '20 of 25',
-        '25 of 25',
-        'Trying again: 1 track.',
-        '1 of 1',
-        'With link: 24 of 25. Missing: 24 - Track 24',
+        'Clicando em 25 faixas. Para parar, digite __stopCollection() e aperte Enter.',
+        '10 de 25',
+        '20 de 25',
+        '25 de 25',
+        'Tentando de novo: 1 faixa.',
+        '1 de 1',
+        'Com link: 24 de 25. Sem link: 24 - Track 24',
         COPY,
       ])
     })
@@ -432,7 +432,7 @@ describe('the collector script that clicks tracks and prints minified JSON', () 
     page.window.__stopCollection()
     await runPromise
 
-    expect(page.warned).toContain('Collection stop requested.')
+    expect(page.warned).toContain('Parando. A lista sai com os links que já chegaram.')
     expect(page.clicks.length).toBeLessThan(10)
   })
 
@@ -458,7 +458,7 @@ describe('the collector script that clicks tracks and prints minified JSON', () 
     await page.run()
 
     expect(page.warned).toEqual([
-      'The tracks are not on the page yet. Click the project cover to open it and run the script again.',
+      'Clique na capa do projeto (“click anywhere to open”), espere as faixas aparecerem e cole o script de novo.',
     ])
     expect(page.printed).toEqual([GREETING])
   })
@@ -487,7 +487,7 @@ describe('the collector script that clicks tracks and prints minified JSON', () 
     page = new FakePage([trackOf(1), trackOf(2, { title: null })])
     await page.run()
 
-    expect(page.printed).toContain('With link: 0 of 2. Missing: 1 - Track 1, 2 - Track 2')
+    expect(page.printed).toContain('Com link: 0 de 2. Sem link: 1 - Track 1, 2 - Faixa 2')
     expect(page.warned).toEqual([])
   })
 
@@ -499,7 +499,7 @@ describe('the collector script that clicks tracks and prints minified JSON', () 
     await runPromise
 
     expect(page.printed.at(-3)).toMatch(
-      /^With link: 2 of 14\. Missing: 3 - Track 3, .*12 - Track 12 and 2 more$/,
+      /^Com link: 2 de 14\. Sem link: 3 - Track 3, .*12 - Track 12 e mais 2$/,
     )
   })
 })

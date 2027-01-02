@@ -1,8 +1,8 @@
 ;(() => {
-  const VERSION = 2
+  const VERSION = 3
   const PROGRESS_EVERY = 10
   const NAMED_MISSING = 10
-  console.log(`List script, version ${VERSION}.`)
+  console.log(`Script da lista, versão ${VERSION}.`)
 
   performance.setResourceTimingBufferSize(10000)
 
@@ -13,7 +13,7 @@
 
   window.__stopCollection = () => {
     state.abort = true
-    console.warn('Collection stop requested.')
+    console.warn('Parando. A lista sai com os links que já chegaram.')
   }
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -106,15 +106,15 @@
     if (!missing.length) return ''
     const names = missing
       .slice(0, NAMED_MISSING)
-      .map(({ position, title }) => `${position} - ${title.trim() || `Track ${position}`}`)
+      .map(({ position, title }) => `${position} - ${title.trim() || `Faixa ${position}`}`)
     const others = missing.length - names.length
-    return `. Missing: ${names.join(', ')}${others ? ` and ${others} more` : ''}`
+    return `. Sem link: ${names.join(', ')}${others ? ` e mais ${others}` : ''}`
   }
 
   const printJson = () => {
     if (isOtherProject()) {
       console.warn(
-        'This page still holds the data of another project. Reload it and run the script again.',
+        'Recarregue a página (F5), clique na capa do projeto e cole o script de novo. Você mudou de projeto sem recarregar, e a página ainda tem os dados do anterior.',
       )
       return { ready: 0, total: 0 }
     }
@@ -122,7 +122,7 @@
     const { projectTitle, tracks, ready, missing } = buildTracksReport()
     if (!tracks.length) {
       console.warn(
-        "Could not find the project's tracks on this page. Reload it and run the script again. If it happens again, the site may have changed.",
+        'Recarregue a página (F5), clique na capa do projeto e cole o script de novo. A página ainda não tem os dados deste projeto. Se o aviso continuar depois disso, o site pode ter mudado.',
       )
       return { ready: 0, total: 0 }
     }
@@ -135,8 +135,8 @@
       tracks,
     }
 
-    console.log(`With link: ${ready.length} of ${tracks.length}${describeMissing(missing)}`)
-    console.log('Copy the line below and paste it in the app:')
+    console.log(`Com link: ${ready.length} de ${tracks.length}${describeMissing(missing)}`)
+    console.log('Copie a linha inteira abaixo e cole na página do app:')
     // In one line, so that the user copies it whole, and last, so that it is easy to find.
     console.log(JSON.stringify(payload))
     return { ready: ready.length, total: tracks.length, missing: missing.length }
@@ -178,7 +178,7 @@
     ).length
     if (!hasButtons) {
       console.warn(
-        'The tracks are not on the page yet. Click the project cover to open it and run the script again.',
+        'Clique na capa do projeto (“click anywhere to open”), espere as faixas aparecerem e cole o script de novo.',
       )
       return { ready: 0, total: 0 }
     }
@@ -202,9 +202,11 @@
 
       if (!queue.length) break
 
-      const count = `${queue.length} ${queue.length === 1 ? 'track' : 'tracks'}`
+      const count = `${queue.length} ${queue.length === 1 ? 'faixa' : 'faixas'}`
       console.log(
-        attempt ? `Trying again: ${count}.` : `Clicking ${count}. To stop, type __stopCollection()`,
+        attempt
+          ? `Tentando de novo: ${count}.`
+          : `Clicando em ${count}. Para parar, digite __stopCollection() e aperte Enter.`,
       )
 
       for (let i = 0; i < queue.length; i++) {
@@ -220,7 +222,7 @@
 
         const clicked = i + 1
         if (clicked % PROGRESS_EVERY === 0 || clicked === queue.length) {
-          console.log(`${clicked} of ${queue.length}`)
+          console.log(`${clicked} de ${queue.length}`)
         }
       }
     }

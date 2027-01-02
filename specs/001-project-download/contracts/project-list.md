@@ -8,7 +8,7 @@ signed links: the app never logs, shows, stores or commits it.
   "project": "Meu Projeto",
   "id": "abc123",
   "collectedAt": "2026-12-29T15:00:00.000Z",
-  "scriptVersion": 2,
+  "scriptVersion": 3,
   "tracks": [
     { "position": 1, "id": "trck_1", "title": "Intro", "file": "a1.mp3", "url": "https://sb.untitled.stream/..." },
     { "position": 2, "id": "trck_2", "title": "Fim", "file": "b2.mp3", "url": null }

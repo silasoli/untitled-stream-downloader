@@ -122,9 +122,8 @@ Rationale: with one developer and no QA, the tests are what catches a regression
 
 ## Language
 
-Text the user sees, progress and error messages included, is in Brazilian Portuguese, except what the
-script prints in the console, which is in English. Code, comments,
-commits, specs and pull requests are in English. GitHub issues are in Brazilian Portuguese.
+Text the user sees, progress and error messages and what the script prints in the console included, is in
+Brazilian Portuguese. Code, comments, commits, specs and pull requests are in English. GitHub issues are in Brazilian Portuguese.
 
 ## Development Workflow
 
@@ -147,4 +146,4 @@ commits, specs and pull requests are in English. GitHub issues are in Brazilian 
 - Compliance: the plan's Constitution Check MUST pass. A violation is justified in the plan's
   Complexity Tracking table, or the plan changes.
 
-**Version**: 5.0.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2027-01-01
+**Version**: 5.1.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2027-01-02

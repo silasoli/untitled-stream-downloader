@@ -488,15 +488,15 @@ if any, stays.
 
 | Printed by the script | Text |
 | --- | --- |
-| Start, always first | "List script, version 2." |
-| First round | "Clicking 38 tracks. To stop, type __stopCollection()" |
-| Second round, when some have no link | "Trying again: 2 tracks.", or "1 track" |
-| At each 10 tracks, and at the last one | "10 of 38" |
-| End | "With link: 36 of 38", followed by ". Missing: 24 - Terra Redonda, 38 - Auge" when some have no link, with up to 10 names "and 2 more". Then "Copy the line below and paste it in the app:" and, last, the list in one line |
-| Stopped by the user | "Collection stop requested." |
-| Data of another project | "This page still holds the data of another project. Reload it and run the script again." |
-| Project not opened yet, its cover still there | "The tracks are not on the page yet. Click the project cover to open it and run the script again." |
-| No project data on the page | "Could not find the project's tracks on this page. Reload it and run the script again. If it happens again, the site may have changed." |
+| Start, always first | "Script da lista, versão 3." |
+| First round | "Clicando em 38 faixas. Para parar, digite __stopCollection() e aperte Enter." |
+| Second round, when some have no link | "Tentando de novo: 2 faixas.", or "1 faixa" |
+| At each 10 tracks, and at the last one | "10 de 38" |
+| End | "Com link: 36 de 38", followed by ". Sem link: 24 - Terra Redonda, 38 - Auge" when some have none, with up to 10 names "e mais 2". Then "Copie a linha inteira abaixo e cole na página do app:" and, last, the list in one line |
+| Stopped by the user | "Parando. A lista sai com os links que já chegaram." |
+| Data of another project | "Recarregue a página (F5), clique na capa do projeto e cole o script de novo. Você mudou de projeto sem recarregar, e a página ainda tem os dados do anterior." |
+| Project not opened yet, its cover still there | "Clique na capa do projeto (“click anywhere to open”), espere as faixas aparecerem e cole o script de novo." |
+| No project data on the page | "Recarregue a página (F5), clique na capa do projeto e cole o script de novo. A página ainda não tem os dados deste projeto. Se o aviso continuar depois disso, o site pode ter mudado." |
 
 | Event in the log | Text |
 | --- | --- |

@@ -73,8 +73,8 @@ npm run dev          # downloader-app, port 5173, proxies /api to 3000
 - When the site asks for a verification, the run stops and says so. The app
   never tries to solve, hide from or work around it.
 - Code, comments, logs and commits are in English. Text the user sees, progress
-  and error messages included, is in Brazilian Portuguese. What the script
-  prints in the console is in English.
+  and error messages and what the script prints in the console included, is in
+  Brazilian Portuguese.
 - Comments explain why, never what: only for non-obvious decisions, invariants
   and workarounds. No comments that restate the code, and no JSDoc on
   self-explanatory methods.
